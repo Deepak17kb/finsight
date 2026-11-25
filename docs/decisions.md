@@ -53,4 +53,59 @@ during or after market hours, so for "before the announcement" use
 
 `LTIM.NS` returns no data on Yahoo. `LTM.NS` ("LTM Limited", website ltm.com)
 has history from 2016-07-21, the L&T Infotech listing date, so it was treated
-as the same entity under a new name. Symbol stored as `LTM`. Deepak to confirm.
+as the same entity under a new name. Symbol stored as `LTM`. Confirmed when
+Deepak approved the final list (2026-11-25).
+
+## ADR-004 — XBRL ingestion from NSE (2026-11-26)
+
+**Sources.** Two NSE JSON listings, both reachable from a script with plain
+`requests` and a browser User-Agent:
+- `api/corporates-financial-results?symbol=…&period=Quarterly|Annual`:
+  legacy results filings (through about Q3 FY2025).
+- `api/integrated-filing-results?symbol=…&type=Integrated Filing- Financials`:
+  SEBI Integrated Filing (2025 onward).
+
+Both link to raw XBRL instance XML using the same element names
+(`in-bse-fin` and the newer `in-capmkt` taxonomy). Raw files are cached in
+`data/xbrl/<SYMBOL>/`.
+
+**Parser.** The Python stdlib `xml.etree` reads the instance directly.
+Arelle (listed in the stack) was not needed: the instances are
+self-contained, and we read about 20 headline elements without taxonomy
+validation or calculation linkbases. Revisit if full validation is wanted.
+
+**Mapping.**
+- 3-month duration → quarter fact; 12-month Apr–Mar duration → annual
+  fact; 6/9-month YTD is skipped.
+- An instant goes to the period ending that day (31 Mar → annual).
+- Dimensional (segment / line-item) contexts are ignored.
+- `total_debt` = BorrowingsNoncurrent + BorrowingsCurrent, only when both
+  are reported.
+- EPS prefers "continuing and discontinued", falling back to
+  "continuing" only.
+
+**Point in time.** `known_at` = NSE broadcast date. Filings are applied
+oldest first, so later revisions become restatements
+(ADR-001 rules).
+
+**Basis.** Consolidated is preferred. Standalone is used only for periods
+with no consolidated filing. `facts_frame(consolidated=None)` returns this
+"headline" basis.
+
+**NSE data defects found and handled** (with tests):
+1. Some legacy annual filings label the full-year context `FourD` with
+   the Q4 dates (Jan–Mar) while holding full-year values. The naive
+   parse loses the annual figure, or could store it as a quarter.
+2. Older `_WEB.xml` files reference headline contexts `OneD`, `FourD`
+   and `OneI` without defining them.
+
+Fix: each filing also *declares* its periods as facts
+(`DateOfStart/EndOfReportingPeriod`, keyed by context). Declared dates win
+for headline contexts, and an undefined `<X>I` instant takes the declared
+end date of `<X>D`. `PARSER_VERSION` is part of the change-detection hash,
+so a parser fix forces cached files to be re-parsed.
+
+**Derived metrics** (in the ratio engine, not stored):
+- Operating EBIT = PBT + finance costs − other income − exceptional
+  items. A missing exceptional figure is read as "none reported".
+- EBITDA = EBIT + depreciation.

@@ -191,10 +191,14 @@ def facts_frame(
     on: date,
     symbols: list[str] | None = None,
     metrics: list[str] | None = None,
-    consolidated: bool = True,
+    consolidated: bool | None = True,
     one_source: bool = True,
 ) -> pd.DataFrame:
     """Facts known on ``on`` as a long DataFrame.
+
+    ``consolidated``: True / False selects that basis; None means "headline":
+    consolidated where it exists, otherwise standalone (companies without
+    subsidiaries only file standalone).
 
     With ``one_source`` (default), keeps one value per fact, preferring
     xbrl > pdf > yfinance. Disagreements between sources are the
@@ -202,9 +206,11 @@ def facts_frame(
     """
     t = financial_facts.c
     stmt = select(
-        t.symbol, t.metric, t.period_type, t.fiscal_year, t.fiscal_quarter,
+        t.symbol, t.metric, t.period_type, t.fiscal_year, t.fiscal_quarter, t.consolidated,
         t.value, t.unit, t.valid_from, t.valid_to, t.known_at, t.source, t.source_ref,
-    ).where(t.consolidated == consolidated)
+    )
+    if consolidated is not None:
+        stmt = stmt.where(t.consolidated == consolidated)
     if symbols:
         stmt = stmt.where(t.symbol.in_(symbols))
     if metrics:
@@ -213,9 +219,13 @@ def facts_frame(
     if df.empty:
         return pd.DataFrame(columns=[c.name for c in stmt.selected_columns])
     df["value"] = df["value"].astype(float)
+    key = ["symbol", "metric", "period_type", "fiscal_year", "fiscal_quarter"]
+    if consolidated is None:
+        # headline basis: per symbol, consolidated if that company files it at all
+        has_consol = set(df.loc[df["consolidated"], "symbol"])
+        df = df[df["consolidated"] | ~df["symbol"].isin(has_consol)]
     if one_source:
         df["_prio"] = df["source"].map(SOURCE_PRIORITY)
-        key = ["symbol", "metric", "period_type", "fiscal_year", "fiscal_quarter"]
         df = (
             df.sort_values("_prio")
             .drop_duplicates(subset=key, keep="first")

@@ -17,6 +17,7 @@ FLOW_METRICS: dict[str, str] = {
     "depreciation": "Depreciation and amortisation expense",
     "ebit": "Earnings before interest and tax (operating profit)",
     "finance_cost": "Finance costs",
+    "exceptional_items": "Exceptional items before tax (signed; losses negative)",
     "profit_before_tax": "Profit before tax",
     "tax_expense": "Total tax expense",
     "net_profit": "Profit for the period",

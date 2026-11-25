@@ -86,6 +86,19 @@ def compute_ratios(facts: pd.DataFrame) -> pd.DataFrame:
     if facts.empty:
         return pd.DataFrame(columns=PERIOD_KEY)
     wide = _wide(facts)
+    # XBRL has no EBIT line. Operating EBIT (how Indian IT firms report
+    # operating margin) = PBT + finance costs - other income - exceptional
+    # items. A missing exceptional-items figure is read as "none reported".
+    derived_ebit = (
+        _col(wide, "profit_before_tax").astype("float64")
+        + _col(wide, "finance_cost").astype("float64")
+        - _col(wide, "other_income").astype("float64")
+        - _col(wide, "exceptional_items").astype("float64").fillna(0.0)
+    )
+    wide["ebit"] = _col(wide, "ebit").astype("float64").fillna(derived_ebit)
+    wide["ebitda"] = _col(wide, "ebitda").astype("float64").fillna(
+        wide["ebit"] + _col(wide, "depreciation").astype("float64")
+    )
     rev = _col(wide, "revenue")
     wide["operating_margin"] = _div(_col(wide, "ebit"), rev)
     wide["ebitda_margin"] = _div(_col(wide, "ebitda"), rev)
