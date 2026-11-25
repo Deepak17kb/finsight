@@ -231,6 +231,64 @@ values, 0 gaps, 0 stale series. Two findings:
 - **Coforge, 2020-03-23:** a −24%/+18% swing, judged genuine (COVID crash;
   NIFTY IT −9.6% the same day).
 
+## ADR-007 — Governance data (2026-11-26)
+
+Five tables (migration 006), each with `known_at` so governance features
+are point-in-time.
+
+| Table | Source | Notes |
+|---|---|---|
+| `shareholding` | NSE shareholding master, plus each quarter's SHP XBRL | promoter / public / employee-trust %, promoter pledge / NDU / other-encumbrance declarations; a revision is a new `record_id` |
+| `pledge_snapshots` | NSE pledge database (SAST) | the API serves only the latest snapshot, so history accumulates across loads; it holds two *different* measures, see the correction below |
+| `audit_reports` | the results XBRL already cached (no new downloads) | `AuditorsFirmName` and `DeclarationOfUnmodifiedOpinionOrStatementOnImpactOfAuditQualification` per filing; older legacy files lack these, so they stay NULL |
+| `board_snapshots` | SEBI Integrated Filing → Governance XBRL (2025+ only) | directors counted once per DIN (committee contexts repeat DINs); independence from board positions; compliance answers; investor complaints |
+| `governance_events` | NSE announcements, plus events derived from `audit_reports` | see below |
+
+**Event types.** Announcements (2018 onward) are classified by **fixed
+keyword rules only**; announcement text is never treated as instructions.
+- `auditor_resignation`, `auditor_appointment`, `auditor_change`
+- `exchange_clarification`: the exchange's query and the company's
+  reply, kept separate so they are not double-counted as resignations
+- `auditor_firm_renamed`: e.g. conversion to an LLP
+- `scope`: company or subsidiary
+
+Derived events:
+- `auditor_firm_changed`: consecutive *audited annual* reports with
+  different normalised firm names. `auditor_key()` drops brackets,
+  "formerly known as…", city suffixes and LLP / Co / Associates, and joins
+  initials (B S R → bsr).
+  - Simplification: sibling firms of one network share a key.
+- `modified_audit_opinion`
+
+**Correction to the first version (migration 007).** NSE's
+`numSharesPledged` / `percSharesPledged` count shares pledged in the
+depository system by **any holder**, mostly investors' margin pledges, and
+are *not* promoter pledges. The first version stored them as promoter
+pledges, which produced 14 false "conflicts".
+
+Promoter encumbrance is `totPromoterShares` / `percPromoterShares` /
+`percTotShares`, verified against the companies' own SHP declarations:
+- **Mphasis:** 58.3M shares = 100% of promoter holding encumbered;
+  the SHP says "Yes".
+- **Infosys, TCS, Tanla:** 0 encumbered; the SHP says "No".
+
+The columns are now `promoter_encumbered_*` and `depository_pledged_*`.
+
+**Source conflicts are surfaced, not resolved.**
+`scripts/check_governance.py` flags `pledge_sources_disagree` when the
+pledge database's *promoter* encumbrance and the company's own SHP
+declaration disagree for the same quarter. After the correction:
+**0 conflicts**.
+
+**Unverified event.** CAMS (results filed 2024-05-09) declares a
+"Statement on impact of audit qualification" in XBRL. It is recorded as
+filed, but has not been checked against the PDF.
+
+**Not covered (TODO).** NSE has no API for related-party transactions;
+they live in annual-report notes and half-yearly RPT PDFs. Board data
+before 2025 (the pre-Integrated-Filing corporate governance reports) is
+also not loaded.
+
 **Derived metrics** (in the ratio engine, not stored):
 - Operating EBIT = PBT + finance costs − other income − exceptional
   items. A missing exceptional figure is read as "none reported".

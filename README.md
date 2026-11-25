@@ -62,13 +62,25 @@ claim can't be verified. The full design is in [CLAUDE.md](CLAUDE.md).
   - **Paytm's Q2 FY24 XBRL filing, 10× too small throughout**, confirmed
     from its results PDF. The filing is excluded, and figures with no
     clean PDF value are left missing rather than rescaled.
+- **Governance data, point in time**, for all 26 companies:
+  - quarterly promoter holding and pledge/encumbrance declarations;
+  - promoter encumbrance from NSE's pledge database, cross-checked against
+    each company's own filing (0 disagreements; only Mphasis's promoter
+    has encumbered shares);
+  - auditor firm and audit opinion for 431 results filings;
+  - board size and independence (2025+);
+  - 95 auditor-related events (resignations, changes, exchange
+    clarifications).
+
+  Related-party transactions are not covered yet, because NSE has no API
+  for them.
 - **Reader rules in SQL.** `headline_facts(date)` returns exactly what
   the Python readers return (verified on all data), so analysts and the
   future Quant Agent see the same numbers.
 - **Price quality checks.** 58,193 rows: 0 invalid values, 0 gaps.
   `prices_clean` excludes one listing-day row that Yahoo never adjusted
   for a later bonus.
-- **81 tests**, covering as-of queries, restatements, XBRL parsing
+- **106 tests**, covering governance parsers and classifiers, as-of queries, restatements, XBRL parsing
   (including the NSE defects), PDF extraction (on synthetic PDFs: damaged
   glyphs, double-drawn text, OCR slips, note refs), cross-check rules and
   ratio edge cases.

@@ -213,5 +213,17 @@ For each phase: short plan → implement → `pytest` → run on real data → u
   - `check_setup.py` now reports open data-quality flags (0 open).
   - 81 tests.
   - **Use `prices_clean` (not `prices`) for returns and event studies.**
-- **Next:** Phase 1 step 4, **governance filings**: shareholding pattern (promoter pledging), auditor changes, audit qualifications, related-party transactions. First check whether NSE's API exposes shareholding-pattern XBRL the way it does results (`api/corporate-share-holdings-master`?). Then Phase 1 wrap-up: README, Phase-1 tests and the definition-of-done check (CLAUDE.md rule 9).
+- 2026-11-26 (Phase 1, step 4: **governance filings**; ADR-007, migrations 006–007):
+  - `finsight/ingest/governance.py`, `scripts/fetch_governance.py`, `scripts/check_governance.py`. All sources are NSE APIs reachable from a script.
+  - **Loaded (all 26 companies):**
+    - 554 quarterly shareholding rows (promoter %, SHP pledge/NDU/encumbrance declarations);
+    - 15 pledge-DB snapshots (latest only; history accumulates across runs);
+    - 431 audit reports (auditor firm + opinion, from the cached results XBRL);
+    - 208 board snapshots (Integrated Governance XBRL, 2025+);
+    - 95 governance events (auditor resignations/appointments/changes, exchange clarifications, 1 derived auditor-firm change for Persistent, 1 modified opinion for CAMS FY24 that is not yet verified against the PDF).
+  - **Correction made:** NSE's `numSharesPledged` counts pledges by ANY holder (margin pledges) and is not a promoter pledge. Migration 007 renames the columns and adds `promoter_encumbered_*`. After the fix, pledge DB and SHP agree for every company (0 conflicts). Only **Mphasis** has promoter encumbrance (100% of a 30.53% stake).
+  - Two SHP XBRL files return 404 at NSE (LTM 2022, BSE 2025); those quarters' pledge flags are NULL.
+  - 106 tests passing.
+- **Phase 1 status:** every Phase-1 item runs end to end on real data with tests passing, **except related-party transactions**: NSE has no API for them; they are only in annual-report notes and half-yearly RPT PDFs. **Waiting on Deepak:** accept deferring RPT parsing to the Phase 4 governance engine (recommended), or build an annual-report RPT-note parser now for the 5 PDF companies.
+- **Next (after Deepak's decision):** Phase 2, RAG + eval: section-aware chunking of the 40 PDFs, page-level citations, retrieval ablations. Deepak needs to start `eval/questions.csv` (15 questions with answers + page numbers copied from the PDFs).
 - Ollama note: `qwen3:4b` ignores `"think": false` and returns `<think>…</think>` text, so strip it in the LLM client (or use an instruct-only variant).
