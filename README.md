@@ -1,0 +1,62 @@
+# FinSight
+
+A multi-agent research copilot for Indian IT, AI and fintech companies. It
+answers questions with **cited, verified numbers**, and it abstains when a
+claim can't be verified. The full design is in [CLAUDE.md](CLAUDE.md).
+
+> **Status:** Phase 1 (data foundation) is in progress. The point-in-time
+> fact store, the company universe and daily prices work end to end. XBRL
+> ingestion is next. There are no measured results yet, so this README makes
+> no performance claims.
+
+## What works today
+
+- **A point-in-time (bitemporal) fact store.** Every figure records the
+  fiscal period it describes, the date it became public, and the date a
+  restatement replaced it. `as_of(date)` returns what was actually known on
+  that date, which prevents look-ahead bias in models. Design notes:
+  [docs/decisions.md](docs/decisions.md).
+- **The company universe.** 14 companies in 3 segments are listed in
+  [config/companies.yaml](config/companies.yaml).
+- **Daily prices** for all 14 companies and the NIFTY IT index, from FY2017
+  onwards, loaded from yfinance into Postgres. Downloads are cached, the
+  loader detects changes with SHA-256 and is safe to re-run, and a ticker
+  that returns no data fails loudly.
+- **A ratio engine** for operating/EBITDA/net margin, ROE (on average
+  equity), debt/equity, YoY/QoQ growth and peer ranks within each segment.
+- **38 tests**, covering as-of queries, restatements, idempotent loads and
+  ratio edge cases.
+
+## Setup (Windows)
+
+```powershell
+# 1. Python 3.11 env + PyTorch (CUDA) + project
+uv venv --python 3.11 .venv
+uv pip install --python .venv\Scripts\python.exe torch --index-url https://download.pytorch.org/whl/cu128
+uv pip install --python .venv\Scripts\python.exe -e ".[dev]"
+
+# 2. Secrets + database
+copy .env.example .env          # then set POSTGRES_PASSWORD
+docker compose up -d
+
+# 3. Schema, companies, prices
+.venv\Scripts\python.exe scripts\load_companies.py
+.venv\Scripts\python.exe scripts\fetch_prices.py
+
+# 4. Check everything
+.venv\Scripts\python.exe scripts\check_setup.py
+.venv\Scripts\python.exe -m pytest
+```
+
+## Layout
+
+```
+config/companies.yaml        company universe
+sql/migrations/              schema (source of truth for DDL)
+finsight/facts.py            bitemporal fact store: upsert_fact, as_of, facts_frame
+finsight/fiscal.py           Indian fiscal calendar (Q1 = Apr–Jun)
+finsight/ingest/             loaders (companies, prices; XBRL/PDF next)
+finsight/analysis/ratios.py  ratio engine
+scripts/                     check_setup, load_companies, fetch_prices
+tests/                       pytest (uses a throwaway finsight_test DB)
+```
