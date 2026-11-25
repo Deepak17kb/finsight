@@ -4,7 +4,7 @@ A multi-agent research copilot for Indian IT, AI and fintech companies. It
 answers questions with **cited, verified numbers**, and it abstains when a
 claim can't be verified. The full design is in [CLAUDE.md](CLAUDE.md).
 
-> **Status:** Phase 1 (data foundation) is in progress. The point-in-time
+> **Status:** Phase 1 (data foundation) is in progress. XBRL financials are loaded; PDF parsing is next. The point-in-time
 > fact store, the company universe and daily prices work end to end. XBRL
 > ingestion is next. There are no measured results yet, so this README makes
 > no performance claims.
@@ -24,8 +24,23 @@ claim can't be verified. The full design is in [CLAUDE.md](CLAUDE.md).
   that returns no data fails loudly.
 - **A ratio engine** for operating/EBITDA/net margin, ROE (on average
   equity), debt/equity, YoY/QoQ growth and peer ranks within each segment.
-- **38 tests**, covering as-of queries, restatements, idempotent loads and
-  ratio edge cases.
+- **Company financials from NSE XBRL filings.** 14,097 fact versions for
+  all 26 companies, FY2018 to Q2 FY27. Each figure records the date NSE
+  published it, and later revisions are kept as restatements. The parser
+  handles two defects in NSE's own XBRL files (ADR-004).
+- **Data-quality checks** (`scripts/check_xbrl.py`):
+
+  | Check | Result |
+  |---|---|
+  | Total income = revenue + other income | 926 / 926 periods |
+  | Four quarters add up to the annual figure | 137 / 141 company-years |
+
+  The mismatches are logged in `data_quality_flags`. One is a merger
+  restatement (LTIMindtree FY23). One is a 10× error in Paytm's own Q2 FY24
+  XBRL filing, which is left as filed rather than hand-corrected, pending
+  the PDF cross-check.
+- **48 tests**, covering as-of queries, restatements, idempotent loads,
+  XBRL parsing (including the NSE defects) and ratio edge cases.
 
 ## Setup (Windows)
 
@@ -55,7 +70,7 @@ config/companies.yaml        company universe
 sql/migrations/              schema (source of truth for DDL)
 finsight/facts.py            bitemporal fact store: upsert_fact, as_of, facts_frame
 finsight/fiscal.py           Indian fiscal calendar (Q1 = Apr–Jun)
-finsight/ingest/             loaders (companies, prices; XBRL/PDF next)
+finsight/ingest/             loaders (companies, prices, NSE XBRL; PDF next)
 finsight/analysis/ratios.py  ratio engine
 scripts/                     check_setup, load_companies, fetch_prices
 tests/                       pytest (uses a throwaway finsight_test DB)

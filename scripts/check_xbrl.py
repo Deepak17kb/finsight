@@ -17,6 +17,16 @@ from finsight.db import get_engine
 from finsight.facts import facts_frame
 
 CRORE = 1e7
+FLAG = "xbrl_quarters_vs_annual"
+
+# Mismatches investigated by hand (2026-11-26). Explained = resolved (not an error).
+KNOWN: dict[tuple[str, int], tuple[str, bool]] = {
+    ("LTM", 2023): ("LTI-Mindtree merger (Nov 2022): Q1-Q2 FY23 are pre-merger LTI-only figures; the annual "
+                    "figure was restated as if merged for the full year. Genuine, not a data error.", True),
+    ("PAYTM", 2024): ("Q2 FY24 XBRL filing reports revenue 2,518,600,000 INR (Rs 252 cr), 10x too small "
+                      "(rounding-level slip in the filing itself; the other quarters + annual imply ~Rs 2,519 cr). "
+                      "Value NOT edited; awaiting the PDF cross-check.", False),
+}
 
 
 def tol(x: float) -> float:
@@ -40,14 +50,19 @@ def main() -> None:
         print(f"{sym:<12}{basis:<12}{len(qs):>9}{len(ys):>6}  {('FY%dQ%d' % qs[0]) if qs else '-':<10}{('FY%dQ%d' % qs[-1]) if qs else '-':<10}{len(g):>6}")
 
     problems = []
+    flags = []
     for metric in ("revenue", "net_profit"):
         qm = q[q.metric == metric].groupby(["symbol", "fiscal_year"]).agg(total=("value", "sum"), n=("value", "size")).reset_index()
-        am = a[a.metric == metric][["symbol", "fiscal_year", "value"]]
+        am = a[a.metric == metric][["symbol", "fiscal_year", "value", "source_ref"]]
         m = qm[qm.n == 4].merge(am, on=["symbol", "fiscal_year"])
         bad = m[(m.total - m.value).abs() > m.value.map(tol)]
         print(f"\nCheck A ({metric}): {len(m)} company-years with 4 quarters + annual; mismatches: {len(bad)}")
         for r in bad.itertuples():
-            problems.append(f"A {metric} {r.symbol} FY{r.fiscal_year}: quarters {r.total / CRORE:,.0f} cr vs annual {r.value / CRORE:,.0f} cr")
+            note, resolved = KNOWN.get((r.symbol, int(r.fiscal_year)), ("unexplained; check against PDF", False))
+            problems.append(f"A {metric} {r.symbol} FY{r.fiscal_year}: quarters {r.total / CRORE:,.0f} cr vs annual "
+                            f"{r.value / CRORE:,.0f} cr  [{'explained' if resolved else 'open'}]")
+            flags.append({"symbol": r.symbol, "metric": metric, "fy": int(r.fiscal_year), "a": r.total, "b": r.value,
+                          "ref_b": r.source_ref, "note": note, "resolved": resolved})
 
     f2 = f.assign(fiscal_quarter=f.fiscal_quarter.fillna(0))  # pivot drops NaN keys (annual rows)
     w = f2.pivot_table(index=["symbol", "period_type", "fiscal_year", "fiscal_quarter"], columns="metric", values="value").reset_index()
@@ -62,6 +77,20 @@ def main() -> None:
         print("\nMismatches:")
         for p in problems[:40]:
             print("  ", p)
+
+    # persist check-A mismatches (idempotent: replace this flag type wholesale)
+    import json
+
+    with get_engine().begin() as c:
+        c.execute(text("DELETE FROM data_quality_flags WHERE flag_type = :t"), {"t": FLAG})
+        for fl in flags:
+            c.execute(text(
+                "INSERT INTO data_quality_flags (symbol, metric, period_type, fiscal_year, flag_type, value_a, source_a,"
+                " value_b, source_b, ref_b, details, resolved) VALUES (:s, :m, 'annual', :fy, :t, :a, 'xbrl:sum_of_quarters',"
+                " :b, 'xbrl:annual', :ref, CAST(:d AS jsonb), :res)"),
+                {"s": fl["symbol"], "m": fl["metric"], "fy": fl["fy"], "t": FLAG, "a": fl["a"], "b": fl["b"],
+                 "ref": fl["ref_b"], "d": json.dumps({"note": fl["note"]}), "res": fl["resolved"]})
+    print(f"\n{len(flags)} mismatches written to data_quality_flags (flag_type={FLAG})")
 
 
 if __name__ == "__main__":
