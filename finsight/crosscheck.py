@@ -114,6 +114,10 @@ def run_crosscheck(conn: Connection) -> CrossCheckResult:
         if abs(x - p) <= tolerance(r["metric"], x):
             continue
         k = power_of_ten_ratio(x, p)
+        # A PDF value whose unit was inferred could itself be off by a power of ten,
+        # so it must never be auto-preferred on that pattern.
+        if k is not None and "unit=inferred" in (r["pdf_ref"] or ""):
+            k = None
         known = _known(issues, r["symbol"], r["metric"], int(r["fiscal_year"]))
         mismatches.append({
             **{k_: r[k_] for k_ in ("symbol", "metric", "period_type", "fiscal_year", "fiscal_quarter", "consolidated")},

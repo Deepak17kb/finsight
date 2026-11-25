@@ -156,6 +156,31 @@ column is a clean number.
 - Reviewed explanations live in `config/known_data_issues.yaml`: data, not
   code, and values are never edited.
 
+**More results-PDF defects** (added after BSE and Coforge):
+- **Text drawn twice to fake bold** (BSE: "revenue revenue", "941941"):
+  words with the same text within 2 pt are de-duplicated.
+- **Leading row numbers** ("1 Revenue from operations") are stripped from
+  labels.
+- **"Refer note 9" numbers** are dropped when the row has one number more
+  than there are columns.
+- **OCR comma/period swaps** ("1,647" → "1.647") give a well-formed but
+  wrong number, so rows whose values differ by more than 100× are
+  rejected.
+- **Unit missing on the page:** the document's single unit is used, but
+  marked `unit=inferred`. Such values never trigger the automatic
+  power-of-ten "prefer PDF" rule, because a wrong unit would produce that
+  same pattern.
+
+**Never mix versions within a period.**
+- Restatements and regroupings (BSE note 12; Coforge after the Cigniti
+  amalgamation) are *recorded* as `source='pdf'` facts and *explained*,
+  but readers keep the original XBRL set for those periods.
+- Taking a regrouped revenue alongside an un-regrouped total income
+  breaks the period's own arithmetic, and the identity check caught
+  exactly this.
+- `prefer: pdf` is reserved for clear filing errors: units slips, values
+  filed as 0, and rounding.
+
 **Reader rules** (`facts_frame`):
 - Default priority is xbrl > pdf > yfinance.
 - For keys flagged `prefer='pdf'`, the PDF value is used.

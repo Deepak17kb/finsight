@@ -69,7 +69,7 @@ def parse_number(tok: str) -> Decimal | None:
 def normalise_label(words: list[str]) -> str:
     s = " ".join(words).translate(GLYPH_FIX).lower()
     s = re.sub(r"[͗:]+", " ", s)
-    s = re.sub(r"^\s*((?:[ivx]+|[a-h])[.)]?\s+|\([a-z0-9]+\)\s*)", "", s)  # leading I, II, (a), a)
+    s = re.sub(r"^\s*((?:[ivx]+|[a-h]|\d{1,2})[.)]?\s+|\([a-z0-9]+\)\s*)", "", s)  # leading I, II, (a), a), 1, 12.
     return re.sub(r"\s+", " ", s).strip()
 
 
@@ -103,7 +103,16 @@ def page_rows(page: "pymupdf.Page", y_tol: float = 3.0, label_zone: float = 0.45
     """Rebuild table rows. Tokens left of ``label_zone`` x page width are always label text
     (so a dash in 'share- Basic' is not read as a number)."""
     x_split = page.rect.width * label_zone
-    words = sorted(page.get_text("words"), key=lambda w: ((w[1] + w[3]) / 2, w[0]))
+    # Some PDFs fake bold by drawing every word twice, offset by a fraction of a point: keep one.
+    kept: dict[str, list[tuple[float, float]]] = {}
+    unique = []
+    for w in page.get_text("words"):
+        spots = kept.setdefault(w[4], [])
+        if any(abs(w[0] - x) < 2 and abs(w[1] - y) < 2 for x, y in spots):
+            continue
+        spots.append((w[0], w[1]))
+        unique.append(w)
+    words = sorted(unique, key=lambda w: ((w[1] + w[3]) / 2, w[0]))
     lines: list[list] = []
     for w in words:
         yc = (w[1] + w[3]) / 2
@@ -291,26 +300,40 @@ def results_columns(fy: int, q: int) -> list[tuple[str, int, int | None] | None]
     return base + [None, None, ("annual", fy - 1, None)]
 
 
-def extract_results(page: "pymupdf.Page", fy: int, q: int) -> tuple[str, dict[tuple, dict[str, Decimal]]] | None:
+def extract_results(page: "pymupdf.Page", fy: int, q: int,
+                    fallback_unit: str | None = None) -> tuple[str, bool, dict[tuple, dict[str, Decimal]]] | None:
     """Per period, the metrics from rows that are complete and well formed.
     Results PDFs are often scans with OCR noise, so a row is used only if it has
-    exactly the expected number of clean numbers."""
+    exactly the expected number of clean numbers. Returns (unit, unit_inferred, values)."""
     unit = detect_unit(page.get_text())
+    inferred = False
+    if unit is None and fallback_unit:
+        unit, inferred = fallback_unit, True
     if unit is None:
         return None
     cols = results_columns(fy, q)
     out: dict[tuple, dict[str, Decimal]] = {c: {} for c in cols if c}
     for r in page_rows(page, label_zone=0.25):
         compact = r.label.replace(" ", "")
-        if len(r.numbers) != len(cols) or any(isinstance(n, Corrupt) for n in r.numbers):
+        nums = r.numbers
+        # a leading note reference ("refer note 9") is not a column
+        if len(nums) == len(cols) + 1 and nums[0] == nums[0].to_integral_value() and 0 < nums[0] < 100:
+            nums = nums[1:]
+        if len(nums) != len(cols) or any(isinstance(n, Corrupt) for n in nums):
             continue
+        # OCR can turn "1,647" into "1.647": a well-formed but wrong number. Within one
+        # row the periods are comparable in size, so a >100x spread means a misread.
+        nonzero = [abs(n) for n in nums if n != 0]
+        if not compact.startswith(("eps", "basic", "diluted")) and len(nonzero) >= 2 and max(nonzero) > 100 * min(nonzero):
+            continue
+        r = Row(r.label, nums)
         for metric, pat in LABELS:
             if pat.search(compact):
                 for c, v in zip(cols, r.numbers):
                     if c and metric not in out[c]:
                         out[c][metric] = v
                 break
-    return unit, out
+    return unit, inferred, out
 
 
 @dataclass
@@ -325,27 +348,29 @@ class ResultsFacts:
     page: int | None
     unit: str | None
     periods: dict[tuple, dict[str, Decimal]]
+    unit_inferred: bool = False   # unit not printed on the page; taken from the rest of the document
 
 
 def parse_results_pdf(symbol: str, fy: int, q: int, path: Path) -> ResultsFacts:
     import hashlib
+    from collections import Counter
 
     from finsight.fiscal import period_bounds
 
     data = path.read_bytes()
     doc = pymupdf.open(stream=data, filetype="pdf")
     known_at, basis = publication_date(doc, period_bounds(fy, q)[1])
-    best = None
+    units = Counter(u for u in (detect_unit(doc[i].get_text()) for i in range(doc.page_count)) if u)
+    doc_unit = units.most_common(1)[0][0] if len(units) == 1 else None   # only if the document is unambiguous
+    sha = hashlib.sha256(data).hexdigest()
     for i in range(doc.page_count):
         tl = doc[i].get_text().lower()
         if "consolidated" in tl and "revenue from operations" in tl and "standalone" not in tl[:400]:
-            res = extract_results(doc[i], fy, q)
-            if res and any(res[1].values()):
-                best = (i + 1, *res)
-                break
-    if best is None:
-        return ResultsFacts(symbol, fy, q, path, hashlib.sha256(data).hexdigest(), known_at, basis, None, None, {})
-    return ResultsFacts(symbol, fy, q, path, hashlib.sha256(data).hexdigest(), known_at, basis, best[0], best[1], best[2])
+            res = extract_results(doc[i], fy, q, fallback_unit=doc_unit)
+            if res and any(res[2].values()):
+                unit, inferred, periods = res
+                return ResultsFacts(symbol, fy, q, path, sha, known_at, basis, i + 1, unit, periods, inferred)
+    return ResultsFacts(symbol, fy, q, path, sha, known_at, basis, None, None, {})
 
 
 @dataclass

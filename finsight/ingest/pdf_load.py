@@ -77,6 +77,8 @@ def load_results(conn: Connection, rs: ResultsFacts) -> dict[str, int]:
         record_run(conn, LOADER_RES, target, "error", sha, details={"reason": "consolidated results table not found"})
         return {"no_page": 1}
     ref = f"{target}#page={rs.page}&sha256={rs.sha256[:16]}&known_at={rs.known_at_basis}"
+    if rs.unit_inferred:
+        ref += "&unit=inferred"   # the cross-check never auto-prefers such values
     facts = []
     for (ptype, fy, fq), values in rs.periods.items():
         for metric, v in values.items():

@@ -193,7 +193,18 @@ For each phase: short plan → implement → `pytest` → run on real data → u
     - classification differences, both values correct: Persistent employee cost includes cost of professionals in XBRL; Paytm XBRL PBT excludes share of associates;
     - XBRL filing errors where readers now prefer the PDF: HCLTECH FY24 owners' profit filed as 0; Paytm FY24 EPS rounded to −22.00.
   - **Paytm Q2 FY24:** the whole XBRL filing is 10× too small, confirmed by the Q2 FY25 results PDF comparative (`data/pdfs/PAYTM/results/`). It is flagged `xbrl_suspect/exclude`. Five clean PDF figures replace it; everything else for that quarter is deliberately **missing**.
-  - `check_xbrl.py` now leaves only BSE FY25 and COFORGE FY26 quarter-sum gaps (~0.6%) open. Neither company has PDFs; add their results PDFs if they matter.
-  - 73 tests passing (synthetic PDFs generated in the tests).
+  - 2026-11-26 later: Deepak downloaded the BSE Q3/Q4 FY25 and Coforge Q3/Q4 FY26 results PDFs (`data/pdfs/<SYM>/results/`; links found via NSE's `api/corporate-announcements`, which works from a script). They explain the last open gaps:
+    - **BSE** regrouped its prior quarters (note 12); XBRL other income includes investment income, and XBRL expenses include the Core SGF contribution.
+    - **Coforge** restated prior periods after the Cigniti amalgamation (Q3 FY26 revenue 4,188.1 → 4,231.5 cr). Its Q4 FY25 XBRL has no quarter, so FY25 mixes bases (documented; no Q4 was derived by subtraction).
+    - Reader rule adopted: **never mix versions within a period**. Restated/regrouped values are stored and explained, but readers keep the original XBRL set; `prefer: pdf` is only for clear filing errors.
+  - **Final Phase-1 data-quality state:**
+
+    | Check | Result |
+    |---|---|
+    | XBRL vs PDF cross-check | 258 pairs; 225 match; 33 mismatches, all explained (25) or confirmed filing errors (8); **0 open** |
+    | total_income = revenue + other_income | 925/925 periods |
+    | Q1+Q2+Q3+Q4 = annual | all mismatches explained; 0 open |
+
+  - 76 tests passing (synthetic PDFs generated in the tests).
 - **Next:** Phase 1 step 4, **governance filings**: shareholding pattern (promoter pledging), auditor changes, audit qualifications, related-party transactions. First check whether NSE's API exposes shareholding-pattern XBRL the way it does results (`api/corporate-share-holdings-master`?). Then Phase 1 wrap-up: README, Phase-1 tests and the definition-of-done check (CLAUDE.md rule 9).
 - Ollama note: `qwen3:4b` ignores `"think": false` and returns `<think>…</think>` text, so strip it in the LLM client (or use an instruct-only variant).

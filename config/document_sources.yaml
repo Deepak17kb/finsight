@@ -75,3 +75,18 @@ documents:
     # "same quarter last year" column gives Q2 FY2024 (Paytm's XBRL for that quarter has a 10x slip).
     results:
       FY2025_Q2_results.pdf: https://paytm.com/document/ir/stock-exchange-submissions/fy2024-25/oct/Financial_Results_Q2_FY_2025.pdf
+
+  # Results statements only (no annual-report coverage), added 2026-11-26 to explain quarter-sum gaps.
+  # Links found via NSE's corporate-announcements API; downloaded by Deepak.
+  BSE:
+    page: https://www.nseindia.com/companies-listing/corporate-filings-announcements
+    files: {}
+    results:
+      FY2025_Q3_results.pdf: https://nsearchives.nseindia.in/corporate/NSEintimation_06022025181320.pdf
+      FY2025_Q4_results.pdf: https://nsearchives.nseindia.in/corporate/BSE1_06052025184756_Outcome.pdf
+  COFORGE:
+    page: https://www.nseindia.com/companies-listing/corporate-filings-announcements
+    files: {}
+    results:
+      FY2026_Q3_results.pdf: https://nsearchives.nseindia.in/corporate/COFORGE_22012026233339_Outcome.pdf   # scan, no text layer: unused
+      FY2026_Q4_results.pdf: https://nsearchives.nseindia.in/corporate/COFORGE_05052026165631_Outcome_of_Board_Meeting_Q4_FY26.pdf

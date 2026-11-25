@@ -45,22 +45,27 @@ claim can't be verified. The full design is in [CLAUDE.md](CLAUDE.md).
 
   | Check | Result |
   |---|---|
-  | Figure pairs compared | 202 |
-  | Exact matches | 188 |
-  | Mismatches explained | 14 / 14 (0 left open) |
+  | Figure pairs compared | 258 |
+  | Exact matches | 225 |
+  | Mismatches explained | 33 / 33 (0 left open) |
 
-  What the 14 mismatches are:
+  What the 33 mismatches are:
   - **Classification differences** (both values correct): Persistent's
-    employee-cost grouping, and Paytm's PBT treatment of associates.
+    employee-cost grouping, Paytm's PBT treatment of associates, BSE's
+    investment income and Core Settlement Guarantee Fund contribution.
+  - **Genuine restatements**: BSE regrouped its prior quarters, and Coforge
+    restated after the Cigniti amalgamation. Readers keep one consistent
+    version per period.
   - **Errors in the companies' own XBRL filings** (readers now use the PDF
     value): HCLTech FY24 owners' profit filed as 0, and Paytm FY24 EPS
     rounded to −22.00.
   - **Paytm's Q2 FY24 XBRL filing, 10× too small throughout**, confirmed
     from its results PDF. The filing is excluded, and figures with no
     clean PDF value are left missing rather than rescaled.
-- **73 tests**, covering as-of queries, restatements, XBRL parsing
-  (including the NSE defects), PDF extraction (on synthetic PDFs, including
-  damaged-glyph cases), cross-check rules and ratio edge cases.
+- **76 tests**, covering as-of queries, restatements, XBRL parsing
+  (including the NSE defects), PDF extraction (on synthetic PDFs: damaged
+  glyphs, double-drawn text, OCR slips, note refs), cross-check rules and
+  ratio edge cases.
 
 ## Setup (Windows)
 

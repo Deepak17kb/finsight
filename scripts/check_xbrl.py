@@ -23,6 +23,15 @@ FLAG = "xbrl_quarters_vs_annual"
 KNOWN: dict[tuple[str, int], tuple[str, bool]] = {
     ("LTM", 2023): ("LTI-Mindtree merger (Nov 2022): Q1-Q2 FY23 are pre-merger LTI-only figures; the annual "
                     "figure was restated as if merged for the full year. Genuine, not a data error.", True),
+    ("BSE", 2025): ("Prior quarters regrouped in the Q4 FY25 results statement (note 12: 'figures have been regrouped / "
+                    "reclassified'); the annual figure uses the new grouping, the quarters as first reported do not. "
+                    "Confirmed from the Q3/Q4 results PDFs (Q3 FY25 revenue 773.54 -> 768.10 cr). Genuine, not an error.", True),
+    ("COFORGE", 2026): ("Prior periods restated after the Cigniti amalgamation (Q4 FY26 statement: Q3 FY26 revenue "
+                        "4,188.1 -> 4,231.5 cr); the annual figure includes the restatement, the quarters as first "
+                        "reported do not. Genuine, not an error.", True),
+    ("COFORGE", 2025): ("Coforge's Q4 FY25 XBRL filing reports only the full year (no Q4 quarter). The only Q4 FY25 figure "
+                        "available is the RESTATED one (incl. Cigniti amalgamation) from the Q4 FY26 results PDF, so this "
+                        "year mixes an original-basis annual with a restated Q4. A Q4 was NOT derived by subtraction.", True),
     ("PAYTM", 2024): ("Q2 FY24 XBRL filing is 10x too small (units slip in the company's own filing; confirmed by the "
                       "Q2 FY25 results PDF comparative column). Revenue is now read from the PDF (prefer='pdf'). Net "
                       "profit for Q2 FY24 is still the XBRL value: the results-PDF row is OCR-damaged, so no clean PDF "

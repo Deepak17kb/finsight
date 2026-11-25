@@ -50,6 +50,51 @@ issues:
       excluded from readers. Clean PDF figures (revenue, other income, employee cost, depreciation,
       finance cost) replace their XBRL keys; everything else for Q2 FY24 is left MISSING, not rescaled.
 
+  - symbol: BSE
+    metric: other_income
+    resolved: true
+    note: >-
+      Classification. BSE's results statement shows "Investment income" on its own line; XBRL OtherIncome
+      = investment income + other income (FY2025: 254.70 + 24.27 = 278.97 cr, Q4 FY25 statement p.8).
+
+  - symbol: BSE
+    metric: total_expenses
+    resolved: true
+    note: >-
+      Classification. XBRL Expenses includes the contribution to the Core Settlement Guarantee Fund, which
+      BSE's statement shows below "Total expenses" (Q3 FY2025: 368.13 + 199.17 = 567.30 cr, Q3 statement p.4).
+
+  - symbol: BSE
+    metric: [revenue, employee_cost, profit_before_tax]
+    fiscal_years: [2024, 2025]
+    resolved: true
+    note: >-
+      Regrouping. The Q4 FY2025 results statement re-presents prior-period comparatives ("Previous
+      quarter's / year's figures have been regrouped / reclassified wherever necessary", note 12, p.11).
+      Readers keep the original XBRL set: the regrouped totals are not all readable, and mixing a regrouped
+      revenue with original totals would break the period's own arithmetic. The regrouped figures stay in
+      the fact store (source='pdf') for anyone who needs them.
+
+  - symbol: COFORGE
+    metric: revenue
+    fiscal_years: [2025, 2026]
+    resolved: true
+    note: >-
+      Restatement after the Cigniti amalgamation ("Cigniti stands amalgamated with Coforge", Q4 FY2026
+      outcome p.1). The Q4 FY2026 statement (p.7) re-presents Q3 FY26 revenue as Rs 4,231.5 cr (Rs 4,188.1 cr
+      originally) and FY2025 as Rs 12,073.3 cr (Rs 12,050.7 cr). Readers keep the original XBRL set (restated
+      Q1-Q2 and restated totals are not in our documents; the Q3 statement is a scan with no text layer),
+      so periods stay internally consistent. The restated figures stay in the fact store (source='pdf').
+
+  - symbol: COFORGE
+    metric: tax_expense
+    fiscal_years: [2026]
+    resolved: true
+    prefer: xbrl
+    note: >-
+      OCR misread in the scanned Q4 FY2026 statement: "(412)" (Rs million) read as "4121" (")" taken as "1").
+      The XBRL value (-41.2 cr) is kept.
+
   - symbol: PAYTM
     metric: [eps_basic, eps_diluted]
     fiscal_years: [2024]

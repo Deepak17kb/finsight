@@ -108,6 +108,44 @@ def test_page_failing_income_identity_is_rejected():
     assert find_consolidated_pl(doc) is None
 
 
+def _results_page(doc, rows, double_draw=False, unit_line="(Rs in lakh)"):
+    page = doc.new_page(width=842, height=595)
+    page.insert_text((60, 40), "Statement of Consolidated Financial Results", fontsize=10)
+    if unit_line:
+        page.insert_text((60, 55), unit_line, fontsize=8)
+    y = 90
+    for label, nums in rows:
+        for dx in ((0.0, 0.6) if double_draw else (0.0,)):     # fake bold: same text drawn twice
+            page.insert_text((60 + dx, y), label, fontsize=8)
+            for k, n in enumerate(nums):
+                page.insert_text((300 + 90 * k + dx, y), n, fontsize=8)
+        y += 14
+    return page
+
+
+def test_results_parser_dedupes_bold_rows_and_strips_row_numbers():
+    from finsight.ingest.pdf_financials import extract_results
+    doc = pymupdf.open()
+    pg = _results_page(doc, [("1 Revenue from operations", ["846", "768", "484", "2,957", "1,371"]),
+                             ("3 Other income", ["9", "4", "4", "24", "28"])], double_draw=True)
+    unit, inferred, out = extract_results(pg, 2025, 4)
+    assert unit == "lakh" and not inferred
+    assert out[("quarter", 2025, 4)]["revenue"] == 846 and out[("quarter", 2025, 3)]["revenue"] == 768
+    assert out[("annual", 2025, None)]["revenue"] == 2957 and out[("annual", 2024, None)]["revenue"] == 1371
+
+
+def test_results_parser_skips_note_refs_and_rejects_ocr_spread():
+    from finsight.ingest.pdf_financials import extract_results
+    doc = pymupdf.open()
+    pg = _results_page(doc, [("Revenue from operations (refer note 9)", ["9", "44,504", "42,315", "34,222", "1,64,027", "1,20,733"]),
+                             ("Other income", ["221", "207", "315", "732", "1.647"])],   # OCR '1,647' -> '1.647'
+                       unit_line=None)
+    unit, inferred, out = extract_results(pg, 2026, 4, fallback_unit="million")
+    assert unit == "million" and inferred
+    assert out[("quarter", 2026, 4)]["revenue"] == 44504            # note ref '9' skipped
+    assert "other_income" not in out[("quarter", 2026, 4)]           # row with a 100x spread rejected
+
+
 # -------------------------------------------------------- cross-check (DB) --
 
 def _f(value, source, known, **kw):
@@ -132,6 +170,15 @@ def test_units_slip_is_flagged_and_reader_prefers_pdf(conn):
     rev = df[df.metric == "revenue"].iloc[0]
     assert rev.source == "pdf" and rev.value == 25_186_000_000
     assert df[df.metric == "other_income"].iloc[0].source == "xbrl"   # agreeing values: XBRL stays preferred
+
+
+@pytest.mark.db
+def test_inferred_unit_never_auto_preferred(conn):
+    upsert_fact(conn, _f(2_518_600_000, "xbrl", date(2023, 10, 20), metric="employee_cost"))
+    upsert_fact(conn, _f(25_186_000_000, "pdf", date(2024, 10, 22), metric="employee_cost",
+                         source_ref="x.pdf#page=7&unit=inferred"))
+    m = run_crosscheck(conn).mismatches
+    assert len(m) == 1 and m[0]["details"]["prefer"] is None   # stays open for review
 
 
 @pytest.mark.db
