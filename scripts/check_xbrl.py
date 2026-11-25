@@ -23,9 +23,10 @@ FLAG = "xbrl_quarters_vs_annual"
 KNOWN: dict[tuple[str, int], tuple[str, bool]] = {
     ("LTM", 2023): ("LTI-Mindtree merger (Nov 2022): Q1-Q2 FY23 are pre-merger LTI-only figures; the annual "
                     "figure was restated as if merged for the full year. Genuine, not a data error.", True),
-    ("PAYTM", 2024): ("Q2 FY24 XBRL filing reports revenue 2,518,600,000 INR (Rs 252 cr), 10x too small "
-                      "(rounding-level slip in the filing itself; the other quarters + annual imply ~Rs 2,519 cr). "
-                      "Value NOT edited; awaiting the PDF cross-check.", False),
+    ("PAYTM", 2024): ("Q2 FY24 XBRL filing is 10x too small (units slip in the company's own filing; confirmed by the "
+                      "Q2 FY25 results PDF comparative column). Revenue is now read from the PDF (prefer='pdf'). Net "
+                      "profit for Q2 FY24 is still the XBRL value: the results-PDF row is OCR-damaged, so no clean PDF "
+                      "figure exists to replace it.", False),
 }
 
 

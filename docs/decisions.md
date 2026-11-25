@@ -105,6 +105,63 @@ for headline contexts, and an undefined `<X>I` instant takes the declared
 end date of `<X>D`. `PARSER_VERSION` is part of the change-detection hash,
 so a parser fix forces cached files to be re-parsed.
 
+## ADR-005 — PDF extraction and the XBRL-vs-PDF cross-check (2026-11-26)
+
+**Extraction** (`finsight/ingest/pdf_financials.py`, PyMuPDF only; Docling
+was not needed). From each annual report it reads the consolidated
+Statement of Profit and Loss.
+
+Page choice:
+- Score the pages, keep those that mention "consolidated", and require the
+  page's own figures to pass total income = revenue + other income.
+- Among valid pages, take the **largest revenue**. Consolidated is never
+  below standalone, and this rejects standalone tables and summary pages.
+
+Rows:
+- Rows are rebuilt from word coordinates. Labels are matched with spaces
+  removed, because some fonts split words ("total in come").
+- The last two numbers on a row are the current and previous year.
+- The unit (crore / million / lakh) is read from the page.
+
+Defects handled:
+- **Glyphs lost by the font** (TCS FY2026 bold rows: "2,71,423" → "2,1,423").
+  Every number must have valid Indian or Western grouping; malformed ones
+  are marked `Corrupt` and dropped, never guessed.
+- **Glyphs mis-mapped** ("ϰ" for 4 in TCS FY2025): fixed by a translation
+  table.
+- **Split numbers** ("2," "59," "286"): joined when the gap is under 6 pt.
+- **Statement continued overleaf** (Infosys EPS and owners): the next page
+  is scanned for those rows.
+- **No exceptional items, so no "profit before tax" line** (Persistent
+  FY2025): the pre-exceptional line is PBT only when the page has no
+  exceptional-items line.
+
+Results statements (`FY<YYYY>_Q<n>_results.pdf`) use SEBI's fixed column
+layout. They are often OCR'd scans, so a row is used only if every
+column is a clean number.
+
+**Point in time.**
+- `known_at` = the report's publication date: the exchange cover-letter
+  date, else the PDF creation date, else FY end + 120 days.
+- The basis is recorded in `source_ref`, together with the file and page.
+- Re-presenting a figure in a coarser unit (₹ million → ₹ crore) is
+  rounding, not a restatement: `upsert_fact(tolerance=…)`.
+
+**Cross-check** (`finsight/crosscheck.py`):
+- Each PDF fact version is compared with the XBRL version **known on the
+  same date**. Tolerance is 0.05% or ₹1 crore; EPS uses 0.011.
+- Mismatches go to `data_quality_flags` (`xbrl_pdf_mismatch`) with both
+  values and refs.
+- An exact power-of-ten ratio means a units slip, so `prefer='pdf'`.
+- Reviewed explanations live in `config/known_data_issues.yaml`: data, not
+  code, and values are never edited.
+
+**Reader rules** (`facts_frame`):
+- Default priority is xbrl > pdf > yfinance.
+- For keys flagged `prefer='pdf'`, the PDF value is used.
+- For keys flagged `xbrl_suspect` with `prefer='exclude'`, the XBRL value
+  is dropped. Missing is better than wrong.
+
 **Derived metrics** (in the ratio engine, not stored):
 - Operating EBIT = PBT + finance costs − other income − exceptional
   items. A missing exceptional figure is read as "none reported".

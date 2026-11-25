@@ -4,7 +4,7 @@ A multi-agent research copilot for Indian IT, AI and fintech companies. It
 answers questions with **cited, verified numbers**, and it abstains when a
 claim can't be verified. The full design is in [CLAUDE.md](CLAUDE.md).
 
-> **Status:** Phase 1 (data foundation) is in progress. XBRL financials are loaded; PDF parsing is next. The point-in-time
+> **Status:** Phase 1 (data foundation) is in progress. XBRL financials and the PDF cross-check are done; governance filings are next. The point-in-time
 > fact store, the company universe and daily prices work end to end. XBRL
 > ingestion is next. There are no measured results yet, so this README makes
 > no performance claims.
@@ -39,8 +39,28 @@ claim can't be verified. The full design is in [CLAUDE.md](CLAUDE.md).
   restatement (LTIMindtree FY23). One is a 10× error in Paytm's own Q2 FY24
   XBRL filing, which is left as filed rather than hand-corrected, pending
   the PDF cross-check.
-- **48 tests**, covering as-of queries, restatements, idempotent loads,
-  XBRL parsing (including the NSE defects) and ratio edge cases.
+- **Annual-report PDF parsing and an XBRL-vs-PDF cross-check.** The
+  consolidated P&L is found and validated in all 10 annual reports, and
+  each figure is stored with its page number. The cross-check gives:
+
+  | Check | Result |
+  |---|---|
+  | Figure pairs compared | 202 |
+  | Exact matches | 188 |
+  | Mismatches explained | 14 / 14 (0 left open) |
+
+  What the 14 mismatches are:
+  - **Classification differences** (both values correct): Persistent's
+    employee-cost grouping, and Paytm's PBT treatment of associates.
+  - **Errors in the companies' own XBRL filings** (readers now use the PDF
+    value): HCLTech FY24 owners' profit filed as 0, and Paytm FY24 EPS
+    rounded to −22.00.
+  - **Paytm's Q2 FY24 XBRL filing, 10× too small throughout**, confirmed
+    from its results PDF. The filing is excluded, and figures with no
+    clean PDF value are left missing rather than rescaled.
+- **73 tests**, covering as-of queries, restatements, XBRL parsing
+  (including the NSE defects), PDF extraction (on synthetic PDFs, including
+  damaged-glyph cases), cross-check rules and ratio edge cases.
 
 ## Setup (Windows)
 
@@ -70,7 +90,9 @@ config/companies.yaml        company universe
 sql/migrations/              schema (source of truth for DDL)
 finsight/facts.py            bitemporal fact store: upsert_fact, as_of, facts_frame
 finsight/fiscal.py           Indian fiscal calendar (Q1 = Apr–Jun)
-finsight/ingest/             loaders (companies, prices, NSE XBRL; PDF next)
+finsight/ingest/             loaders (companies, prices, NSE XBRL, annual-report/results PDFs)
+finsight/crosscheck.py       XBRL vs PDF cross-check -> data_quality_flags
+config/known_data_issues.yaml reviewed explanations for data mismatches (data, not code)
 finsight/analysis/ratios.py  ratio engine
 scripts/                     check_setup, load_companies, fetch_prices
 tests/                       pytest (uses a throwaway finsight_test DB)

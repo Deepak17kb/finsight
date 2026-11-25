@@ -70,3 +70,8 @@ documents:
       FY2026_Q4_concall_transcript.pdf: null
       FY2027_Q1_concall_transcript.pdf: null
       FY2027_Q2_concall_transcript.pdf: null
+    # Quarterly results statements (optional; saved under data/pdfs/<SYMBOL>/results/). Used to
+    # cross-check a quarter with no annual-report coverage: the Q2 FY2025 statement's
+    # "same quarter last year" column gives Q2 FY2024 (Paytm's XBRL for that quarter has a 10x slip).
+    results:
+      FY2025_Q2_results.pdf: https://paytm.com/document/ir/stock-exchange-submissions/fy2024-25/oct/Financial_Results_Q2_FY_2025.pdf

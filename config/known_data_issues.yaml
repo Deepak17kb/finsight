@@ -1,0 +1,60 @@
+# Reviewed explanations for XBRL vs PDF mismatches (flag_type xbrl_pdf_mismatch).
+# The cross-check attaches the note to every matching flag.
+#   resolved: true  -> explained; not an open data problem
+#   prefer: pdf     -> readers (facts_frame) use the PDF value for those keys
+# fiscal_years: omit to apply to all years. Investigated 2026-11-26 by Claude Code
+# from the documents and filings themselves; values were NOT edited.
+
+issues:
+  - symbol: PERSISTENT
+    metric: employee_cost
+    resolved: true
+    note: >-
+      Classification. Persistent's XBRL tags employee benefits expense INCLUDING
+      cost of professionals (subcontracting); the annual-report P&L shows them on
+      separate lines (FY2025: 6,873.72 + 1,749.17 = 8,622.88 cr = XBRL). Both correct.
+
+  - symbol: PAYTM
+    metric: profit_before_tax
+    resolved: true
+    note: >-
+      Classification. Paytm's XBRL ProfitBeforeTax excludes the share of
+      profit/(loss) of associates and joint ventures; the annual-report
+      "profit/(loss) before tax" line includes it. The gap equals that line
+      (FY2024: -1,352.7 + (-37.7) = -1,390.4 cr).
+
+  - symbol: HCLTECH
+    metric: net_profit_owners
+    fiscal_years: [2024]
+    resolved: true
+    prefer: pdf
+    note: >-
+      HCLTech's FY2024 annual XBRL filing reports ProfitOrLossAttributableToOwnersOfParent
+      as 0. The FY2025 annual report (p.337, prior-year column) shows Rs 15,702 cr.
+      XBRL filing error.
+
+  - symbol: PAYTM
+    scope: xbrl_suspect          # applies to XBRL facts directly, not to a PDF pairing
+    period_type: quarter
+    fiscal_years: [2024]
+    fiscal_quarters: [2]
+    metric: [revenue, other_income, total_income, employee_cost, total_expenses, finance_cost, depreciation,
+             exceptional_items, profit_before_tax, tax_expense, net_profit, net_profit_owners, eps_basic, eps_diluted,
+             total_assets, total_equity, equity_owners, cash_and_equivalents, total_debt]
+    resolved: true
+    prefer: exclude
+    note: >-
+      Paytm's Q2 FY2024 XBRL filing (INDAS_97767_963625_20102023055116.xml) has a units slip: every rupee
+      figure is exactly 10x too small (each equals (annual - other three quarters) / 10, and the Q2 FY2025
+      results PDF comparative shows revenue Rs 2,518.6 cr vs XBRL Rs 251.86 cr). The whole filing is
+      excluded from readers. Clean PDF figures (revenue, other income, employee cost, depreciation,
+      finance cost) replace their XBRL keys; everything else for Q2 FY24 is left MISSING, not rescaled.
+
+  - symbol: PAYTM
+    metric: [eps_basic, eps_diluted]
+    fiscal_years: [2024]
+    resolved: true
+    prefer: pdf
+    note: >-
+      Paytm's FY2024 XBRL reports EPS as -22.00 (rounded to the rupee); the annual
+      report shows -22.33. XBRL precision error.

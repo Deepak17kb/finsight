@@ -15,7 +15,7 @@ from typing import Literal
 
 import pandas as pd
 from pydantic import BaseModel, field_validator, model_validator
-from sqlalchemy import Connection, Select, and_, func, insert, or_, select, update
+from sqlalchemy import Connection, Select, and_, func, insert, or_, select, text, update
 
 from finsight.fiscal import period_bounds
 from finsight.metrics import ALL_METRICS, UNITS
@@ -133,8 +133,13 @@ def _flag_conflict(conn: Connection, f: Fact, current, reason: str) -> None:
     )
 
 
-def upsert_fact(conn: Connection, f: Fact) -> UpsertResult:
-    """Write one fact version. Runs inside the caller's transaction."""
+def upsert_fact(conn: Connection, f: Fact, tolerance: Decimal = Decimal(0)) -> UpsertResult:
+    """Write one fact version. Runs inside the caller's transaction.
+
+    ``tolerance``: differences up to this amount count as the same value. Used
+    for PDF figures, where the same number printed in Rs million one year and
+    Rs crore the next differs only by rounding and is not a restatement.
+    """
     t = financial_facts.c
     current = conn.execute(
         select(financial_facts).where(_key_clause(f), t.superseded_at.is_(None)).with_for_update()
@@ -144,7 +149,7 @@ def upsert_fact(conn: Connection, f: Fact) -> UpsertResult:
         conn.execute(insert(financial_facts).values(**_row_values(f)))
         return UpsertResult.INSERTED
 
-    same_value = Decimal(current.value) == f.value and current.unit == f.unit
+    same_value = abs(Decimal(current.value) - f.value) <= tolerance and current.unit == f.unit
 
     if same_value:
         if f.known_at >= current.known_at:
@@ -224,8 +229,31 @@ def facts_frame(
         # headline basis: per symbol, consolidated if that company files it at all
         has_consol = set(df.loc[df["consolidated"], "symbol"])
         df = df[df["consolidated"] | ~df["symbol"].isin(has_consol)]
+    # Reviewed-unreliable XBRL values (flag_type 'xbrl_suspect', e.g. a filing with a
+    # units slip) are dropped: missing is better than wrong. A PDF value, if any, remains.
+    suspect = conn.execute(text(
+        "SELECT symbol, metric, period_type, fiscal_year, COALESCE(fiscal_quarter, 0) FROM data_quality_flags "
+        "WHERE flag_type = 'xbrl_suspect' AND details->>'prefer' = 'exclude'"
+    )).all()
+    if suspect:
+        bad = {(s, m, pt, int(fy), int(fq)) for s, m, pt, fy, fq in suspect}
+        keys = pd.Series(list(zip(df.symbol, df.metric, df.period_type, df.fiscal_year.astype(int),
+                                  df.fiscal_quarter.fillna(0).astype(int))), index=df.index)
+        df = df[~(keys.map(lambda k: k in bad) & (df["source"] == "xbrl"))]
     if one_source:
         df["_prio"] = df["source"].map(SOURCE_PRIORITY)
+        # The cross-check marks single facts whose XBRL value is a units slip
+        # (prefer='pdf'); for exactly those keys the PDF value is read instead.
+        prefer_pdf = conn.execute(text(
+            "SELECT symbol, metric, period_type, fiscal_year, COALESCE(fiscal_quarter, 0) FROM data_quality_flags "
+            "WHERE flag_type = 'xbrl_pdf_mismatch' AND details->>'prefer' = 'pdf'"
+        )).all()
+        if prefer_pdf:
+            keys = {(s, m, pt, int(fy), int(fq)) for s, m, pt, fy, fq in prefer_pdf}
+            row_keys = list(zip(df.symbol, df.metric, df.period_type, df.fiscal_year.astype(int),
+                                df.fiscal_quarter.fillna(0).astype(int)))
+            hit = pd.Series([k in keys for k in row_keys], index=df.index)
+            df.loc[hit & (df["source"] == "pdf"), "_prio"] = -1
         df = (
             df.sort_values("_prio")
             .drop_duplicates(subset=key, keep="first")
