@@ -97,6 +97,23 @@ def _data() -> Result:
     return (n_co > 0 and n_px > 0, f"{n_co} companies, prices for {n_px} symbols, {n_facts} financial facts")
 
 
+@check("Data quality flags", required=False)
+def _dq() -> Result:
+    from sqlalchemy import text
+
+    from finsight.db import get_engine
+
+    try:
+        with get_engine().connect() as c:
+            rows = c.execute(text("SELECT flag_type, count(*) FILTER (WHERE NOT resolved), count(*) "
+                                  "FROM data_quality_flags GROUP BY 1 ORDER BY 1")).all()
+    except Exception as e:
+        return False, f"cannot read flags ({type(e).__name__})"
+    open_total = sum(r[1] for r in rows)
+    detail = ", ".join(f"{t}: {o} open/{n}" for t, o, n in rows) or "none"
+    return (open_total == 0, f"{open_total} open; {detail}")
+
+
 @check("Ollama + model", required=False)
 def _ollama() -> Result:
     s = get_settings()

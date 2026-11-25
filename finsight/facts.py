@@ -25,6 +25,7 @@ Source = Literal["xbrl", "pdf", "yfinance"]
 PeriodType = Literal["quarter", "annual"]
 
 # When several sources hold the same fact, readers prefer this order.
+# Documentation only: the rule is implemented in SQL (headline_facts, migration 002).
 SOURCE_PRIORITY: dict[str, int] = {"xbrl": 0, "pdf": 1, "yfinance": 2}
 
 
@@ -191,6 +192,11 @@ def as_of(stmt: Select, on: date) -> Select:
     return stmt.where(t.known_at <= on, or_(t.superseded_at.is_(None), t.superseded_at > on))
 
 
+_COLUMNS = ["symbol", "metric", "period_type", "fiscal_year", "fiscal_quarter", "consolidated",
+            "value", "unit", "valid_from", "valid_to", "known_at", "source", "source_ref"]
+_BASIS = {True: "consolidated", False: "standalone", None: "headline"}
+
+
 def facts_frame(
     conn: Connection,
     on: date,
@@ -201,62 +207,37 @@ def facts_frame(
 ) -> pd.DataFrame:
     """Facts known on ``on`` as a long DataFrame.
 
-    ``consolidated``: True / False selects that basis; None means "headline":
-    consolidated where it exists, otherwise standalone (companies without
-    subsidiaries only file standalone).
+    ``consolidated``: True / False selects that basis; None = "headline"
+    (consolidated where the company reports it, else standalone).
 
-    With ``one_source`` (default), keeps one value per fact, preferring
-    xbrl > pdf > yfinance. Disagreements between sources are the
-    cross-checker's job (data_quality_flags), not the reader's.
+    With ``one_source`` (default) the reader rules apply: one value per fact,
+    xbrl > pdf > yfinance, confirmed XBRL filing errors read from the PDF,
+    reviewed-unreliable XBRL values dropped. The rules live in the SQL
+    function ``headline_facts`` (migration 002) so SQL and Python readers
+    always agree. ``one_source=False`` returns every source's version as
+    known on ``on``, without the rules (for audits).
     """
-    t = financial_facts.c
-    stmt = select(
-        t.symbol, t.metric, t.period_type, t.fiscal_year, t.fiscal_quarter, t.consolidated,
-        t.value, t.unit, t.valid_from, t.valid_to, t.known_at, t.source, t.source_ref,
-    )
-    if consolidated is not None:
-        stmt = stmt.where(t.consolidated == consolidated)
-    if symbols:
-        stmt = stmt.where(t.symbol.in_(symbols))
-    if metrics:
-        stmt = stmt.where(t.metric.in_(metrics))
-    df = pd.DataFrame(conn.execute(as_of(stmt, on)).mappings().all())
-    if df.empty:
-        return pd.DataFrame(columns=[c.name for c in stmt.selected_columns])
-    df["value"] = df["value"].astype(float)
-    key = ["symbol", "metric", "period_type", "fiscal_year", "fiscal_quarter"]
-    if consolidated is None:
-        # headline basis: per symbol, consolidated if that company files it at all
-        has_consol = set(df.loc[df["consolidated"], "symbol"])
-        df = df[df["consolidated"] | ~df["symbol"].isin(has_consol)]
-    # Reviewed-unreliable XBRL values (flag_type 'xbrl_suspect', e.g. a filing with a
-    # units slip) are dropped: missing is better than wrong. A PDF value, if any, remains.
-    suspect = conn.execute(text(
-        "SELECT symbol, metric, period_type, fiscal_year, COALESCE(fiscal_quarter, 0) FROM data_quality_flags "
-        "WHERE flag_type = 'xbrl_suspect' AND details->>'prefer' = 'exclude'"
-    )).all()
-    if suspect:
-        bad = {(s, m, pt, int(fy), int(fq)) for s, m, pt, fy, fq in suspect}
-        keys = pd.Series(list(zip(df.symbol, df.metric, df.period_type, df.fiscal_year.astype(int),
-                                  df.fiscal_quarter.fillna(0).astype(int))), index=df.index)
-        df = df[~(keys.map(lambda k: k in bad) & (df["source"] == "xbrl"))]
+    syms = list(symbols) if symbols else None
+    mets = list(metrics) if metrics else None
     if one_source:
-        df["_prio"] = df["source"].map(SOURCE_PRIORITY)
-        # The cross-check marks single facts whose XBRL value is a units slip
-        # (prefer='pdf'); for exactly those keys the PDF value is read instead.
-        prefer_pdf = conn.execute(text(
-            "SELECT symbol, metric, period_type, fiscal_year, COALESCE(fiscal_quarter, 0) FROM data_quality_flags "
-            "WHERE flag_type = 'xbrl_pdf_mismatch' AND details->>'prefer' = 'pdf'"
-        )).all()
-        if prefer_pdf:
-            keys = {(s, m, pt, int(fy), int(fq)) for s, m, pt, fy, fq in prefer_pdf}
-            row_keys = list(zip(df.symbol, df.metric, df.period_type, df.fiscal_year.astype(int),
-                                df.fiscal_quarter.fillna(0).astype(int)))
-            hit = pd.Series([k in keys for k in row_keys], index=df.index)
-            df.loc[hit & (df["source"] == "pdf"), "_prio"] = -1
-        df = (
-            df.sort_values("_prio")
-            .drop_duplicates(subset=key, keep="first")
-            .drop(columns="_prio")
-        )
-    return df.sort_values(["symbol", "metric", "fiscal_year", "fiscal_quarter"], na_position="first").reset_index(drop=True)
+        # filters are passed INTO the function (migration 004) so it only computes what is asked
+        sql = ("SELECT * FROM headline_facts(:d, :basis, CAST(:symbols AS text[]), CAST(:metrics AS text[])) "
+               "WHERE TRUE")
+        params: dict = {"d": on, "basis": _BASIS[consolidated], "symbols": syms, "metrics": mets}
+    else:
+        sql = "SELECT " + ", ".join(_COLUMNS) + " FROM facts_as_of(:d) WHERE TRUE"
+        params = {"d": on}
+        if consolidated is not None:
+            sql += " AND consolidated = :c"
+            params["c"] = consolidated
+        if syms:
+            sql += " AND symbol = ANY(:symbols)"
+            params["symbols"] = syms
+        if mets:
+            sql += " AND metric = ANY(:metrics)"
+            params["metrics"] = mets
+    sql += " ORDER BY symbol, metric, fiscal_year, fiscal_quarter NULLS FIRST"
+    df = pd.DataFrame.from_records(conn.execute(text(sql), params).fetchall(), columns=_COLUMNS)
+    if not df.empty:
+        df["value"] = df["value"].astype(float)
+    return df

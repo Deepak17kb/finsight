@@ -187,6 +187,50 @@ column is a clean number.
 - For keys flagged `xbrl_suspect` with `prefer='exclude'`, the XBRL value
   is dropped. Missing is better than wrong.
 
+## ADR-006 — Reader rules in SQL; data-layer optimisation (2026-11-26)
+
+**One source of truth.** The reader rules moved from Python into the SQL
+function `headline_facts(d, basis, p_symbols, p_metrics)` (migrations
+002–004), and `facts_frame` now calls it. The Quant Agent's SQL and the
+Python code can no longer disagree.
+
+**Verification.** Before the Python copy was deleted, both implementations
+were compared on the full real dataset: 4 dates × 3 bases, up to 14,021
+rows each, with **identical** results.
+
+**Performance** (14k facts):
+
+| Query | Before | After |
+|---|---|---|
+| Per-company read | 31–61 ms | 24 ms |
+| Per company + metric | 15–47 ms | 9 ms |
+| Full read | ~400 ms | ~330 ms |
+
+- The full read's time is mostly building the pandas DataFrame; the SQL
+  itself takes about 95 ms.
+- JIT is off for the function (it cost ~25 ms and never paid back).
+- Because a function with `SET` is not inlined, filters are passed in as
+  parameters. The symbol filter runs first (it is the window's partition
+  key). The metric filter runs *after* the headline-basis decision, so
+  filtering never changes which basis a company gets (tested).
+
+**Other changes.**
+- Indexes on flag lookups and on `prices(date)`.
+- A `facts_current` view.
+- `scripts/maintain_db.py`: prunes redundant ingest-run log rows (keeping
+  the latest run and the latest ok run per target), then runs
+  `VACUUM ANALYZE`. Before its first run, Postgres had never analysed
+  `prices` or `companies`.
+
+**Price data** (`scripts/check_prices.py`). Across 58,193 rows: 0 invalid
+values, 0 gaps, 0 stale series. Two findings:
+- **CDSL listing day (2017-06-30):** not adjusted by Yahoo for the later
+  1:1 bonus, so day 2 shows a false −49.9%. The row is kept in `prices`
+  but excluded from the new `prices_clean` view, which analysis should
+  read.
+- **Coforge, 2020-03-23:** a −24%/+18% swing, judged genuine (COVID crash;
+  NIFTY IT −9.6% the same day).
+
 **Derived metrics** (in the ratio engine, not stored):
 - Operating EBIT = PBT + finance costs − other income − exceptional
   items. A missing exceptional figure is read as "none reported".

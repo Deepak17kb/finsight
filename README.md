@@ -62,7 +62,13 @@ claim can't be verified. The full design is in [CLAUDE.md](CLAUDE.md).
   - **Paytm's Q2 FY24 XBRL filing, 10× too small throughout**, confirmed
     from its results PDF. The filing is excluded, and figures with no
     clean PDF value are left missing rather than rescaled.
-- **76 tests**, covering as-of queries, restatements, XBRL parsing
+- **Reader rules in SQL.** `headline_facts(date)` returns exactly what
+  the Python readers return (verified on all data), so analysts and the
+  future Quant Agent see the same numbers.
+- **Price quality checks.** 58,193 rows: 0 invalid values, 0 gaps.
+  `prices_clean` excludes one listing-day row that Yahoo never adjusted
+  for a later bonus.
+- **81 tests**, covering as-of queries, restatements, XBRL parsing
   (including the NSE defects), PDF extraction (on synthetic PDFs: damaged
   glyphs, double-drawn text, OCR slips, note refs), cross-check rules and
   ratio edge cases.

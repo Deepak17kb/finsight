@@ -206,5 +206,12 @@ For each phase: short plan → implement → `pytest` → run on real data → u
     | Q1+Q2+Q3+Q4 = annual | all mismatches explained; 0 open |
 
   - 76 tests passing (synthetic PDFs generated in the tests).
+- 2026-11-26 (data-layer optimisation, ADR-006):
+  - Reader rules moved into SQL `headline_facts()` (migrations 002–004); verified identical to the old Python path on all real data before deleting it. Per-company reads take 24 ms, company + metric 9 ms.
+  - Added indexes, `facts_current` and `prices_clean` views, and `scripts/maintain_db.py` (log pruning + VACUUM ANALYZE).
+  - `scripts/check_prices.py`: 0 invalid, 0 gaps, 0 stale. The CDSL listing-day row is excluded from `prices_clean` (unadjusted for the later bonus).
+  - `check_setup.py` now reports open data-quality flags (0 open).
+  - 81 tests.
+  - **Use `prices_clean` (not `prices`) for returns and event studies.**
 - **Next:** Phase 1 step 4, **governance filings**: shareholding pattern (promoter pledging), auditor changes, audit qualifications, related-party transactions. First check whether NSE's API exposes shareholding-pattern XBRL the way it does results (`api/corporate-share-holdings-master`?). Then Phase 1 wrap-up: README, Phase-1 tests and the definition-of-done check (CLAUDE.md rule 9).
 - Ollama note: `qwen3:4b` ignores `"think": false` and returns `<think>…</think>` text, so strip it in the LLM client (or use an instruct-only variant).
