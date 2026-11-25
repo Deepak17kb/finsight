@@ -172,9 +172,11 @@ For each phase: short plan → implement → `pytest` → run on real data → u
   - Infra: git repo, `.venv` (Py 3.11), Postgres 17 + pgvector 0.8 in Docker, `scripts/check_setup.py` (all 8 checks green).
   - `sql/migrations/001_core_bitemporal.sql`: companies, financial_facts (valid_from/valid_to/known_at/superseded_at/source), `facts_as_of(d)` SQL function, prices, data_quality_flags, ingest_runs. Design in `docs/decisions.md` ADR-001.
   - `finsight/facts.py`: `upsert_fact` (inserted/unchanged/restated/backdated/conflict), `as_of`, `facts_frame`. `finsight/analysis/ratios.py`: margins, ROE, D/E, YoY/QoQ, peer ranks.
-  - **Real data loaded:** 26 companies (14 original + 12 added at Deepak's request), daily prices FY2017 (or listing date)→2026-11-25 for all 26 + NIFTY IT (^CNXIT). Re-run verified idempotent. `LTIM.NS` is dead; switched to `LTM.NS` (ADR-003).
-  - 38 tests passing (DB tests use a throwaway `finsight_test` DB).
+  - **Real data loaded:** 26 companies, daily prices FY2017 (or listing date)→2026-11-25 for all 26 + NIFTY IT (^CNXIT). Re-run verified idempotent. `LTIM.NS` is dead; switched to `LTM.NS` (ADR-003).
+  - Universe finalised 2026-11-25: Deepak delegated the choice, so 4 weak fits were swapped (ANGELONE→BSE, AFFLE→TANLA, NETWEB→MAPMYINDIA, HEXT→ZENSARTECH) and all 26 marked `confirmed: true`. Removing a company now deletes its prices too.
+  - 40 tests passing (DB tests use a throwaway `finsight_test` DB).
   - `financial_facts` is still **empty**: no real fundamentals yet.
-- **Waiting on Deepak:** (1) confirm or replace the 21 proposed companies (`confirmed: false` in companies.yaml, including LTM); (2) annual-report PDFs + concall transcripts for TCS, INFY, HCLTECH, PERSISTENT, PAYTM in `data/pdfs/<SYMBOL>/`.
+  - Documents: `config/document_sources.yaml` lists the source URL for all 40 PDFs (5 companies × 2 annual reports + 6 transcripts). `scripts/fetch_documents.py` auto-downloaded **18/40** (all of PERSISTENT and HCLTECH except the HCL FY2026 AR, plus TCS FY27 Q2, INFY FY2026 AR and PAYTM FY26 Q3). Identity spot-checked with PyMuPDF. Exchange copies (NSE/BSE) start with a 1-page cover letter, so the PDF parser must skip it. TCS and Infosys sites return 403 to scripts.
+- **Waiting on Deepak:** the 22 remaining PDFs. Run `scripts/fetch_documents.py` to see the current missing list with links (TCS 7, INFY 7, HCLTECH FY2026 AR 1, PAYTM 7).
 - **Next:** Phase 1 step 2, XBRL ingestion (Arelle) of quarterly/annual results from NSE/BSE into financial_facts, with `known_at` = filing date. First check whether NSE/BSE XBRL download works automatically; if blocked, ask Deepak to put files in `data/xbrl/<SYMBOL>/`. Then PDF table parsing, XBRL-vs-PDF cross-check, governance filings.
 - Ollama note: `qwen3:4b` ignores `"think": false` and returns `<think>…</think>` text, so strip it in the LLM client (or use an instruct-only variant).

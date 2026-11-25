@@ -62,3 +62,27 @@ def test_load_is_idempotent(conn):
     assert status == "ok" and written == 1             # only the changed row is touched
     closes = conn.execute(text("SELECT close FROM prices WHERE symbol='TCS' ORDER BY date")).scalars().all()
     assert [float(c) for c in closes] == [10.5, 12.0]
+
+
+@pytest.mark.db
+def test_reload_after_rows_deleted(conn):
+    """Same hash as last run, but rows are gone (company dropped then re-added) -> reload."""
+    df = normalize_yf(fake_yf(), "TCS")
+    load_prices(conn, df, "TCS")
+    conn.execute(text("DELETE FROM prices WHERE symbol = 'TCS'"))
+    assert load_prices(conn, df, "TCS") == ("ok", 2)
+
+
+@pytest.mark.db
+def test_dropping_company_deletes_its_prices(conn):
+    from finsight.config import load_universe
+    from finsight.ingest.companies import load_companies
+
+    df = normalize_yf(fake_yf(), "INFY")
+    load_prices(conn, df, "INFY")
+    load_prices(conn, normalize_yf(fake_yf(), "NIFTY_IT"), "NIFTY_IT")
+    u = load_universe()
+    res = load_companies(conn, u.model_copy(update={"companies": [c for c in u.companies if c.symbol != "INFY"]}))
+    assert res.removed == ["INFY"]
+    counts = dict(conn.execute(text("SELECT symbol, count(*) FROM prices GROUP BY symbol")).all())
+    assert "INFY" not in counts and counts["NIFTY_IT"] == 2   # index untouched

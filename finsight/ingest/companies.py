@@ -8,7 +8,7 @@ from sqlalchemy import Connection, delete, exists, func, select, text
 from sqlalchemy.dialects.postgresql import insert
 
 from finsight.config import Universe
-from finsight.schema import companies, financial_facts
+from finsight.schema import companies, financial_facts, prices
 
 _COLS = ["name", "segment", "yf_ticker", "doc_coverage", "confirmed"]
 
@@ -21,7 +21,11 @@ class SyncResult:
 
 
 def load_companies(conn: Connection, universe: Universe) -> SyncResult:
-    """Upsert YAML companies; delete DB companies no longer in YAML unless facts reference them."""
+    """Upsert YAML companies; delete DB companies no longer in YAML unless facts reference them.
+
+    A deleted company's prices are deleted too (prices has no FK, so they would
+    otherwise linger). The market index is never touched here.
+    """
     res = SyncResult()
     stmt = insert(companies).values([c.model_dump() for c in universe.companies])
     changed = " OR ".join(f"companies.{c} IS DISTINCT FROM excluded.{c}" for c in _COLS)
@@ -41,6 +45,7 @@ def load_companies(conn: Connection, universe: Universe) -> SyncResult:
         if referenced:
             res.kept_stale.append(symbol)
         else:
+            conn.execute(delete(prices).where(prices.c.symbol == symbol))
             conn.execute(delete(companies).where(companies.c.symbol == symbol))
             res.removed.append(symbol)
     return res

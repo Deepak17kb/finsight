@@ -146,8 +146,14 @@ def load_prices(conn: Connection, df: pd.DataFrame, symbol: str) -> tuple[str, i
     """Upsert one symbol's prices. Returns (status, rows_written)."""
     sha = frame_sha256(df)
     if last_ok_sha(conn, LOADER, symbol) == sha:
-        record_run(conn, LOADER, symbol, "skipped_unchanged", sha, 0)
-        return "skipped_unchanged", 0
+        # Only trust the hash if the rows are actually still there (they are
+        # deleted when a company is dropped; it may be re-added later).
+        in_db = conn.execute(
+            text("SELECT count(*) FROM prices WHERE symbol = :s"), {"s": symbol}
+        ).scalar_one()
+        if in_db == len(df):
+            record_run(conn, LOADER, symbol, "skipped_unchanged", sha, 0)
+            return "skipped_unchanged", 0
     written = 0
     records = _records(df)
     for i in range(0, len(records), 1000):

@@ -1,0 +1,71 @@
+# Where each source document comes from (provenance for the audit trail).
+#
+# scripts/fetch_documents.py tries every `url` and saves real PDFs to
+# data/pdfs/<SYMBOL>/<file name>. Some company sites (TCS, Infosys) block
+# scripts with HTTP 403; those must be downloaded by hand in a browser and
+# saved under the same name. `page` is the listing page to use when `url`
+# is null or fails.
+#
+# URLs were found by web search on 2026-11-25 and tested the same day.
+# "exchange copy" = the same document as filed with NSE/BSE (or a BSE mirror).
+
+documents:
+  TCS:
+    page: https://www.tcs.com/investor-relations/financial-statements
+    files:
+      FY2025_annual_report.pdf: https://www.tcs.com/content/dam/tcs/investor-relations/financial-statements/2024-25/ar/annual-report-2024-2025.pdf
+      FY2026_annual_report.pdf: https://on.tcs.com/Annual-Report-2026   # short link given in the TCS 31st AGM notice
+      FY2026_Q1_concall_transcript.pdf: https://www.tcs.com/content/dam/tcs/investor-relations/financial-statements/2025-26/q1/Management%20Commentary/Transcript%20of%20the%20Q1%202025-26%20Earnings%20Conference%20Call%20held%20at%201900%20hrs%20IST%20on%20Jul%2010,%202025.pdf
+      FY2026_Q2_concall_transcript.pdf: https://www.tcs.com/content/dam/tcs/investor-relations/financial-statements/2025-26/q2/Management%20Commentary/Transcript%20of%20the%20Q2%202025-26%20Earnings%20Conference%20Call%20held%20at%201900%20hrs%20IST%20on%20October%209,%202025.pdf
+      FY2026_Q3_concall_transcript.pdf: https://www.tcs.com/content/dam/tcs/investor-relations/financial-statements/2025-26/q3/Management%20Commentary/Transcript%20of%20the%20Q3%202025-26%20Earnings%20Conference%20Call%20held%20on%20Jan%2012,%202026.pdf
+      FY2026_Q4_concall_transcript.pdf: null   # not found by search; use `page` (2025-26 > Q4 > Management Commentary)
+      FY2027_Q1_concall_transcript.pdf: https://www.tcs.com/content/dam/tcs/investor-relations/financial-statements/2026-27/q1/Management%20Commentary/Transcript%20of%20the%20Q1%202026-27%20Earnings%20Conference%20Call%20held%20on%20Jul%209,%202026.pdf
+      FY2027_Q2_concall_transcript.pdf: https://nsearchives.nseindia.com/corporate/TCS_CORPCS_14102026155941_SEInt14102026_signed.pdf   # exchange copy
+
+  INFY:
+    page: https://www.infosys.com/investors/reports-filings/annual-report/annual-reports.html
+    files:
+      FY2025_annual_report.pdf: https://www.infosys.com/investors/reports-filings/annual-report/annual/documents/infosys-ar-25.pdf
+      FY2026_annual_report.pdf: https://nsearchives.nseindia.com/annual_reports/AR_29297_INFY_2025_2026_A_8985010_29052026200926.pdf   # exchange copy
+      FY2026_Q1_concall_transcript.pdf: https://www.infosys.com/investors/reports-filings/quarterly-results/2025-2026/q1/documents/transcripts/earningscall.pdf
+      FY2026_Q2_concall_transcript.pdf: https://www.infosys.com/investors/reports-filings/quarterly-results/2025-2026/q2/documents/transcripts/earningscall.pdf   # same URL pattern as Q1/Q4
+      FY2026_Q3_concall_transcript.pdf: https://www.infosys.com/investors/reports-filings/quarterly-results/2025-2026/q3/documents/transcripts/earningscall.pdf   # same URL pattern as Q1/Q4
+      FY2026_Q4_concall_transcript.pdf: https://www.infosys.com/investors/reports-filings/quarterly-results/2025-2026/q4/documents/transcripts/earningscall.pdf
+      FY2027_Q1_concall_transcript.pdf: https://www.infosys.com/investors/reports-filings/quarterly-results/2026-2027/q1/documents/transcripts/earningscall.pdf   # same URL pattern
+      FY2027_Q2_concall_transcript.pdf: https://www.infosys.com/investors/reports-filings/quarterly-results/2026-2027/q2/documents/transcripts/earningscall.pdf   # same URL pattern
+
+  HCLTECH:
+    page: https://www.hcltech.com/corporate/hcltech-annual-report-2025-26   # transcripts index: https://www.hcltech.com/investor-relations/call-transcripts
+    files:
+      FY2025_annual_report.pdf: https://www.hcltech.com/sites/default/files/document/open/annual-report/2025-08/Annual-Report-2024-25.pdf
+      FY2026_annual_report.pdf: null   # only behind a download button: https://www.hcltech.com/corporate/hcltech-annual-report-2025-26
+      FY2026_Q1_concall_transcript.pdf: https://www.hcltech.com/sites/default/files/document/open/call-trans/2025-07/HCLTech-Earnings-Q1FY26%20Transcript.pdf
+      FY2026_Q2_concall_transcript.pdf: https://www.hcltech.com/sites/default/files/document/open/call-trans/2025-10/HCLTech-Earnings-Q2FY26-transcript.pdf
+      FY2026_Q3_concall_transcript.pdf: https://bsmedia.business-standard.com/_media/bs/data/announcements/bse/16012026/08d64f75-ab38-4158-8b8a-0d933bc007d3.pdf   # exchange copy (BSE mirror)
+      FY2026_Q4_concall_transcript.pdf: https://nsearchives.nseindia.com/corporate/HCLTECH_24042026174011_TranscriptEarningsCall.pdf   # exchange copy
+      FY2027_Q1_concall_transcript.pdf: https://www.hcltech.com/sites/default/files/document/open/call-trans/2026-07/HCLTech-Earnings-Q1-FY27-Transcript.pdf
+      FY2027_Q2_concall_transcript.pdf: https://www.hcltech.com/sites/default/files/document/open/call-trans/2026-11/hcltech-earnings-q2-oct12-2026.pdf
+
+  PERSISTENT:
+    page: https://www.persistent.com/investors/financial-results-and-reports/annual-reports/
+    files:
+      FY2025_annual_report.pdf: https://www.persistent.com/wp-content/uploads/2025/06/persistent-annual-report-2025.pdf
+      FY2026_annual_report.pdf: https://www.persistent.com/wp-content/uploads/2026/07/persistent-annual-report-2026.pdf
+      FY2026_Q1_concall_transcript.pdf: https://www.persistent.com/wp-content/uploads/2025/07/analyst-call-transcript-q1fy26.pdf
+      FY2026_Q2_concall_transcript.pdf: https://www.persistent.com/wp-content/uploads/2025/10/analyst-call-transcript-q2fy26.pdf
+      FY2026_Q3_concall_transcript.pdf: https://www.persistent.com/wp-content/uploads/2026/01/analyst-call-transcript-q3fy26.pdf
+      FY2026_Q4_concall_transcript.pdf: https://www.persistent.com/wp-content/uploads/2026/04/Analyst-Call-Transcript-Q4FY26.pdf
+      FY2027_Q1_concall_transcript.pdf: https://www.persistent.com/wp-content/uploads/2026/08/Analyst-Call-Transcript-Q1FY27.pdf
+      FY2027_Q2_concall_transcript.pdf: https://www.persistent.com/wp-content/uploads/2026/10/Analyst-Call-Transcript-Q2FY27.pdf
+
+  PAYTM:
+    page: https://ir.paytm.com/financial-results   # annual reports: https://ir.paytm.com (Annual Reports / AGM section)
+    files:
+      FY2025_annual_report.pdf: null   # use https://ir.paytm.com (Annual Reports / AGM section)
+      FY2026_annual_report.pdf: null   # use https://ir.paytm.com (Annual Reports / AGM section)
+      FY2026_Q1_concall_transcript.pdf: null
+      FY2026_Q2_concall_transcript.pdf: null
+      FY2026_Q3_concall_transcript.pdf: https://bsmedia.business-standard.com/_media/bs/data/announcements/bse/04022026/4720712e-95e6-432a-ae09-64d5fb6ff426.pdf   # exchange copy (BSE mirror)
+      FY2026_Q4_concall_transcript.pdf: null
+      FY2027_Q1_concall_transcript.pdf: null
+      FY2027_Q2_concall_transcript.pdf: null
