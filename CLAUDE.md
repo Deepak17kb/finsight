@@ -31,7 +31,7 @@ FinSight is a multi-agent research copilot for Indian IT, AI and fintech compani
 
 ## 4. Company universe
 
-14 companies in `config/companies.yaml`, three segments: IT Services, AI & Engineering, Fintech. Document coverage starts with TCS, INFY, HCLTECH, PERSISTENT, PAYTM. Prices via yfinance `.NS` tickers (cached locally). Market baseline: NIFTY IT index.
+26 companies in `config/companies.yaml` (expanded from 14 at Deepak's request on 2026-11-25), three segments: IT Services (8), AI & Engineering (11), Fintech (7). Document coverage starts with TCS, INFY, HCLTECH, PERSISTENT, PAYTM; the others get prices + XBRL fundamentals only, unless Deepak adds their PDFs. Prices via yfinance `.NS` tickers (cached locally). Market baseline: NIFTY IT index.
 
 ## 5. Tech stack (fixed — one tool per layer)
 
@@ -172,9 +172,9 @@ For each phase: short plan → implement → `pytest` → run on real data → u
   - Infra: git repo, `.venv` (Py 3.11), Postgres 17 + pgvector 0.8 in Docker, `scripts/check_setup.py` (all 8 checks green).
   - `sql/migrations/001_core_bitemporal.sql`: companies, financial_facts (valid_from/valid_to/known_at/superseded_at/source), `facts_as_of(d)` SQL function, prices, data_quality_flags, ingest_runs. Design in `docs/decisions.md` ADR-001.
   - `finsight/facts.py`: `upsert_fact` (inserted/unchanged/restated/backdated/conflict), `as_of`, `facts_frame`. `finsight/analysis/ratios.py`: margins, ROE, D/E, YoY/QoQ, peer ranks.
-  - **Real data loaded:** 14 companies, daily prices FY2017→2026-11-25 for all 14 + NIFTY IT (^CNXIT). Re-run verified idempotent. `LTIM.NS` is dead; switched to `LTM.NS` (ADR-003).
+  - **Real data loaded:** 26 companies (14 original + 12 added at Deepak's request), daily prices FY2017 (or listing date)→2026-11-25 for all 26 + NIFTY IT (^CNXIT). Re-run verified idempotent. `LTIM.NS` is dead; switched to `LTM.NS` (ADR-003).
   - 38 tests passing (DB tests use a throwaway `finsight_test` DB).
   - `financial_facts` is still **empty**: no real fundamentals yet.
-- **Waiting on Deepak:** (1) confirm or replace the 9 proposed companies (`confirmed: false` in companies.yaml, including LTM); (2) annual-report PDFs + concall transcripts for TCS, INFY, HCLTECH, PERSISTENT, PAYTM in `data/pdfs/<SYMBOL>/`.
+- **Waiting on Deepak:** (1) confirm or replace the 21 proposed companies (`confirmed: false` in companies.yaml, including LTM); (2) annual-report PDFs + concall transcripts for TCS, INFY, HCLTECH, PERSISTENT, PAYTM in `data/pdfs/<SYMBOL>/`.
 - **Next:** Phase 1 step 2, XBRL ingestion (Arelle) of quarterly/annual results from NSE/BSE into financial_facts, with `known_at` = filing date. First check whether NSE/BSE XBRL download works automatically; if blocked, ask Deepak to put files in `data/xbrl/<SYMBOL>/`. Then PDF table parsing, XBRL-vs-PDF cross-check, governance filings.
 - Ollama note: `qwen3:4b` ignores `"think": false` and returns `<think>…</think>` text, so strip it in the LLM client (or use an instruct-only variant).

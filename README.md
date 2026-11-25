@@ -16,9 +16,9 @@ claim can't be verified. The full design is in [CLAUDE.md](CLAUDE.md).
   restatement replaced it. `as_of(date)` returns what was actually known on
   that date, which prevents look-ahead bias in models. Design notes:
   [docs/decisions.md](docs/decisions.md).
-- **The company universe.** 14 companies in 3 segments are listed in
+- **The company universe.** 26 companies in 3 segments are listed in
   [config/companies.yaml](config/companies.yaml).
-- **Daily prices** for all 14 companies and the NIFTY IT index, from FY2017
+- **Daily prices** for all 26 companies and the NIFTY IT index, from FY2017
   onwards, loaded from yfinance into Postgres. Downloads are cached, the
   loader detects changes with SHA-256 and is safe to re-run, and a ticker
   that returns no data fails loudly.

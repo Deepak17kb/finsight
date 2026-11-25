@@ -34,7 +34,9 @@ def test_edited_migration_is_rejected(engine, tmp_path):
 def test_companies_loaded(conn):
     from sqlalchemy import text
 
-    assert conn.execute(text("SELECT count(*) FROM companies")).scalar_one() == 14
+    from finsight.config import load_universe
+
+    assert conn.execute(text("SELECT count(*) FROM companies")).scalar_one() == len(load_universe().companies)
 
 
 def test_company_sync_removes_dropped_and_keeps_referenced(conn):
@@ -55,4 +57,4 @@ def test_company_sync_removes_dropped_and_keeps_referenced(conn):
     assert res.removed == ["INFY"]        # no facts -> deleted
     assert res.kept_stale == ["TCS"]      # facts reference it -> kept, reported
     assert load_companies(conn, u).written == 1   # INFY re-inserted; others unchanged
-    assert conn.execute(text("SELECT count(*) FROM companies")).scalar_one() == 14
+    assert conn.execute(text("SELECT count(*) FROM companies")).scalar_one() == len(u.companies)

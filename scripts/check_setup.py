@@ -116,7 +116,7 @@ def _companies() -> Result:
     msg = f"{len(u.companies)} companies, segments: {', '.join(segs)}"
     if unconfirmed:
         msg += f"; TODO confirm: {', '.join(unconfirmed)}"
-    return (len(u.companies) == 14 and len(segs) == 3, msg)
+    return (len(u.companies) >= 14 and len(segs) == 3, msg)
 
 
 def main() -> int:

@@ -9,7 +9,9 @@ from finsight.fiscal import fiscal_quarter_of, fiscal_year_of, label, period_bou
 
 def test_universe_shape():
     u = load_universe()
-    assert len(u.companies) == 14
+    assert len(u.companies) == 26
+    for seg in ("IT Services", "AI & Engineering", "Fintech"):
+        assert sum(c.segment == seg for c in u.companies) >= 5
     assert {c.segment for c in u.companies} == {"IT Services", "AI & Engineering", "Fintech"}
     covered = {c.symbol for c in u.companies if c.doc_coverage}
     assert covered == {"TCS", "INFY", "HCLTECH", "PERSISTENT", "PAYTM"}

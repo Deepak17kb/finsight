@@ -1,9 +1,14 @@
-# FinSight company universe (14 companies, 3 segments).
+# FinSight company universe (26 companies, 3 segments).
 #
 # confirmed: true  -> named in the project brief (document coverage starts here)
-# confirmed: false -> PROPOSED by Claude Code on 2026-11-25 to fill the list.
+# confirmed: false -> PROPOSED by Claude Code on 2026-11-25. Deepak asked to
+#                     keep the original 14 and add more (12 added 2026-11-25).
 #                     TODO(Deepak): review, swap any you don't want, then set
 #                     confirmed: true.
+#
+# Short price history (matters for prediction models / event studies):
+#   HEXT (relisted 2025-02), TATATECH (2023-11), NETWEB (2023-07),
+#   KFINTECH (2022-12), LATENTVIEW, PAYTM, POLICYBZR (2021-11).
 #
 # yf_ticker is checked live by scripts/fetch_prices.py; a ticker that returns
 # no data is reported, never silently skipped.
@@ -23,6 +28,8 @@ companies:
   # LTIMindtree now trades as "LTM Limited" (LTIM.NS returns no data as of 2026-11-25;
   # LTM.NS history starts 2016-07-21 = L&T Infotech listing, so it is the same entity).
   - {symbol: LTM,        name: LTM Ltd (formerly LTIMindtree), segment: IT Services, yf_ticker: LTM.NS,        doc_coverage: false, confirmed: false}
+  - {symbol: MPHASIS,    name: Mphasis,                   segment: IT Services,      yf_ticker: MPHASIS.NS,    doc_coverage: false, confirmed: false}
+  - {symbol: HEXT,       name: Hexaware Technologies,     segment: IT Services,      yf_ticker: HEXT.NS,       doc_coverage: false, confirmed: false}
 
   # --- AI & Engineering ---
   - {symbol: PERSISTENT, name: Persistent Systems,        segment: AI & Engineering, yf_ticker: PERSISTENT.NS, doc_coverage: true,  confirmed: true}
@@ -30,8 +37,18 @@ companies:
   - {symbol: KPITTECH,   name: KPIT Technologies,         segment: AI & Engineering, yf_ticker: KPITTECH.NS,   doc_coverage: false, confirmed: false}
   - {symbol: LTTS,       name: L&T Technology Services,   segment: AI & Engineering, yf_ticker: LTTS.NS,       doc_coverage: false, confirmed: false}
   - {symbol: COFORGE,    name: Coforge,                   segment: AI & Engineering, yf_ticker: COFORGE.NS,    doc_coverage: false, confirmed: false}
+  - {symbol: CYIENT,     name: Cyient,                    segment: AI & Engineering, yf_ticker: CYIENT.NS,     doc_coverage: false, confirmed: false}
+  - {symbol: TATATECH,   name: Tata Technologies,         segment: AI & Engineering, yf_ticker: TATATECH.NS,   doc_coverage: false, confirmed: false}
+  - {symbol: HAPPSTMNDS, name: Happiest Minds Technologies, segment: AI & Engineering, yf_ticker: HAPPSTMNDS.NS, doc_coverage: false, confirmed: false}
+  - {symbol: LATENTVIEW, name: LatentView Analytics,      segment: AI & Engineering, yf_ticker: LATENTVIEW.NS, doc_coverage: false, confirmed: false}
+  - {symbol: NETWEB,     name: Netweb Technologies (AI/HPC servers), segment: AI & Engineering, yf_ticker: NETWEB.NS, doc_coverage: false, confirmed: false}
+  - {symbol: AFFLE,      name: Affle 3i (AI ad-tech),     segment: AI & Engineering, yf_ticker: AFFLE.NS,      doc_coverage: false, confirmed: false}
 
   # --- Fintech ---
   - {symbol: PAYTM,      name: One 97 Communications (Paytm), segment: Fintech,      yf_ticker: PAYTM.NS,      doc_coverage: true,  confirmed: true}
   - {symbol: POLICYBZR,  name: PB Fintech (PolicyBazaar),  segment: Fintech,         yf_ticker: POLICYBZR.NS,  doc_coverage: false, confirmed: false}
   - {symbol: ANGELONE,   name: Angel One,                 segment: Fintech,          yf_ticker: ANGELONE.NS,   doc_coverage: false, confirmed: false}
+  - {symbol: OFSS,       name: Oracle Financial Services Software, segment: Fintech, yf_ticker: OFSS.NS,       doc_coverage: false, confirmed: false}
+  - {symbol: CAMS,       name: Computer Age Management Services, segment: Fintech,   yf_ticker: CAMS.NS,       doc_coverage: false, confirmed: false}
+  - {symbol: CDSL,       name: Central Depository Services, segment: Fintech,        yf_ticker: CDSL.NS,       doc_coverage: false, confirmed: false}
+  - {symbol: KFINTECH,   name: KFin Technologies,         segment: Fintech,          yf_ticker: KFINTECH.NS,   doc_coverage: false, confirmed: false}
