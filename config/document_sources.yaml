@@ -61,11 +61,12 @@ documents:
   PAYTM:
     page: https://ir.paytm.com/financial-results   # annual reports: https://ir.paytm.com (Annual Reports / AGM section)
     files:
-      FY2025_annual_report.pdf: null   # use https://ir.paytm.com (Annual Reports / AGM section)
-      FY2026_annual_report.pdf: null   # use https://ir.paytm.com (Annual Reports / AGM section)
+      FY2025_annual_report.pdf: https://paytm.com/document/ir/annual-reports/Paytm_Annual_Report_2025.pdf   # 25th AR; starts with an exchange cover letter
+      FY2026_annual_report.pdf: https://paytm.com/document/ir/annual-reports/Paytm_Annual_Report_2026.pdf   # 26th AR
+      # Transcripts below were downloaded by hand by Deepak from ir.paytm.com (2026-11-25)
       FY2026_Q1_concall_transcript.pdf: null
       FY2026_Q2_concall_transcript.pdf: null
-      FY2026_Q3_concall_transcript.pdf: https://bsmedia.business-standard.com/_media/bs/data/announcements/bse/04022026/4720712e-95e6-432a-ae09-64d5fb6ff426.pdf   # exchange copy (BSE mirror)
+      FY2026_Q3_concall_transcript.pdf: null   # company copy; BSE copy kept in _extra/PAYTM
       FY2026_Q4_concall_transcript.pdf: null
       FY2027_Q1_concall_transcript.pdf: null
       FY2027_Q2_concall_transcript.pdf: null
