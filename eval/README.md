@@ -16,7 +16,7 @@ Start with 15 rows and grow towards ~100 over time.
 | `answer` | if answerable | the correct answer, **as written in the document** | e.g. `2,67,021` or a short phrase |
 | `answer_type` | yes | kind of answer | `number`, `text`, `list`, `yes_no` |
 | `unit` | for numbers | the unit the document uses | e.g. `INR crore`, `INR million`, `%`, `INR per share`, `people` |
-| `symbol` | yes | company (several: separate with `;`) | `TCS`, `INFY`, `HCLTECH`, `PERSISTENT`, `PAYTM` |
+| `symbol` | yes | company (several: separate with `;`) | answerable rows: `TCS`, `INFY`, `HCLTECH`, `PERSISTENT`, `PAYTM` (the companies with PDFs); unanswerable rows: any of the 26 |
 | `fiscal_period` | yes | period the question is about | `FY2026`, `FY2026Q2`, … (Indian FY; Q1 = Apr–Jun) |
 | `source_file` | if answerable | file under `data/pdfs/` | e.g. `TCS/FY2026_annual_report.pdf` |
 | `page` | if answerable | page number **shown in the PDF viewer's toolbar** (1 = first page of the file), *not* the number printed on the page | integer |
@@ -37,6 +37,12 @@ Start with 15 rows and grow towards ~100 over time.
   document. These measure whether FinSight correctly says "cannot answer
   reliably" instead of inventing a number. Leave `answer`, `source_file`,
   `page` and `source_quote` empty.
+- **Add at least one commentary question about a company *without* PDFs**
+  (any of the 21 besides TCS, INFY, HCLTECH, PERSISTENT, PAYTM). For
+  example, ask what one of them said about its outlook. FinSight should
+  refuse with a reason rather than guess. Mark it `answerable=no`,
+  `question_type=unanswerable`, and put that company's symbol in `symbol`.
+  (The validator accepts any of the 26 symbols for unanswerable rows.)
 - **Use transcripts too**, not just annual reports.
 - **For `source_quote`, copy-paste from the PDF** rather than retyping, so
   the validator can find it.

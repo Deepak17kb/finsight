@@ -31,7 +31,26 @@ FinSight is a multi-agent research copilot for Indian IT, AI and fintech compani
 
 ## 4. Company universe
 
-26 companies in `config/companies.yaml` (expanded from 14 at Deepak's request on 2026-11-25), three segments: IT Services (8), AI & Engineering (11), Fintech (7). Document coverage starts with TCS, INFY, HCLTECH, PERSISTENT, PAYTM; the others get prices + XBRL fundamentals only, unless Deepak adds their PDFs. Prices via yfinance `.NS` tickers (cached locally). Market baseline: NIFTY IT index.
+26 companies in `config/companies.yaml` (expanded from 14 at Deepak's request on 2026-11-25; Deepak confirmed the list is final on 2026-11-26), three segments: IT Services (8), AI & Engineering (11), Fintech (7). Prices via yfinance `.NS` tickers (cached locally). Market baseline: NIFTY IT index.
+
+**Coverage tiers (binding for every phase):**
+
+| | All 26 companies | Only the 5 with PDFs (`doc_coverage: true`): TCS, INFY, HCLTECH, PERSISTENT, PAYTM |
+|---|---|---|
+| Financial numbers (XBRL facts, ratios) | ✅ | ✅ (also cross-checked against annual-report PDFs) |
+| Daily prices | ✅ | ✅ |
+| Governance data (shareholding, pledges, auditors, board, events) | ✅ | ✅ |
+| RAG over annual reports and earnings-call transcripts | ❌ | ✅ |
+| Management commentary, guidance, Q&A, report-change analysis | ❌ | ✅ |
+
+- **Rule: for the other 21 companies, FinSight must not answer document or commentary questions from guesswork or general knowledge.** Examples: "what did Wipro's management say about deal wins?", "what risks does Coforge's annual report mention?".
+- It **abstains with an explicit reason**, for example: *"FinSight has financial and governance data for Wipro but no annual reports or call transcripts, so it cannot report management commentary."*
+- It can still answer the numeric or governance part of the same question.
+- Enforce this from `companies.doc_coverage`, never from the LLM's judgement:
+  - the Planner/Research Agent check it before retrieval;
+  - the Verifier rejects any commentary claim about a non-covered company.
+- The eval set should include at least one such question.
+- Coverage only grows when Deepak adds PDFs and the flag is set to true.
 
 ## 5. Tech stack (fixed — one tool per layer)
 
@@ -108,6 +127,7 @@ Tiers: **Core** = must ship. **Strong** = build after Core works. **Stretch** = 
 - Section-aware chunking with parent–child links; tables stored as structured rows.
 - Build retrieval step by step and **score each step on the eval set**: dense → +BM25 hybrid (RRF) → +reranker → +query rewriting/multi-query → +corrective RAG.
 - Page-level citations on every retrieved chunk.
+- The document index covers only the 5 `doc_coverage` companies (§4). Retrieval for any other company must return "no documents" rather than the nearest chunk from another company.
 - Eval harness `eval/run_eval.py`: recall@k, faithfulness (RAGAS), numeric accuracy, LLM-as-judge. Writes `eval/results/<date>_<config>.json` and appends to an ablation table in the README.
 - Deepak writes `eval/questions.csv` (start 15, grow to ~100). Never generate these.
 
@@ -134,7 +154,7 @@ Tiers: **Core** = must ship. **Strong** = build after Core works. **Stretch** = 
 ### Phase 5 — Multi-agent system (Core)
 - LangGraph supervisor with: Planner/Router, Quant Agent (read-only text-to-SQL restricted to approved tables/views + ratio engine), Research Agent (RAG), Model Agent (Phase 3–4 tools), Verifier Agent, Writer Agent.
 - **Verifier:** every number in the draft must match a tool output; every claim must have a citation; failures loop back (max N retries).
-- **Abstention:** if retrieval quality is low or verification fails after retries, return "cannot answer reliably" with the reason. Measure coverage vs accuracy on the eval set.
+- **Abstention:** if retrieval quality is low or verification fails after retries, return "cannot answer reliably" with the reason. Also abstain, deterministically from `companies.doc_coverage`, on document or commentary questions about the 21 companies without PDFs (§4 coverage tiers), while still answering the numeric or governance part. Measure coverage vs accuracy on the eval set.
 - **Model routing:** local small model for easy steps, hosted model for hard reasoning; log cost and latency.
 - **Answer audit trail:** store per answer — question, plan, document versions (SHA-256), chunk IDs, SQL text, model versions, prompt version, tool outputs, final answer. `replay(answer_id)` reproduces it.
 - Features: earnings call diff ("what changed vs last quarter"), research note PDF generator.
@@ -237,6 +257,7 @@ For each phase: short plan → implement → `pytest` → run on real data → u
   - **The expansion:** Deepak asked "add more better companies and also keep these", so 12 were added. He then delegated the swaps ("do whatever you want"): ANGELONE→BSE, AFFLE→TANLA, NETWEB→MAPMYINDIA, HEXT→ZENSARTECH.
   - **Net result vs that 14:** −1 (ANGELONE), +13 (MPHASIS, ZENSARTECH, CYIENT, TATATECH, HAPPSTMNDS, LATENTVIEW, TANLA, MAPMYINDIA, BSE, OFSS, CAMS, CDSL, KFINTECH) = **26**. The YAML header records this.
 - Ops: Docker Desktop does not auto-start after a reboot. Start it (`%LOCALAPPDATA%\Programs\DockerDesktop\Docker Desktop.exe`) before running tests or loaders.
-- **WAITING ON DEEPAK — do NOT start Phase 2 until this arrives:** the first 15 rows of `eval/questions.csv`, written by Deepak (see `eval/README.md`; check them with `eval/validate_questions.py`).
+- 2026-11-26: Deepak confirmed the 26-company universe is final. §4 now states the coverage tiers: numbers, prices and governance for all 26; RAG and commentary only for the 5 with PDFs. FinSight must abstain with a reason on commentary for the other 21.
+- **WAITING ON DEEPAK — do NOT start Phase 2 until this arrives** (Deepak is writing them now, 2026-11-26): the first 15 rows of `eval/questions.csv`, written by Deepak (see `eval/README.md`; check them with `eval/validate_questions.py`).
 - **Next (once the eval questions are in):** Phase 2, RAG + eval: section-aware chunking of the 40 PDFs, page-level citations, and the retrieval ablation ladder (dense → +BM25/RRF → +reranker → +query rewriting → +corrective), each scored on the eval set.
 - Ollama note: `qwen3:4b` ignores `"think": false` and returns `<think>…</think>` text, so strip it in the LLM client (or use an instruct-only variant).

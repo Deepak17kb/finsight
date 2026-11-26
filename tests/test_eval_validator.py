@@ -41,11 +41,20 @@ def test_quote_page_check(tmp_path, monkeypatch):
         {"id": "Q004", "question": "not answerable?", "answer_type": "text", "symbol": "TCS",
          "fiscal_period": "FY2026", "question_type": "unanswerable", "answerable": "no"},          # ok
         base | {"id": "Q001", "page": "2", "source_quote": "widget sales were 123 units"},            # duplicate id
+        {"id": "Q005", "question": "commentary on a no-PDF company?", "answer_type": "text", "symbol": "WIPRO",
+         "fiscal_period": "FY2026", "question_type": "unanswerable", "answerable": "no"},          # ok (coverage test)
+        base | {"id": "Q006", "symbol": "WIPRO", "page": "2", "source_quote": "widget sales were 123 units"},  # no PDFs
     ])
     errors, warnings, n = vq.validate(tmp_path / "q.csv")
-    assert n == 5
+    assert n == 7
     assert any("Q002" in e and "found on page(s) [2]" in e for e in errors)
     assert any("Q003" in e and "not found anywhere" in e for e in errors)
     assert any("duplicate id" in e for e in errors)
-    assert not any(e.startswith("Q004") for e in errors)
-    assert len(errors) == 3
+    assert any("Q006" in e and "have no PDFs" in e for e in errors)
+    assert not any(e.startswith(("Q004", "Q005")) for e in errors)
+    assert len(errors) == 4
+
+
+def test_symbol_sets_follow_companies_yaml():
+    assert len(vq.ALL_SYMBOLS) == 26
+    assert vq.SYMBOLS == {"TCS", "INFY", "HCLTECH", "PERSISTENT", "PAYTM"}

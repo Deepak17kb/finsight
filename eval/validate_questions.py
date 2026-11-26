@@ -20,8 +20,18 @@ COLUMNS = ["id", "question", "answer", "answer_type", "unit", "symbol", "fiscal_
            "source_quote", "question_type", "answerable", "notes"]
 ANSWER_TYPES = {"number", "text", "list", "yes_no"}
 QUESTION_TYPES = {"lookup", "calculation", "comparison", "trend", "management_commentary", "unanswerable"}
-SYMBOLS = {"TCS", "INFY", "HCLTECH", "PERSISTENT", "PAYTM"}
 PERIOD = re.compile(r"^FY20\d{2}(Q[1-4])?$")
+
+
+def _universe() -> tuple[set[str], set[str]]:
+    """(all 26 symbols, the doc-coverage symbols) from config/companies.yaml (CLAUDE.md §4 coverage tiers)."""
+    import yaml
+
+    cos = yaml.safe_load((ROOT / "config" / "companies.yaml").read_text(encoding="utf-8"))["companies"]
+    return {c["symbol"] for c in cos}, {c["symbol"] for c in cos if c.get("doc_coverage")}
+
+
+ALL_SYMBOLS, SYMBOLS = _universe()
 
 
 def _norm(s: str) -> str:
@@ -52,14 +62,18 @@ def validate(path: Path) -> tuple[list[str], list[str], int]:
         if r["question_type"] not in QUESTION_TYPES:
             err(f"question_type '{r['question_type']}' not in {sorted(QUESTION_TYPES)}")
         syms = [s.strip() for s in r["symbol"].split(";") if s.strip()]
-        if not syms or any(s not in SYMBOLS for s in syms):
-            err(f"symbol '{r['symbol']}' must be one or more of {sorted(SYMBOLS)} separated by ';'")
+        if not syms or any(s not in ALL_SYMBOLS for s in syms):
+            err(f"symbol '{r['symbol']}' must be one or more of the 26 symbols in config/companies.yaml, separated by ';'")
         if not PERIOD.match(r["fiscal_period"].strip()):
             err(f"fiscal_period '{r['fiscal_period']}' must look like FY2026 or FY2026Q2")
         answerable = r["answerable"].strip().lower()
         if answerable not in ("yes", "no"):
             err("answerable must be yes or no")
             continue
+        no_docs = [s for s in syms if s in ALL_SYMBOLS and s not in SYMBOLS]
+        if answerable == "yes" and no_docs:
+            err(f"{no_docs} have no PDFs, so an answerable row cannot cite a page for them. Use one of "
+                f"{sorted(SYMBOLS)}, or make it an unanswerable row (tests that FinSight refuses to guess)")
         if answerable == "no":
             if r["question_type"] != "unanswerable":
                 warnings.append(f"{rid}: answerable=no but question_type is '{r['question_type']}' (expected 'unanswerable')")
