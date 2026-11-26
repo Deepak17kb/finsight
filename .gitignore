@@ -11,12 +11,19 @@ __pycache__/
 .env
 .claude/settings.local.json
 
-# Data (raw documents and caches stay local)
+# Data: ALLOW-LIST. Everything under data/ is ignored by default (raw PDFs, XBRL,
+# caches, logs, and any raw-data folder a future loader creates), so raw data can
+# never be committed by accident again. Only hand-made, small, version-worthy data
+# is let back in explicitly.
+data/*
+!data/labels/
+# (explicit entries kept for readability; all covered by data/* above)
 data/cache/
 data/pdfs/
 data/xbrl/
 data/xbrl_governance/
 models/
+*.log
 
 # OS / editors
 .DS_Store

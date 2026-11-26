@@ -1,0 +1,115 @@
+"""Validate eval/questions.csv (format + every answer's quote really is on the cited page).
+
+It checks the file Deepak writes and never edits it or suggests answers.
+Usage:  .venv\\Scripts\\python.exe eval\\validate_questions.py [path/to/questions.csv]
+Exit code 0 = no errors (warnings allowed).
+"""
+
+from __future__ import annotations
+
+import csv
+import re
+import sys
+from pathlib import Path
+
+import pymupdf
+
+ROOT = Path(__file__).resolve().parent.parent
+PDFS = ROOT / "data" / "pdfs"
+COLUMNS = ["id", "question", "answer", "answer_type", "unit", "symbol", "fiscal_period", "source_file", "page",
+           "source_quote", "question_type", "answerable", "notes"]
+ANSWER_TYPES = {"number", "text", "list", "yes_no"}
+QUESTION_TYPES = {"lookup", "calculation", "comparison", "trend", "management_commentary", "unanswerable"}
+SYMBOLS = {"TCS", "INFY", "HCLTECH", "PERSISTENT", "PAYTM"}
+PERIOD = re.compile(r"^FY20\d{2}(Q[1-4])?$")
+
+
+def _norm(s: str) -> str:
+    """Compare text the way it reads: case, whitespace, quotes and dashes normalised."""
+    s = s.lower().translate(str.maketrans({"’": "'", "‘": "'", "“": '"', "”": '"', "–": "-", "—": "-", " ": " "}))
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def validate(path: Path) -> tuple[list[str], list[str], int]:
+    errors, warnings = [], []
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        reader = csv.DictReader(f)
+        if reader.fieldnames != COLUMNS:
+            return [f"header must be exactly: {','.join(COLUMNS)}  (got {reader.fieldnames})"], [], 0
+        rows = list(reader)
+    docs: dict[str, pymupdf.Document] = {}
+    seen: set[str] = set()
+    for n, r in enumerate(rows, start=2):
+        rid = (r["id"] or "").strip() or f"line {n}"
+        err = lambda m: errors.append(f"{rid}: {m}")    # noqa: E731
+        if rid in seen:
+            err("duplicate id")
+        seen.add(rid)
+        if not r["question"].strip():
+            err("question is empty")
+        if r["answer_type"] not in ANSWER_TYPES:
+            err(f"answer_type '{r['answer_type']}' not in {sorted(ANSWER_TYPES)}")
+        if r["question_type"] not in QUESTION_TYPES:
+            err(f"question_type '{r['question_type']}' not in {sorted(QUESTION_TYPES)}")
+        syms = [s.strip() for s in r["symbol"].split(";") if s.strip()]
+        if not syms or any(s not in SYMBOLS for s in syms):
+            err(f"symbol '{r['symbol']}' must be one or more of {sorted(SYMBOLS)} separated by ';'")
+        if not PERIOD.match(r["fiscal_period"].strip()):
+            err(f"fiscal_period '{r['fiscal_period']}' must look like FY2026 or FY2026Q2")
+        answerable = r["answerable"].strip().lower()
+        if answerable not in ("yes", "no"):
+            err("answerable must be yes or no")
+            continue
+        if answerable == "no":
+            if r["question_type"] != "unanswerable":
+                warnings.append(f"{rid}: answerable=no but question_type is '{r['question_type']}' (expected 'unanswerable')")
+            if r["answer"].strip():
+                warnings.append(f"{rid}: answerable=no but an answer is filled in")
+            continue
+        if not r["answer"].strip():
+            err("answer is empty")
+        if r["answer_type"] == "number" and not r["unit"].strip():
+            warnings.append(f"{rid}: number answer without a unit")
+        src = r["source_file"].strip().replace("\\", "/")
+        pdf = PDFS / src
+        if not src or not pdf.exists():
+            err(f"source_file '{src}' not found under data/pdfs/")
+            continue
+        try:
+            page = int(r["page"])
+        except ValueError:
+            err(f"page '{r['page']}' is not a whole number")
+            continue
+        doc = docs.setdefault(src, pymupdf.open(pdf))
+        if not 1 <= page <= doc.page_count:
+            err(f"page {page} outside 1..{doc.page_count}")
+            continue
+        quote = _norm(r["source_quote"])
+        if len(quote.split()) < 3:
+            err("source_quote must be a phrase of at least 3 words copied from the page")
+            continue
+        if quote not in _norm(doc[page - 1].get_text()):
+            found = [i + 1 for i in range(doc.page_count) if quote in _norm(doc[i].get_text())]
+            if found:
+                err(f"source_quote not on page {page}, but found on page(s) {found[:5]} "
+                    "(use the PDF viewer's page number, not the printed one)")
+            else:
+                err(f"source_quote not found anywhere in {src} (copy-paste it from the PDF; check for typos)")
+    return errors, warnings, len(rows)
+
+
+def main() -> int:
+    path = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent / "questions.csv"
+    errors, warnings, n = validate(path)
+    for w in warnings:
+        print("WARN ", w)
+    for e in errors:
+        print("ERROR", e)
+    print(f"\n{n} question(s): {len(errors)} error(s), {len(warnings)} warning(s)")
+    if n == 0:
+        print("questions.csv has only the header so far.")
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

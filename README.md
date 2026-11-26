@@ -4,7 +4,7 @@ A multi-agent research copilot for Indian IT, AI and fintech companies. It
 answers questions with **cited, verified numbers**, and it abstains when a
 claim can't be verified. The full design is in [CLAUDE.md](CLAUDE.md).
 
-> **Status:** Phase 1 (data foundation) is in progress. XBRL financials and the PDF cross-check are done; governance filings are next. The point-in-time
+> **Status:** **Phase 1 (data foundation) is complete.** Related-party transactions are deferred to Phase 4. Phase 2 (RAG + eval) starts once the hand-written eval set is in. The point-in-time
 > fact store, the company universe and daily prices work end to end. XBRL
 > ingestion is next. There are no measured results yet, so this README makes
 > no performance claims.
@@ -80,7 +80,9 @@ claim can't be verified. The full design is in [CLAUDE.md](CLAUDE.md).
 - **Price quality checks.** 58,193 rows: 0 invalid values, 0 gaps.
   `prices_clean` excludes one listing-day row that Yahoo never adjusted
   for a later bonus.
-- **106 tests**, covering governance parsers and classifiers, as-of queries, restatements, XBRL parsing
+- **An eval-set template and validator** (`eval/`). Every answer's
+  quote must actually appear on the cited page.
+- **108 tests**, covering governance parsers and classifiers, as-of queries, restatements, XBRL parsing
   (including the NSE defects), PDF extraction (on synthetic PDFs: damaged
   glyphs, double-drawn text, OCR slips, note refs), cross-check rules and
   ratio edge cases.

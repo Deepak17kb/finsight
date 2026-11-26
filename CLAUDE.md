@@ -10,7 +10,7 @@ FinSight is a multi-agent research copilot for Indian IT, AI and fintech compani
 
 - Laptop: 16 GB RAM, **NVIDIA RTX 3050 Laptop GPU, 6 GB VRAM** (driver 617.42, CUDA 13.4; verified 2026-11-25). Use it locally for Ollama inference, embeddings, the reranker and small fine-tunes (e.g. the FinBERT-style sentiment model). Large or long-running fine-tunes (QLoRA text-to-SQL on 3–4B models) still go to a Colab/Kaggle notebook that Deepak runs himself — 6 GB is too tight.
 - Budget: **₹0**. Free tiers and open-source only. Ask before adding any paid service.
-- Local LLM: Ollama 0.40 (runs 100% on GPU). Installed models as of 2026-11-25: `llama3.2:3b` only (~60 tok/s). `qwen3:8b` is **not** pulled yet; at ~5 GB it would only partly fit in 6 GB VRAM.
+- Local LLM: Ollama 0.40 (runs 100% on GPU). Installed models: `qwen3:4b` (default in `.env`, ~54 tok/s, 3.2 GB) and `llama3.2:3b` (~60 tok/s). `qwen3:8b` is not pulled; at ~5 GB it would only partly fit in 6 GB VRAM.
 - Hosted LLM: Gemini or Groq free tier (keys in `.env`, never committed).
 - Python: system Python is 3.14; the project uses a **Python 3.11.16 venv at `.venv/`** created with `uv` (run tools via `.venv\Scripts\python.exe` / `uv pip install --python .venv\Scripts\python.exe ...`). PyTorch is installed from the CUDA wheel index (`--index-url https://download.pytorch.org/whl/cu128`) — never install the CPU-only `torch` from PyPI over it.
 - OS-level: Docker Desktop 29.9 installed and working (verified 2026-11-25, 8 GB RAM allotted to Docker). It must be running for Postgres.
@@ -127,6 +127,9 @@ Tiers: **Core** = must ship. **Strong** = build after Core works. **Stretch** = 
 - **Governance red-flag engine:** rules + simple ML over the Phase 1 governance filings; output a cited risk panel.
 - **Event study engine:** market model vs NIFTY IT, cumulative abnormal returns around results dates (statsmodels).
 - Each engine is exposed as a tool for the Model Agent.
+- **Carry-over TODOs from Phase 1** (Deepak's decision, 2026-11-26):
+  - [ ] **Related-party transactions.** NSE has no API for them. Parse the RPT notes in the annual reports (and, if needed, the half-yearly RPT disclosure PDFs) for the 5 PDF companies, then feed them to the governance red-flag engine.
+  - [ ] **Verify the CAMS FY24 audit qualification against the PDF.** The results XBRL (filed 2024-05-09) declares a "Statement on impact of audit qualification" and is recorded as a `modified_audit_opinion` event. Check the auditor's report in the FY24 results / annual report: confirm it, or record it as an XBRL filing error in `config/known_data_issues.yaml`.
 
 ### Phase 5 — Multi-agent system (Core)
 - LangGraph supervisor with: Planner/Router, Quant Agent (read-only text-to-SQL restricted to approved tables/views + ratio engine), Research Agent (RAG), Model Agent (Phase 3–4 tools), Verifier Agent, Writer Agent.
@@ -224,6 +227,16 @@ For each phase: short plan → implement → `pytest` → run on real data → u
   - **Correction made:** NSE's `numSharesPledged` counts pledges by ANY holder (margin pledges) and is not a promoter pledge. Migration 007 renames the columns and adds `promoter_encumbered_*`. After the fix, pledge DB and SHP agree for every company (0 conflicts). Only **Mphasis** has promoter encumbrance (100% of a 30.53% stake).
   - Two SHP XBRL files return 404 at NSE (LTM 2022, BSE 2025); those quarters' pledge flags are NULL.
   - 106 tests passing.
-- **Phase 1 status:** every Phase-1 item runs end to end on real data with tests passing, **except related-party transactions**: NSE has no API for them; they are only in annual-report notes and half-yearly RPT PDFs. **Waiting on Deepak:** accept deferring RPT parsing to the Phase 4 governance engine (recommended), or build an annual-report RPT-note parser now for the 5 PDF companies.
-- **Next (after Deepak's decision):** Phase 2, RAG + eval: section-aware chunking of the 40 PDFs, page-level citations, retrieval ablations. Deepak needs to start `eval/questions.csv` (15 questions with answers + page numbers copied from the PDFs).
+- ✅ **2026-11-26: PHASE 1 DONE** (Deepak's decision). Rule 9 was met: everything runs end to end on real data; **108 tests pass**; `check_setup.py` is 9/9 green with **0 open data-quality flags**. Related-party transactions and the CAMS FY24 audit-qualification check moved to the Phase 4 carry-over TODOs.
+- 2026-11-26 (Phase 1 close-out):
+  - `.gitignore` is now an **allow-list** for `data/`: everything is ignored except `data/labels/`. This was tested: a brand-new raw folder is ignored automatically. 0 data files are tracked.
+  - DB tests now **fail** (within 3 s) instead of silently skipping when Postgres is down. Opt out with `FINSIGHT_ALLOW_DB_SKIP=1`.
+  - `eval/questions.csv` template (header only; the columns are documented in `eval/README.md`) and `eval/validate_questions.py`, which checks format, file, page and that `source_quote` is really on the cited page.
+- **Company universe history** (Deepak asked 2026-11-26):
+  - **The brief's 14:** the brief named only 5 (TCS, INFY, HCLTECH, PERSISTENT, PAYTM). The original `companies.yaml` was lost, so Claude proposed 9 to fill it: WIPRO, TECHM, LTIM→LTM, TATAELXSI, KPITTECH, LTTS, COFORGE, POLICYBZR, ANGELONE. The original October list itself is unknown.
+  - **The expansion:** Deepak asked "add more better companies and also keep these", so 12 were added. He then delegated the swaps ("do whatever you want"): ANGELONE→BSE, AFFLE→TANLA, NETWEB→MAPMYINDIA, HEXT→ZENSARTECH.
+  - **Net result vs that 14:** −1 (ANGELONE), +13 (MPHASIS, ZENSARTECH, CYIENT, TATATECH, HAPPSTMNDS, LATENTVIEW, TANLA, MAPMYINDIA, BSE, OFSS, CAMS, CDSL, KFINTECH) = **26**. The YAML header records this.
+- Ops: Docker Desktop does not auto-start after a reboot. Start it (`%LOCALAPPDATA%\Programs\DockerDesktop\Docker Desktop.exe`) before running tests or loaders.
+- **WAITING ON DEEPAK — do NOT start Phase 2 until this arrives:** the first 15 rows of `eval/questions.csv`, written by Deepak (see `eval/README.md`; check them with `eval/validate_questions.py`).
+- **Next (once the eval questions are in):** Phase 2, RAG + eval: section-aware chunking of the 40 PDFs, page-level citations, and the retrieval ablation ladder (dense → +BM25/RRF → +reranker → +query rewriting → +corrective), each scored on the eval set.
 - Ollama note: `qwen3:4b` ignores `"think": false` and returns `<think>…</think>` text, so strip it in the LLM client (or use an instruct-only variant).

@@ -3,12 +3,17 @@
 DB tests run against a throwaway database ``finsight_test`` on the same
 Postgres container (recreated once per test session, migrations applied).
 Each test runs inside a transaction that is rolled back afterwards.
-If Postgres is unreachable, tests marked ``db`` are skipped, not failed.
+
+If Postgres is unreachable the DB tests FAIL (within a few seconds), so a
+partial run can never pass for a green one ("78 passed, 28 skipped" looked like
+success once). Set FINSIGHT_ALLOW_DB_SKIP=1 to skip them deliberately.
 
 All financial values in tests are SYNTHETIC test fixtures, not real data.
 """
 
 from __future__ import annotations
+
+import os
 
 import pytest
 from sqlalchemy import create_engine, text
@@ -23,13 +28,18 @@ TEST_DB = "finsight_test"
 @pytest.fixture(scope="session")
 def engine():
     settings = get_settings()
-    admin = create_engine(settings.database_url("postgres"), isolation_level="AUTOCOMMIT")
+    admin = create_engine(settings.database_url("postgres"), isolation_level="AUTOCOMMIT",
+                          connect_args={"connect_timeout": 3})
     try:
         with admin.connect() as c:
             c.execute(text(f"DROP DATABASE IF EXISTS {TEST_DB} WITH (FORCE)"))
             c.execute(text(f"CREATE DATABASE {TEST_DB}"))
     except Exception as e:
-        pytest.skip(f"Postgres not reachable ({type(e).__name__}); start it with: docker compose up -d")
+        msg = (f"Postgres not reachable ({type(e).__name__}). Start Docker Desktop "
+               r"(%LOCALAPPDATA%\Programs\DockerDesktop\Docker Desktop.exe), then: docker compose up -d")
+        if os.getenv("FINSIGHT_ALLOW_DB_SKIP") == "1":
+            pytest.skip(msg)
+        pytest.fail(msg + "   [set FINSIGHT_ALLOW_DB_SKIP=1 to skip DB tests on purpose]", pytrace=False)
     finally:
         admin.dispose()
     eng = create_engine(settings.database_url(TEST_DB), future=True)
