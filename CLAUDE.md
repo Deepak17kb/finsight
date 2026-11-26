@@ -258,6 +258,11 @@ For each phase: short plan → implement → `pytest` → run on real data → u
   - **Net result vs that 14:** −1 (ANGELONE), +13 (MPHASIS, ZENSARTECH, CYIENT, TATATECH, HAPPSTMNDS, LATENTVIEW, TANLA, MAPMYINDIA, BSE, OFSS, CAMS, CDSL, KFINTECH) = **26**. The YAML header records this.
 - Ops: Docker Desktop does not auto-start after a reboot. Start it (`%LOCALAPPDATA%\Programs\DockerDesktop\Docker Desktop.exe`) before running tests or loaders.
 - 2026-11-26: Deepak confirmed the 26-company universe is final. §4 now states the coverage tiers: numbers, prices and governance for all 26; RAG and commentary only for the 5 with PDFs. FinSight must abstain with a reason on commentary for the other 21.
-- **WAITING ON DEEPAK — do NOT start Phase 2 until this arrives** (Deepak is writing them now, 2026-11-26): the first 15 rows of `eval/questions.csv`, written by Deepak (see `eval/README.md`; check them with `eval/validate_questions.py`).
+- 2026-11-26: Deepak sent **30 questions** (25 answerable, 5 unanswerable). They are in `eval/questions.csv` verbatim, with descriptive metadata pre-filled by Claude (type, unit, symbol, period; marked "please check" in `notes`, along with ambiguity notes). **Answers, source_file, page and source_quote are intentionally empty for Deepak to fill** (rule 1). Validator: Q026–Q030 valid; Q001–Q025 need those 4 fields (50 errors = 25 × "answer empty" + "source_file missing"). Ambiguities to settle:
+  - Q002, Q007, Q018: "net profit" for the year vs attributable to owners;
+  - Q006: total vs final dividend;
+  - Q014, Q015: no period stated;
+  - Q022: FY2024 dividend is only covered if the FY2025 annual report shows it.
+- **WAITING ON DEEPAK — do NOT start Phase 2 until this arrives** (questions received; answers pending): the first 15 rows of `eval/questions.csv`, written by Deepak (see `eval/README.md`; check them with `eval/validate_questions.py`).
 - **Next (once the eval questions are in):** Phase 2, RAG + eval: section-aware chunking of the 40 PDFs, page-level citations, and the retrieval ablation ladder (dense → +BM25/RRF → +reranker → +query rewriting → +corrective), each scored on the eval set.
 - Ollama note: `qwen3:4b` ignores `"think": false` and returns `<think>…</think>` text, so strip it in the LLM client (or use an instruct-only variant).
