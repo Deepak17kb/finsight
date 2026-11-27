@@ -38,21 +38,27 @@ def test_quote_page_check(tmp_path, monkeypatch):
         base | {"id": "Q001", "page": "2", "source_quote": "widget sales were 123 units"},            # ok
         base | {"id": "Q002", "page": "1", "source_quote": "widget sales were 123 units"},            # wrong page
         base | {"id": "Q003", "page": "2", "source_quote": "gadget sales were 999 units"},            # not in doc
-        {"id": "Q004", "question": "not answerable?", "answer_type": "text", "symbol": "TCS",
-         "fiscal_period": "FY2026", "question_type": "unanswerable", "answerable": "no"},          # ok
+        {"id": "Q004", "question": "not answerable?", "answer": "reference refusal text", "answer_type": "text",
+         "symbol": "TCS", "fiscal_period": "FY2026", "question_type": "unanswerable", "answerable": "no",
+         "refusal_reason": "future_period"},                                                      # ok
         base | {"id": "Q001", "page": "2", "source_quote": "widget sales were 123 units"},            # duplicate id
         {"id": "Q005", "question": "commentary on a no-PDF company?", "answer_type": "text", "symbol": "WIPRO",
-         "fiscal_period": "FY2026", "question_type": "unanswerable", "answerable": "no"},          # ok (coverage test)
+         "fiscal_period": "FY2026", "question_type": "unanswerable", "answerable": "no",
+         "refusal_reason": "no_documents"},                                                       # ok (coverage test)
         base | {"id": "Q006", "symbol": "WIPRO", "page": "2", "source_quote": "widget sales were 123 units"},  # no PDFs
+        {"id": "Q007", "question": "unanswerable without a reason?", "answer_type": "text", "symbol": "TCS",
+         "fiscal_period": "FY2029", "question_type": "unanswerable", "answerable": "no"},          # missing reason
     ])
     errors, warnings, n = vq.validate(tmp_path / "q.csv")
-    assert n == 7
+    assert n == 8
     assert any("Q002" in e and "found on page(s) [2]" in e for e in errors)
     assert any("Q003" in e and "not found anywhere" in e for e in errors)
     assert any("duplicate id" in e for e in errors)
     assert any("Q006" in e and "have no PDFs" in e for e in errors)
+    assert any("Q007" in e and "refusal_reason" in e for e in errors)
     assert not any(e.startswith(("Q004", "Q005")) for e in errors)
-    assert len(errors) == 4
+    assert not warnings                          # a reference refusal text in 'answer' is allowed
+    assert len(errors) == 5
 
 
 def test_symbol_sets_follow_companies_yaml():

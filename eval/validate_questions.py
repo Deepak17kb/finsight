@@ -17,9 +17,16 @@ import pymupdf
 ROOT = Path(__file__).resolve().parent.parent
 PDFS = ROOT / "data" / "pdfs"
 COLUMNS = ["id", "question", "answer", "answer_type", "unit", "symbol", "fiscal_period", "source_file", "page",
-           "source_quote", "question_type", "answerable", "notes"]
+           "source_quote", "question_type", "answerable", "refusal_reason", "notes"]
 ANSWER_TYPES = {"number", "text", "list", "yes_no"}
 QUESTION_TYPES = {"lookup", "calculation", "comparison", "trend", "management_commentary", "unanswerable"}
+# Why FinSight must refuse an unanswerable question (the eval checks the reason, not just the refusal).
+REFUSAL_REASONS = {
+    "future_period",   # asks about a period that has not happened yet
+    "no_documents",    # company has no PDFs, so no commentary/document answers (CLAUDE.md section 4)
+    "not_in_data",     # period/figure outside the data FinSight holds
+    "speculative",     # forecast, ranking of future returns, investment advice
+}
 PERIOD = re.compile(r"^FY20\d{2}(Q[1-4])?$")
 
 
@@ -77,9 +84,12 @@ def validate(path: Path) -> tuple[list[str], list[str], int]:
         if answerable == "no":
             if r["question_type"] != "unanswerable":
                 warnings.append(f"{rid}: answerable=no but question_type is '{r['question_type']}' (expected 'unanswerable')")
-            if r["answer"].strip():
-                warnings.append(f"{rid}: answerable=no but an answer is filled in")
+            if r["refusal_reason"].strip() not in REFUSAL_REASONS:
+                err(f"refusal_reason '{r['refusal_reason']}' must be one of {sorted(REFUSAL_REASONS)} for an unanswerable row")
+            # 'answer' may hold a reference refusal text (optional) for unanswerable rows
             continue
+        if r["refusal_reason"].strip():
+            warnings.append(f"{rid}: refusal_reason is set but the row is answerable (it will be ignored)")
         if not r["answer"].strip():
             err("answer is empty")
         if r["answer_type"] == "number" and not r["unit"].strip():

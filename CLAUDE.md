@@ -268,6 +268,12 @@ For each phase: short plan → implement → `pytest` → run on real data → u
   - `eval/questions_draft.csv` holds the answers with the **verified PDF page** and a **verbatim quote** from that page. It validates with 0 errors.
   - **Not verified:** the narrative parts of Q008, Q010, Q012, Q013, Q014, Q015, Q019, Q024 and Q025 (e.g. Q025's "Labour Codes ~0.7 pp"), plus whether Q025's p.82 column pair is consolidated, and whether Q010 p.7 is management (p.3 is an analyst's question). These are flagged in `notes`.
   - **Provenance (for the README):** the eval answers are AI-assisted, mechanically checked against the PDFs, then signed off by Deepak.
+  - 2026-11-27: Deepak supplied reference refusals for Q026–Q030 (stored verbatim in `answer`). A new column, **`refusal_reason`** (`future_period` | `no_documents` | `not_in_data` | `speculative`), lets the eval score *why* FinSight refuses, not just *that* it refuses. It is required for every `answerable=no` row and is in both CSVs, the validator and `eval/README.md`.
+- **Open items before Phase 2** (pre-flight check 2026-11-27):
+  - Deepak: sign off the eval draft; add a free Gemini or Groq key to `.env` (all LLM keys are empty); tick Docker Desktop "Start when you sign in" (Docker was down at the start of 4 sessions).
+  - Awaiting Deepak's yes: a private GitHub repo as backup (there is no remote; the code exists only in this OneDrive folder) and downloading `bge-reranker-base` (~1.1 GB, over the rule-8 threshold).
+  - Phase 2's first step: record the licences for the bge models, RAGAS and NSE website terms in `docs/licences.md`.
+  - Later: the eval has no questions on the numbers side (XBRL) or on governance yet; add them before Phase 5. Condense the Phase 1 history in this status section.
 - **WAITING ON DEEPAK — do NOT start Phase 2 until he signs off `eval/questions_draft.csv`** (then copy it over `eval/questions.csv`). Original request: the first 15 rows of `eval/questions.csv`, written by Deepak (see `eval/README.md`; check them with `eval/validate_questions.py`).
 - **Next (once the eval questions are in):** Phase 2, RAG + eval: section-aware chunking of the 40 PDFs, page-level citations, and the retrieval ablation ladder (dense → +BM25/RRF → +reranker → +query rewriting → +corrective), each scored on the eval set.
 - Ollama note: `qwen3:4b` ignores `"think": false` and returns `<think>…</think>` text, so strip it in the LLM client (or use an instruct-only variant).

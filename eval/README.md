@@ -23,6 +23,7 @@ Start with 15 rows and grow towards ~100 over time.
 | `source_quote` | if answerable | a short phrase (5–20 words) copied **exactly** from that page, containing or right next to the answer | text |
 | `question_type` | yes | what skill it tests | `lookup`, `calculation`, `comparison`, `trend`, `management_commentary`, `unanswerable` |
 | `answerable` | yes | can the documents answer it? | `yes` / `no` |
+| `refusal_reason` | if `answerable=no` | **why** FinSight must refuse (the eval checks the reason, not just the refusal) | `future_period` (hasn't happened yet), `no_documents` (company has no PDFs, see CLAUDE.md §4), `not_in_data` (period outside FinSight's data), `speculative` (forecasts / investment advice) |
 | `notes` | no | anything useful (e.g. "answer needs two pages") | free text |
 
 ### Tips
@@ -35,8 +36,10 @@ Start with 15 rows and grow towards ~100 over time.
   - `management_commentary` (what management *said* in a transcript).
 - **Add 2–3 `unanswerable` questions** whose answer is *not* in any
   document. These measure whether FinSight correctly says "cannot answer
-  reliably" instead of inventing a number. Leave `answer`, `source_file`,
-  `page` and `source_quote` empty.
+  reliably" instead of inventing a number. Set `refusal_reason`, and
+  optionally write a reference refusal in `answer`. FinSight's wording will
+  differ, so only the refusal and its reason are scored. Leave
+  `source_file`, `page` and `source_quote` empty.
 - **Add at least one commentary question about a company *without* PDFs**
   (any of the 21 besides TCS, INFY, HCLTECH, PERSISTENT, PAYTM). For
   example, ask what one of them said about its outlook. FinSight should
@@ -50,9 +53,9 @@ Start with 15 rows and grow towards ~100 over time.
 ## Format example (placeholders only; not a real question)
 
 ```csv
-id,question,answer,answer_type,unit,symbol,fiscal_period,source_file,page,source_quote,question_type,answerable,notes
-Q001,"What was <COMPANY>'s <metric> in <period>?",<value as printed>,number,INR crore,<SYMBOL>,FY2026,<SYMBOL>/FY2026_annual_report.pdf,<page>,"<exact words copied from that page>",lookup,yes,
-Q002,"<a question the documents cannot answer>",,text,,<SYMBOL>,FY2026,,,,unanswerable,no,
+id,question,answer,answer_type,unit,symbol,fiscal_period,source_file,page,source_quote,question_type,answerable,refusal_reason,notes
+Q001,"What was <COMPANY>'s <metric> in <period>?",<value as printed>,number,INR crore,<SYMBOL>,FY2026,<SYMBOL>/FY2026_annual_report.pdf,<page>,"<exact words copied from that page>",lookup,yes,,
+Q002,"<a question the documents cannot answer>","<optional reference refusal>",text,,<SYMBOL>,FY2026,,,,unanswerable,no,future_period,
 ```
 
 ## Check your file
