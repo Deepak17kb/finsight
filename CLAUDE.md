@@ -276,6 +276,9 @@ For each phase: short plan → implement → `pytest` → run on real data → u
   - Awaiting Deepak's yes: a private GitHub repo as backup (there is no remote; the code exists only in this OneDrive folder) and downloading `bge-reranker-base` (~1.1 GB, over the rule-8 threshold).
   - Phase 2's first step: record the licences for the bge models, RAGAS and NSE website terms in `docs/licences.md`.
   - Later: the eval has no questions on the numbers side (XBRL) or on governance yet; add them before Phase 5. Condense the Phase 1 history in this status section.
-- **Still waiting on Deepak (yes/no):** a private GitHub backup; downloading `bge-reranker-base` (~1.1 GB). Phase 2 can start without the reranker (it is step 3 of the ablation ladder).
+- 2026-11-27: Deepak said yes to both:
+  - **Private GitHub backup:** https://github.com/Deepak17kb/finsight (private). History was scanned before the first push: no `.env`, passwords, PDFs, XML or raw data. Push after each commit.
+  - **bge-small-en-v1.5 + bge-reranker-base:** downloaded via `sentence-transformers` (both MIT).
+- ⚠️ **2026-11-27: NSE terms problem.** The licence check found that the **NSE Terms of Use prohibit automated/systematic data collection**. The Phase 1 loaders fetched XBRL, governance and announcements from NSE by script. The data is cached locally and stays there. **Rule until Deepak decides: do NOT run `fetch_xbrl.py`, `fetch_governance.py`, `fetch_documents.py` or any NSE API call again.** Never redistribute NSE-derived files or ship them in a demo. Options for Deepak are in the 2026-11-27 conversation. Details are in `docs/licences.md`.
 - **Next (once the eval questions are in):** Phase 2, RAG + eval: section-aware chunking of the 40 PDFs, page-level citations, and the retrieval ablation ladder (dense → +BM25/RRF → +reranker → +query rewriting → +corrective), each scored on the eval set.
 - Ollama note: `qwen3:4b` ignores `"think": false` and returns `<think>…</think>` text, so strip it in the LLM client (or use an instruct-only variant).
