@@ -263,6 +263,11 @@ For each phase: short plan → implement → `pytest` → run on real data → u
   - Q006: total vs final dividend;
   - Q014, Q015: no period stated;
   - Q022: FY2024 dividend is only covered if the FY2025 annual report shows it.
-- **WAITING ON DEEPAK — do NOT start Phase 2 until this arrives** (questions received; answers pending): the first 15 rows of `eval/questions.csv`, written by Deepak (see `eval/README.md`; check them with `eval/validate_questions.py`).
+- 2026-11-27: Deepak pasted answers to all 30 questions. They read as **another AI assistant's output** (upload-style filenames, "printed page" citations, reworded "evidence"), so they were NOT written into `questions.csv`. Instead:
+  - every answer's key figure + context word was checked by plain text search against the real PDFs. **All key figures were found**, but most pasted page numbers were wrong: printed pages, not PDF pages (e.g. TCS P&L "197" = PDF p.167; HCL headcount p.216, not 213);
+  - `eval/questions_draft.csv` holds the answers with the **verified PDF page** and a **verbatim quote** from that page. It validates with 0 errors.
+  - **Not verified:** the narrative parts of Q008, Q010, Q012, Q013, Q014, Q015, Q019, Q024 and Q025 (e.g. Q025's "Labour Codes ~0.7 pp"), plus whether Q025's p.82 column pair is consolidated, and whether Q010 p.7 is management (p.3 is an analyst's question). These are flagged in `notes`.
+  - **Provenance (for the README):** the eval answers are AI-assisted, mechanically checked against the PDFs, then signed off by Deepak.
+- **WAITING ON DEEPAK — do NOT start Phase 2 until he signs off `eval/questions_draft.csv`** (then copy it over `eval/questions.csv`). Original request: the first 15 rows of `eval/questions.csv`, written by Deepak (see `eval/README.md`; check them with `eval/validate_questions.py`).
 - **Next (once the eval questions are in):** Phase 2, RAG + eval: section-aware chunking of the 40 PDFs, page-level citations, and the retrieval ablation ladder (dense → +BM25/RRF → +reranker → +query rewriting → +corrective), each scored on the eval set.
 - Ollama note: `qwen3:4b` ignores `"think": false` and returns `<think>…</think>` text, so strip it in the LLM client (or use an instruct-only variant).
