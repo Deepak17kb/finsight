@@ -279,6 +279,10 @@ For each phase: short plan → implement → `pytest` → run on real data → u
 - 2026-11-27: Deepak said yes to both:
   - **Private GitHub backup:** https://github.com/Deepak17kb/finsight (private). History was scanned before the first push: no `.env`, passwords, PDFs, XML or raw data. Push after each commit.
   - **bge-small-en-v1.5 + bge-reranker-base:** downloaded via `sentence-transformers` (both MIT).
-- ⚠️ **2026-11-27: NSE terms problem.** The licence check found that the **NSE Terms of Use prohibit automated/systematic data collection**. The Phase 1 loaders fetched XBRL, governance and announcements from NSE by script. The data is cached locally and stays there. **Rule until Deepak decides: do NOT run `fetch_xbrl.py`, `fetch_governance.py`, `fetch_documents.py` or any NSE API call again.** Never redistribute NSE-derived files or ship them in a demo. Options for Deepak are in the 2026-11-27 conversation. Details are in `docs/licences.md`.
+- ⚠️ **2026-11-27: NSE terms problem.** The licence check found that the **NSE Terms of Use prohibit automated/systematic data collection**. The Phase 1 loaders fetched XBRL, governance and announcements from NSE by script. The data is cached locally and stays there. Details are in `docs/licences.md`.
+  - **2026-11-28: Deepak's decision: continue using NSE data and the loaders despite the terms** ("ignore the terms"). The pause rule above is lifted. Safeguards kept by default:
+    - cache first, low request rate (existing pauses), no parallel hammering;
+    - raw NSE files never committed (`.gitignore` allow-list) and never shipped in a public demo;
+    - the README states the data sources plainly.
 - **Next (once the eval questions are in):** Phase 2, RAG + eval: section-aware chunking of the 40 PDFs, page-level citations, and the retrieval ablation ladder (dense → +BM25/RRF → +reranker → +query rewriting → +corrective), each scored on the eval set.
 - Ollama note: `qwen3:4b` ignores `"think": false` and returns `<think>…</think>` text, so strip it in the LLM client (or use an instruct-only variant).
