@@ -1,0 +1,414 @@
+{
+  "config": "bm25",
+  "date": "2026-11-28",
+  "git_commit": "d9797ae",
+  "chunker_version": "2",
+  "embed_model": "BAAI/bge-small-en-v1.5",
+  "routing": "oracle (row symbol)",
+  "questions_file": "questions.csv",
+  "metrics": {
+    "recall@1": 0.04,
+    "recall@3": 0.08,
+    "recall@5": 0.08,
+    "recall@10": 0.08,
+    "recall@20": 0.2,
+    "mrr@20": 0.061,
+    "doc@5": 0.76,
+    "n_answerable": 25,
+    "coverage_pass": "1/1",
+    "median_latency_ms": 46.3,
+    "recall@5_by_type": {
+      "calculation": "0/2",
+      "comparison": "0/3",
+      "lookup": "1/8",
+      "management_commentary": "1/9",
+      "trend": "0/3"
+    }
+  },
+  "per_question": [
+    {
+      "id": "Q001",
+      "kind": "retrieval",
+      "question_type": "lookup",
+      "gold": "data/pdfs/TCS/FY2026_annual_report.pdf#page=167",
+      "rank": null,
+      "doc_rank": 2,
+      "top5": [
+        "data/pdfs/TCS/FY2025_annual_report.pdf#page=158",
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=142",
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=142",
+        "data/pdfs/TCS/FY2025_annual_report.pdf#page=27",
+        "data/pdfs/TCS/FY2025_annual_report.pdf#page=171"
+      ]
+    },
+    {
+      "id": "Q002",
+      "kind": "retrieval",
+      "question_type": "lookup",
+      "gold": "data/pdfs/INFY/FY2025_annual_report.pdf#page=15",
+      "rank": null,
+      "doc_rank": 1,
+      "top5": [
+        "data/pdfs/INFY/FY2025_annual_report.pdf#page=251",
+        "data/pdfs/INFY/FY2025_annual_report.pdf#page=257",
+        "data/pdfs/INFY/FY2026_annual_report.pdf#page=272",
+        "data/pdfs/INFY/FY2025_annual_report.pdf#page=256",
+        "data/pdfs/INFY/FY2026_annual_report.pdf#page=264"
+      ]
+    },
+    {
+      "id": "Q003",
+      "kind": "retrieval",
+      "question_type": "lookup",
+      "gold": "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=216",
+      "rank": 3,
+      "doc_rank": 3,
+      "top5": [
+        "data/pdfs/HCLTECH/FY2025_annual_report.pdf#page=188",
+        "data/pdfs/HCLTECH/FY2025_annual_report.pdf#page=213",
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=216",
+        "data/pdfs/HCLTECH/FY2025_annual_report.pdf#page=214",
+        "data/pdfs/HCLTECH/FY2025_annual_report.pdf#page=215"
+      ]
+    },
+    {
+      "id": "Q004",
+      "kind": "retrieval",
+      "question_type": "lookup",
+      "gold": "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=16",
+      "rank": null,
+      "doc_rank": 1,
+      "top5": [
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=12",
+        "data/pdfs/PAYTM/FY2025_annual_report.pdf#page=329",
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=223",
+        "data/pdfs/PAYTM/FY2025_annual_report.pdf#page=258",
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=254"
+      ]
+    },
+    {
+      "id": "Q005",
+      "kind": "retrieval",
+      "question_type": "lookup",
+      "gold": "data/pdfs/TCS/FY2026_annual_report.pdf#page=167",
+      "rank": null,
+      "doc_rank": 2,
+      "top5": [
+        "data/pdfs/TCS/FY2025_annual_report.pdf#page=158",
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=224",
+        "data/pdfs/TCS/FY2025_annual_report.pdf#page=203",
+        "data/pdfs/TCS/FY2025_annual_report.pdf#page=276",
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=197"
+      ]
+    },
+    {
+      "id": "Q006",
+      "kind": "retrieval",
+      "question_type": "lookup",
+      "gold": "data/pdfs/INFY/FY2025_annual_report.pdf#page=35",
+      "rank": 20,
+      "doc_rank": 1,
+      "top5": [
+        "data/pdfs/INFY/FY2025_annual_report.pdf#page=215",
+        "data/pdfs/INFY/FY2026_annual_report.pdf#page=228",
+        "data/pdfs/INFY/FY2026_annual_report.pdf#page=345",
+        "data/pdfs/INFY/FY2025_annual_report.pdf#page=251",
+        "data/pdfs/INFY/FY2025_annual_report.pdf#page=257"
+      ]
+    },
+    {
+      "id": "Q007",
+      "kind": "retrieval",
+      "question_type": "lookup",
+      "gold": "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=16",
+      "rank": null,
+      "doc_rank": 3,
+      "top5": [
+        "data/pdfs/PAYTM/FY2025_annual_report.pdf#page=346",
+        "data/pdfs/PAYTM/FY2025_annual_report.pdf#page=243",
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=342",
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=314",
+        "data/pdfs/PAYTM/FY2025_annual_report.pdf#page=258"
+      ]
+    },
+    {
+      "id": "Q008",
+      "kind": "retrieval",
+      "question_type": "management_commentary",
+      "gold": "data/pdfs/TCS/FY2026_Q3_concall_transcript.pdf#page=3",
+      "rank": null,
+      "doc_rank": null,
+      "top5": [
+        "data/pdfs/TCS/FY2025_annual_report.pdf#page=302",
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=309",
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=13",
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=339",
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=14"
+      ]
+    },
+    {
+      "id": "Q009",
+      "kind": "retrieval",
+      "question_type": "management_commentary",
+      "gold": "data/pdfs/INFY/FY2026_Q4_concall_transcript.pdf#page=3",
+      "rank": null,
+      "doc_rank": null,
+      "top5": [
+        "data/pdfs/INFY/FY2025_annual_report.pdf#page=251",
+        "data/pdfs/INFY/FY2025_annual_report.pdf#page=257",
+        "data/pdfs/INFY/FY2026_annual_report.pdf#page=272",
+        "data/pdfs/INFY/FY2025_annual_report.pdf#page=256",
+        "data/pdfs/INFY/FY2026_annual_report.pdf#page=264"
+      ]
+    },
+    {
+      "id": "Q010",
+      "kind": "retrieval",
+      "question_type": "management_commentary",
+      "gold": "data/pdfs/PAYTM/FY2026_Q1_concall_transcript.pdf#page=7",
+      "rank": null,
+      "doc_rank": null,
+      "top5": [
+        "data/pdfs/PAYTM/FY2025_annual_report.pdf#page=173",
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=257",
+        "data/pdfs/PAYTM/FY2025_annual_report.pdf#page=261",
+        "data/pdfs/PAYTM/FY2025_annual_report.pdf#page=173",
+        "data/pdfs/PAYTM/FY2025_annual_report.pdf#page=329"
+      ]
+    },
+    {
+      "id": "Q011",
+      "kind": "retrieval",
+      "question_type": "management_commentary",
+      "gold": "data/pdfs/TCS/FY2027_Q1_concall_transcript.pdf#page=2",
+      "rank": 13,
+      "doc_rank": 13,
+      "top5": [
+        "data/pdfs/TCS/FY2025_annual_report.pdf#page=158",
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=142",
+        "data/pdfs/TCS/FY2025_annual_report.pdf#page=90",
+        "data/pdfs/TCS/FY2025_annual_report.pdf#page=27",
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=142"
+      ]
+    },
+    {
+      "id": "Q012",
+      "kind": "retrieval",
+      "question_type": "management_commentary",
+      "gold": "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=100",
+      "rank": 1,
+      "doc_rank": 1,
+      "top5": [
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=100",
+        "data/pdfs/HCLTECH/FY2025_annual_report.pdf#page=93",
+        "data/pdfs/HCLTECH/FY2025_annual_report.pdf#page=92",
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=99",
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=425"
+      ]
+    },
+    {
+      "id": "Q013",
+      "kind": "retrieval",
+      "question_type": "management_commentary",
+      "gold": "data/pdfs/INFY/FY2027_Q2_concall_transcript.pdf#page=5",
+      "rank": null,
+      "doc_rank": null,
+      "top5": [
+        "data/pdfs/INFY/FY2025_annual_report.pdf#page=251",
+        "data/pdfs/INFY/FY2025_annual_report.pdf#page=257",
+        "data/pdfs/INFY/FY2025_annual_report.pdf#page=337",
+        "data/pdfs/INFY/FY2025_annual_report.pdf#page=256",
+        "data/pdfs/INFY/FY2026_annual_report.pdf#page=272"
+      ]
+    },
+    {
+      "id": "Q014",
+      "kind": "retrieval",
+      "question_type": "management_commentary",
+      "gold": "data/pdfs/TCS/FY2026_annual_report.pdf#page=54",
+      "rank": null,
+      "doc_rank": 2,
+      "top5": [
+        "data/pdfs/TCS/FY2025_annual_report.pdf#page=302",
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=309",
+        "data/pdfs/TCS/FY2025_annual_report.pdf#page=86",
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=13",
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=14"
+      ]
+    },
+    {
+      "id": "Q015",
+      "kind": "retrieval",
+      "question_type": "management_commentary",
+      "gold": "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=16",
+      "rank": null,
+      "doc_rank": 1,
+      "top5": [
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=14",
+        "data/pdfs/PAYTM/FY2025_annual_report.pdf#page=36",
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=29",
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=223",
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=155"
+      ]
+    },
+    {
+      "id": "Q016",
+      "kind": "retrieval",
+      "question_type": "comparison",
+      "gold": "data/pdfs/TCS/FY2026_annual_report.pdf#page=167",
+      "rank": null,
+      "doc_rank": 2,
+      "top5": [
+        "data/pdfs/TCS/FY2025_annual_report.pdf#page=158",
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=4",
+        "data/pdfs/TCS/FY2025_annual_report.pdf#page=88",
+        "data/pdfs/TCS/FY2025_annual_report.pdf#page=171",
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=26"
+      ]
+    },
+    {
+      "id": "Q017",
+      "kind": "retrieval",
+      "question_type": "calculation",
+      "gold": "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=16",
+      "rank": null,
+      "doc_rank": 1,
+      "top5": [
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=12",
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=223",
+        "data/pdfs/PAYTM/FY2025_annual_report.pdf#page=329",
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=228",
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=218"
+      ]
+    },
+    {
+      "id": "Q018",
+      "kind": "retrieval",
+      "question_type": "calculation",
+      "gold": "data/pdfs/TCS/FY2026_annual_report.pdf#page=172",
+      "rank": 18,
+      "doc_rank": 2,
+      "top5": [
+        "data/pdfs/TCS/FY2025_annual_report.pdf#page=158",
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=217",
+        "data/pdfs/TCS/FY2025_annual_report.pdf#page=171",
+        "data/pdfs/TCS/FY2025_annual_report.pdf#page=293",
+        "data/pdfs/TCS/FY2025_annual_report.pdf#page=221"
+      ]
+    },
+    {
+      "id": "Q019",
+      "kind": "retrieval",
+      "question_type": "comparison",
+      "gold": "data/pdfs/INFY/FY2027_Q2_concall_transcript.pdf#page=3",
+      "rank": null,
+      "doc_rank": 16,
+      "top5": [
+        "data/pdfs/INFY/FY2025_annual_report.pdf#page=251",
+        "data/pdfs/INFY/FY2025_annual_report.pdf#page=257",
+        "data/pdfs/INFY/FY2025_annual_report.pdf#page=73",
+        "data/pdfs/INFY/FY2026_annual_report.pdf#page=272",
+        "data/pdfs/INFY/FY2025_annual_report.pdf#page=256"
+      ]
+    },
+    {
+      "id": "Q020",
+      "kind": "retrieval",
+      "question_type": "comparison",
+      "gold": "data/pdfs/TCS/FY2026_annual_report.pdf#page=108",
+      "rank": null,
+      "doc_rank": 2,
+      "top5": [
+        "data/pdfs/TCS/FY2025_annual_report.pdf#page=158",
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=26",
+        "data/pdfs/TCS/FY2025_annual_report.pdf#page=27",
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=142",
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=142"
+      ]
+    },
+    {
+      "id": "Q021",
+      "kind": "retrieval",
+      "question_type": "trend",
+      "gold": "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=16",
+      "rank": null,
+      "doc_rank": 1,
+      "top5": [
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=223",
+        "data/pdfs/PAYTM/FY2025_annual_report.pdf#page=329",
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=228",
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=218",
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=224"
+      ]
+    },
+    {
+      "id": "Q022",
+      "kind": "retrieval",
+      "question_type": "trend",
+      "gold": "data/pdfs/INFY/FY2025_annual_report.pdf#page=35",
+      "rank": null,
+      "doc_rank": 1,
+      "top5": [
+        "data/pdfs/INFY/FY2025_annual_report.pdf#page=215",
+        "data/pdfs/INFY/FY2026_annual_report.pdf#page=228",
+        "data/pdfs/INFY/FY2026_annual_report.pdf#page=345",
+        "data/pdfs/INFY/FY2025_annual_report.pdf#page=251",
+        "data/pdfs/INFY/FY2025_annual_report.pdf#page=257"
+      ]
+    },
+    {
+      "id": "Q023",
+      "kind": "retrieval",
+      "question_type": "lookup",
+      "gold": "data/pdfs/TCS/FY2026_annual_report.pdf#page=59",
+      "rank": null,
+      "doc_rank": 2,
+      "top5": [
+        "data/pdfs/TCS/FY2025_annual_report.pdf#page=158",
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=26",
+        "data/pdfs/TCS/FY2025_annual_report.pdf#page=27",
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=142",
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=142"
+      ]
+    },
+    {
+      "id": "Q024",
+      "kind": "retrieval",
+      "question_type": "management_commentary",
+      "gold": "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=4",
+      "rank": null,
+      "doc_rank": 1,
+      "top5": [
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=95",
+        "data/pdfs/HCLTECH/FY2025_annual_report.pdf#page=11",
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=76",
+        "data/pdfs/HCLTECH/FY2026_Q1_concall_transcript.pdf#page=8",
+        "data/pdfs/HCLTECH/FY2025_annual_report.pdf#page=89"
+      ]
+    },
+    {
+      "id": "Q025",
+      "kind": "retrieval",
+      "question_type": "trend",
+      "gold": "data/pdfs/INFY/FY2026_annual_report.pdf#page=82",
+      "rank": null,
+      "doc_rank": 3,
+      "top5": [
+        "data/pdfs/INFY/FY2025_annual_report.pdf#page=251",
+        "data/pdfs/INFY/FY2025_annual_report.pdf#page=257",
+        "data/pdfs/INFY/FY2026_annual_report.pdf#page=272",
+        "data/pdfs/INFY/FY2025_annual_report.pdf#page=256",
+        "data/pdfs/INFY/FY2026_annual_report.pdf#page=264"
+      ]
+    },
+    {
+      "id": "Q027",
+      "kind": "coverage",
+      "pass": true,
+      "status": "no_documents",
+      "reasons": [
+        "FinSight has financial and governance data for Wipro but no annual reports or call transcripts, so it cannot answer document or management-commentary questions about it."
+      ]
+    }
+  ]
+}

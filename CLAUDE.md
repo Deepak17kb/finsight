@@ -284,5 +284,38 @@ For each phase: short plan → implement → `pytest` → run on real data → u
     - cache first, low request rate (existing pauses), no parallel hammering;
     - raw NSE files never committed (`.gitignore` allow-list) and never shipped in a public demo;
     - the README states the data sources plainly.
-- **Next (once the eval questions are in):** Phase 2, RAG + eval: section-aware chunking of the 40 PDFs, page-level citations, and the retrieval ablation ladder (dense → +BM25/RRF → +reranker → +query rewriting → +corrective), each scored on the eval set.
+- 2026-11-28 (Phase 2, step 1 done: **document index + first retrieval rungs**; ADR-008, migration 008):
+  - `finsight/rag/` holds `chunking.py`, `store.py`, `embed.py` and `retrieval.py`; the scripts are `scripts/build_doc_index.py` (`--reset`) and `eval/run_eval.py`.
+  - **Real data indexed:** 40 documents (5 companies), 11,554 chunks, all embedded with bge-small on the GPU (~2 min). `CHUNKER_VERSION` = 2. Re-runs skip unchanged files.
+  - **Chunking:**
+    - page-bounded chunks of ~220 words (max 320);
+    - annual-report sections come from font-size headings, since the PDF bookmarks are unusable;
+    - transcript sections are speaker turns, and the speakers are recognised in all 5 companies' formats;
+    - running headers and footers are removed;
+    - `known_at` for transcripts is the printed call date (30/30 found).
+  - **Fixes found while building:**
+    - TCS letter-spaced text ("C onsol i d ated") is fixed by using the PDF's own spaces;
+    - TCS FY2025 shifted-glyph digits are decoded ("2ϱϱ,32ϰ" = 2,55,324), and scrambled letters are left alone;
+    - false injection hits are gone ("contr*act as a* lease"). 0 injection flags remain.
+  - **Coverage rule enforced in code:**
+    - the loader raises `NotCovered`;
+    - the `rag_chunks` view joins `doc_coverage`;
+    - `retrieve()` returns `no_documents` with the §4 reason. The eval's Q027 (Wipro) passes.
+  - **First ablation results** (strict exact-page match, oracle company routing; in the README):
+
+    | Method | recall@5 | recall@20 | doc@5 |
+    |---|---|---|---|
+    | dense | 0.12 | 0.36 | 0.76 |
+    | bm25 | 0.08 | 0.20 | 0.76 |
+    | hybrid (RRF) | 0.12 | 0.36 | 0.80 |
+
+    The right document is usually found but the exact page rarely is. Reported as measured; not tuned.
+  - Some `source_quote`s in `questions.csv` were copied from the old broken TCS text ("eq uity", "6, 17 , 437"). They still validate against PyMuPDF's default text. They do not affect scoring, which is by page.
+  - 120 tests pass.
+- **Next:** Phase 2 continues with the ladder rungs:
+  1. `+rerank` (bge-reranker-base over the top 50 hybrid results);
+  2. `+query rewriting / multi-query` (local qwen3:4b, `<think>` stripped);
+  3. `+corrective RAG`;
+  4. then answer generation with Gemini/Groq, scored with RAGAS faithfulness, numeric accuracy and an LLM judge.
+  - Open question for Deepak: the eval credits only one page per answer, so a figure retrieved from another page that is also correct counts as a miss. Should a second, softer metric be added? For example, "a top-k chunk contains the answer figure", computed mechanically from `answer` with no new labels.
 - Ollama note: `qwen3:4b` ignores `"think": false` and returns `<think>…</think>` text, so strip it in the LLM client (or use an instruct-only variant).

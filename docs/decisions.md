@@ -293,3 +293,79 @@ also not loaded.
 - Operating EBIT = PBT + finance costs − other income − exceptional
   items. A missing exceptional figure is read as "none reported".
 - EBITDA = EBIT + depreciation.
+
+## ADR-008: Document index for RAG (Phase 2, step 1)
+
+**Date:** 2026-11-28. **Status:** accepted.
+
+**Scope.** Only the 5 `doc_coverage` companies are indexed: 40 documents
+(2 annual reports + 6 call transcripts each), 11,554 chunks. The loader
+raises `NotCovered` for any other company. The `rag_chunks` view joins on
+`companies.doc_coverage`, so a flag turned off hides that company at once.
+`retrieve()` returns `status = no_documents` with an explicit reason for
+those companies, and never a nearby chunk from another company (CLAUDE.md §4).
+
+**Schema (migration 008).**
+- `documents`: one row per file version (sha256 + chunker version). Old
+  versions are kept with `is_current = false` so an audit trail can still
+  resolve them.
+- `doc_sections`: parents. In an annual report, a section runs from one
+  heading to the next. In a transcript, it is a speaker turn.
+- `doc_chunks`: children. Each holds verbatim text, the page, the
+  speakers, an `injection_suspect` flag, a bge-small `vector(384)` (HNSW,
+  cosine) and a generated `tsvector` (GIN).
+
+**Chunking (`finsight/rag/chunking.py`).**
+- **Fixed before any eval run and never tuned on the eval set.**
+  Changing it bumps `CHUNKER_VERSION`.
+- About 220 words per chunk, capped at 320. Pieces under 40 words merge
+  into the previous chunk on the same page.
+- **A chunk never crosses a page**, so every hit carries an exact
+  page citation.
+- Running headers/footers are removed: lines in the top or bottom 12% of
+  the page that repeat on at least 30% of pages. Bare page numbers are
+  removed only in those margins, so table cells survive.
+- Headings: lines in a font at least 1.35× the body size. The PDF
+  bookmarks are not used: TCS and Persistent FY25 have none, and the others
+  hold file-merge names.
+- Speakers: "Name:" or a recurring name-only line (Infosys format).
+  A name needs at least 2 words (Moderator/Operator excepted), which
+  rejects broken lines such as "YoY" or "AI" (seen in HCL).
+- Text uses the PDF's own space characters (`TEXT_INHIBIT_SPACES`).
+  PyMuPDF's gap-based spacing turned TCS's letter-spaced fonts into
+  "C onsol i d ated" in 23% of its chunks. A page with no real spaces falls
+  back to gap-based spacing.
+- **Shifted-glyph fonts** (TCS FY2025 has no ToUnicode map) are partly
+  decoded. Digits U+03EC–U+03F5, a few punctuation marks and ₹ are
+  checked against published figures: "2ϱϱ,32ϰ" = 2,55,324. Scrambled
+  letters are left as they are rather than guessed.
+- `known_at`:
+  - transcripts use the **call date printed on the first pages** (all 30
+    found);
+  - annual reports use the exchange cover-letter date, else the PDF
+    creation date.
+- **Prompt injection (rule 7).** Instruction-like text is flagged and kept
+  verbatim as data. The current corpus has 0 flags, after word-boundary
+  fixes removed false hits such as "contr*act as a* lease".
+
+**Embeddings.** bge-small-en-v1.5 on the GPU, normalised. Queries get the
+bge instruction prefix. Passages get a short context header (company,
+document label, and section or speakers); the stored `text` stays verbatim.
+
+**Retrieval (`finsight/rag/retrieval.py`).**
+- `dense`: pgvector with HNSW `iterative_scan = strict_order`, so filters
+  don't starve the top-k.
+- `bm25`: Postgres full-text, OR over the query terms, `ts_rank_cd`. This
+  is not true BM25.
+- `hybrid`: RRF (k = 60) over 50 candidates from each.
+- `as_of` keeps only documents public on that date.
+
+**Eval (`eval/run_eval.py`).**
+- A hit means the **exact cited page** is in the top k.
+- Company routing is oracle (the row's `symbol`), so this measures
+  retrieval only.
+- The first results are low: dense recall@5 = 0.12, though the cited
+  *document* is in the top 5 for 76% of questions. One likely reason is
+  that a figure appears on many pages of an annual report (highlights,
+  MD&A, board report, statements) while the eval credits only one. This
+  is reported as it is, not tuned away.
