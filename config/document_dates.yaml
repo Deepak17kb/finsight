@@ -1,0 +1,192 @@
+# When each indexed document became public (point-in-time rule 4).
+# Written by scripts/fetch_document_dates.py from NSE filing lists (cached, not committed).
+# basis: exchange_filing = time of the exchange filing; cover_letter / pdf_creationDate = from the file itself.
+documents:
+  HCLTECH/FY2025_annual_report.pdf:
+    basis: exchange_filing
+    filed_at: '2025-08-02 19:48:51'
+    public_on: 2025-08-02
+  HCLTECH/FY2026_Q1_concall_transcript.pdf:
+    basis: exchange_filing
+    call_date: 2025-07-14
+    filed_at: '2025-07-17 14:17:33'
+    public_on: 2025-07-17
+  HCLTECH/FY2026_Q2_concall_transcript.pdf:
+    basis: exchange_filing
+    call_date: 2025-10-13
+    filed_at: '2025-10-17 21:53:36'
+    public_on: 2025-10-17
+  HCLTECH/FY2026_Q3_concall_transcript.pdf:
+    basis: exchange_filing
+    call_date: 2026-01-12
+    filed_at: '2026-01-16 20:43:49'
+    public_on: 2026-01-16
+  HCLTECH/FY2026_Q4_concall_transcript.pdf:
+    basis: exchange_filing
+    call_date: 2026-04-21
+    filed_at: '2026-04-24 17:40:25'
+    public_on: 2026-04-24
+  HCLTECH/FY2026_annual_report.pdf:
+    basis: exchange_filing
+    filed_at: '2026-07-20 20:05:55'
+    public_on: 2026-07-20
+  HCLTECH/FY2027_Q1_concall_transcript.pdf:
+    basis: exchange_filing
+    call_date: 2026-07-13
+    filed_at: '2026-07-15 22:34:19'
+    public_on: 2026-07-15
+  HCLTECH/FY2027_Q2_concall_transcript.pdf:
+    basis: exchange_filing
+    call_date: 2026-10-12
+    filed_at: '2026-10-15 22:38:20'
+    public_on: 2026-10-15
+  INFY/FY2025_annual_report.pdf:
+    basis: exchange_filing
+    filed_at: '2025-06-02 15:39:45'
+    public_on: 2025-06-02
+  INFY/FY2026_Q1_concall_transcript.pdf:
+    basis: exchange_filing
+    call_date: 2025-07-23
+    filed_at: '2025-07-28 17:35:16'
+    public_on: 2025-07-28
+  INFY/FY2026_Q2_concall_transcript.pdf:
+    basis: exchange_filing
+    call_date: 2025-10-16
+    filed_at: '2025-10-21 21:41:32'
+    public_on: 2025-10-21
+  INFY/FY2026_Q3_concall_transcript.pdf:
+    basis: exchange_filing
+    call_date: 2026-01-14
+    filed_at: '2026-01-19 22:22:39'
+    public_on: 2026-01-19
+  INFY/FY2026_Q4_concall_transcript.pdf:
+    basis: exchange_filing
+    call_date: 2026-04-23
+    filed_at: '2026-04-27 20:36:05'
+    public_on: 2026-04-27
+  INFY/FY2026_annual_report.pdf:
+    basis: exchange_filing
+    filed_at: '2026-05-29 20:09:26'
+    public_on: 2026-05-29
+  INFY/FY2027_Q1_concall_transcript.pdf:
+    basis: exchange_filing
+    call_date: 2026-07-23
+    filed_at: '2026-07-28 20:24:53'
+    public_on: 2026-07-28
+  INFY/FY2027_Q2_concall_transcript.pdf:
+    basis: exchange_filing
+    call_date: 2026-10-23
+    filed_at: '2026-10-28 17:38:42'
+    public_on: 2026-10-28
+  PAYTM/FY2025_annual_report.pdf:
+    basis: cover_letter
+    public_on: 2025-08-05
+  PAYTM/FY2026_Q1_concall_transcript.pdf:
+    basis: exchange_filing
+    call_date: 2025-07-22
+    filed_at: '2025-07-28 17:01:00'
+    public_on: 2025-07-28
+  PAYTM/FY2026_Q2_concall_transcript.pdf:
+    basis: exchange_filing
+    call_date: 2025-11-05
+    filed_at: '2025-11-08 17:00:24'
+    public_on: 2025-11-08
+  PAYTM/FY2026_Q3_concall_transcript.pdf:
+    basis: exchange_filing
+    call_date: 2026-01-30
+    filed_at: '2026-02-04 16:42:19'
+    public_on: 2026-02-04
+  PAYTM/FY2026_Q4_concall_transcript.pdf:
+    basis: exchange_filing
+    call_date: 2026-05-07
+    filed_at: '2026-05-12 16:34:07'
+    public_on: 2026-05-12
+  PAYTM/FY2026_annual_report.pdf:
+    basis: exchange_filing
+    filed_at: '2026-08-21 19:22:02'
+    public_on: 2026-08-21
+  PAYTM/FY2027_Q1_concall_transcript.pdf:
+    basis: exchange_filing
+    call_date: 2026-07-21
+    filed_at: '2026-07-27 11:54:33'
+    public_on: 2026-07-27
+  PAYTM/FY2027_Q2_concall_transcript.pdf:
+    basis: exchange_filing
+    call_date: 2026-10-27
+    filed_at: '2026-10-30 19:37:57'
+    public_on: 2026-10-30
+  PERSISTENT/FY2025_annual_report.pdf:
+    basis: exchange_filing
+    filed_at: '2025-06-23 23:29:05'
+    public_on: 2025-06-23
+  PERSISTENT/FY2026_Q1_concall_transcript.pdf:
+    basis: exchange_filing
+    call_date: 2025-07-23
+    filed_at: '2025-07-29 23:28:08'
+    public_on: 2025-07-29
+  PERSISTENT/FY2026_Q2_concall_transcript.pdf:
+    basis: exchange_filing
+    call_date: 2025-10-14
+    filed_at: '2025-10-20 19:46:37'
+    public_on: 2025-10-20
+  PERSISTENT/FY2026_Q3_concall_transcript.pdf:
+    basis: exchange_filing
+    call_date: 2026-01-20
+    filed_at: '2026-01-27 21:38:34'
+    public_on: 2026-01-27
+  PERSISTENT/FY2026_Q4_concall_transcript.pdf:
+    basis: exchange_filing
+    call_date: 2026-04-21
+    filed_at: '2026-04-28 16:54:21'
+    public_on: 2026-04-28
+  PERSISTENT/FY2026_annual_report.pdf:
+    basis: exchange_filing
+    filed_at: '2026-07-11 07:44:34'
+    public_on: 2026-07-11
+  PERSISTENT/FY2027_Q1_concall_transcript.pdf:
+    basis: pdf_creationDate
+    call_date: 2026-08-03
+    public_on: 2026-08-06
+  PERSISTENT/FY2027_Q2_concall_transcript.pdf:
+    basis: exchange_filing
+    call_date: 2026-10-15
+    filed_at: '2026-10-23 20:43:45'
+    public_on: 2026-10-23
+  TCS/FY2025_annual_report.pdf:
+    basis: exchange_filing
+    filed_at: '2025-05-27 23:35:02'
+    public_on: 2025-05-27
+  TCS/FY2026_Q1_concall_transcript.pdf:
+    basis: exchange_filing
+    call_date: 2025-07-10
+    filed_at: '2025-07-14 19:08:14'
+    public_on: 2025-07-14
+  TCS/FY2026_Q2_concall_transcript.pdf:
+    basis: exchange_filing
+    call_date: 2025-10-09
+    filed_at: '2025-10-15 15:18:29'
+    public_on: 2025-10-15
+  TCS/FY2026_Q3_concall_transcript.pdf:
+    basis: exchange_filing
+    call_date: 2026-01-12
+    filed_at: '2026-01-16 16:38:43'
+    public_on: 2026-01-16
+  TCS/FY2026_Q4_concall_transcript.pdf:
+    basis: exchange_filing
+    call_date: 2026-04-09
+    filed_at: '2026-04-14 20:02:19'
+    public_on: 2026-04-14
+  TCS/FY2026_annual_report.pdf:
+    basis: exchange_filing
+    filed_at: '2026-05-15 23:48:30'
+    public_on: 2026-05-15
+  TCS/FY2027_Q1_concall_transcript.pdf:
+    basis: exchange_filing
+    call_date: 2026-07-09
+    filed_at: '2026-07-15 19:37:13'
+    public_on: 2026-07-15
+  TCS/FY2027_Q2_concall_transcript.pdf:
+    basis: exchange_filing
+    call_date: 2026-10-08
+    filed_at: '2026-10-14 16:00:08'
+    public_on: 2026-10-14

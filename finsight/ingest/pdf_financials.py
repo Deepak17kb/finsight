@@ -387,8 +387,10 @@ class ReportFacts:
 def parse_annual_report(symbol: str, fiscal_year: int, path: Path) -> ReportFacts:
     import hashlib
 
+    from finsight.ingest.document_dates import recorded_date
+
     data = path.read_bytes()
     doc = pymupdf.open(stream=data, filetype="pdf")
-    known_at, basis = publication_date(doc, date(fiscal_year, 3, 31))
+    known_at, basis = recorded_date(symbol, path.name) or publication_date(doc, date(fiscal_year, 3, 31))
     return ReportFacts(symbol, fiscal_year, path, hashlib.sha256(data).hexdigest(), known_at, basis,
                        find_consolidated_pl(doc))

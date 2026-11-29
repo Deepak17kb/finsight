@@ -47,6 +47,13 @@ def _norm(s: str) -> str:
     return re.sub(r"\s+", " ", s).strip()
 
 
+def _page_texts(page: pymupdf.Page) -> list[str]:
+    """The page's text with the PDF's own spaces, and as most PDF viewers copy it (spaces guessed
+    from gaps). A quote may have been copied from either, so it may match either."""
+    own = page.get_text(flags=pymupdf.TEXTFLAGS_TEXT | pymupdf.TEXT_INHIBIT_SPACES)
+    return [_norm(own), _norm(page.get_text())]
+
+
 def validate(path: Path) -> tuple[list[str], list[str], int]:
     errors, warnings = [], []
     with open(path, encoding="utf-8-sig", newline="") as f:
@@ -112,8 +119,8 @@ def validate(path: Path) -> tuple[list[str], list[str], int]:
         if len(quote.split()) < 3:
             err("source_quote must be a phrase of at least 3 words copied from the page")
             continue
-        if quote not in _norm(doc[page - 1].get_text()):
-            found = [i + 1 for i in range(doc.page_count) if quote in _norm(doc[i].get_text())]
+        if not any(quote in t for t in _page_texts(doc[page - 1])):
+            found = [i + 1 for i in range(doc.page_count) if any(quote in t for t in _page_texts(doc[i]))]
             if found:
                 err(f"source_quote not on page {page}, but found on page(s) {found[:5]} "
                     "(use the PDF viewer's page number, not the printed one)")

@@ -1,6 +1,7 @@
 # Licences and data terms
 
-First checked 2026-11-25; updated 2026-11-27 (Phase 2 models, LLM APIs, NSE terms).
+First checked 2026-11-25; updated 2026-11-27 (Phase 2 models, LLM APIs, NSE terms) and
+2026-11-29 (Groq, Gemini output terms, gpt-oss, FinBERT).
 Re-check before publishing a demo or training on any output.
 
 ## Models and libraries
@@ -21,8 +22,11 @@ Re-check before publishing a demo or training on any output.
 
 | API | Terms that matter | What FinSight does |
 |---|---|---|
-| Gemini (free tier) | Per the [Gemini API Additional Terms](https://ai.google.dev/terms), on **unpaid** services Google uses submitted prompts and responses to improve its products, and human reviewers may read them. | Only send public documents (annual reports, transcripts) and questions. Never send `.env` contents or private data. **Do not use Gemini outputs as training data** until the output-use terms are re-read (rule 11). |
-| Groq (free tier) | **Not yet checked**: the search returned nothing on Groq's terms. | TODO before using Groq outputs for anything beyond eval grading: read console.groq.com terms. |
+| Gemini (free tier) | [Terms](https://aistudio.google.com/docs/terms), effective 2026-03-23. Read in full. Unpaid use: Google uses the content "to provide, improve, and develop" its products, and "human reviewers may read, annotate, and process your API input and output". "You may not use the Services to develop models that compete with the Services". Users must be 18+. India is an [available region](https://aistudio.google.com/docs/available-regions). **API clients offered to users in the EEA, Switzerland or the UK may use only paid services.** No clause against benchmarking or use as an evaluator. | Send only public documents and questions; never `.env` contents or personal data. **Do not train any model on Gemini outputs.** Phase 6: a public demo on the free tier would breach the EEA/UK clause; use a local or other model there, or restrict it. |
+| Groq (free tier) | [Services Agreement](https://console.groq.com/docs/legal/services-agreement) (2026-06-22). **Sections 1 to 7 were read verbatim; the rest only as a summary.** Groq may not train on inputs or outputs. Requests are not retained by default; logs for abuse or faults are kept up to 30 days ([your data](https://console.groq.com/docs/your-data)). Customers may not "develop or improve products ... that are similar or compete with the Cloud Services". The [AI policy](https://console.groq.com/docs/legal/ai-policy) (read in full) has no rule against evaluation; it bars automated decisions with a material detrimental effect on individuals in areas such as finance without human supervision. Limits seen: 30 requests/min, 1,000/day, 8,000 tokens/min (which plan they belong to is not confirmed). | Fine for generating and grading answers in this project. Do not train on outputs. FinSight answers questions about companies; it makes no automated decisions about people. |
+| `openai/gpt-oss-20b` (served by Groq) | [Apache-2.0](https://huggingface.co/openai/gpt-oss-20b) | OK. |
+
+These are a reading of the pages, not legal advice.
 
 ## Data sources
 
@@ -32,10 +36,15 @@ Re-check before publishing a demo or training on any output.
 | Company IR websites (annual reports, transcripts) | Public documents, downloaded once by Deepak or by a script. | Personal research use. Do not redistribute the PDFs. |
 | **NSE (nseindia.com, nsearchives)** | ⚠️ The [NSE Terms of Use](https://www.nseindia.com/nse-terms-of-use) **prohibit systematic or automated data collection** ("scraping, data mining, extraction, harvesting"); NSE Data's portal terms bar it without written consent. Bulk/licensed access is via NSE Data & Analytics. | **Found 2026-11-27.** Phase 1 loaders fetch NSE data by script. **2026-11-28: Deepak decided to continue regardless** (his project, personal research). Kept by default: cache-first, low request rate, raw NSE files never committed or shipped in a public demo, sources stated in the README. Revisit before any public or commercial deployment. |
 
+## Phase 3 base models
+
+| Model | Licence | Decision |
+|---|---|---|
+| `ProsusAI/finbert` | **CC BY-NC-SA 4.0: non-commercial use only**, and share-alike. Parts of its training data carry their own terms. | Do not build the sentiment model on it: the result would inherit the restriction. Use a permissively licensed base (check it first) with Deepak's own labels; FinBERT may only be a comparison baseline. |
+
 ## Still to check
 
-- Groq terms (outputs, data retention).
-- Gemini output-use terms before any output is used as training data (Phase 3).
-- Base-model licence for the text-to-SQL fine-tune (Phase 3).
-- FinBERT licence (Phase 3).
+- Groq Services Agreement sections 8 onwards (only a summary was read).
+- Base model for the sentiment classifier and for the text-to-SQL fine-tune (Phase 3).
+- Loughran-McDonald word lists: their terms for non-academic use (Phase 4).
 - BSE's website terms, if BSE is considered as an alternative to NSE.

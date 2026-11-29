@@ -1,0 +1,8 @@
+# Same bytes on every machine. Applied SQL migrations are checked by SHA-256, so a
+# CRLF checkout must never look like an edited migration.
+* text=auto eol=lf
+*.sql text eol=lf
+*.py text eol=lf
+*.csv text eol=lf
+*.pdf binary
+*.png binary

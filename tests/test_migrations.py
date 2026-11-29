@@ -31,6 +31,13 @@ def test_edited_migration_is_rejected(engine, tmp_path):
         apply_migrations(engine, tmp_path)
 
 
+def test_crlf_checkout_is_not_an_edited_migration(engine, tmp_path):
+    """git on Windows may check the files out with CRLF; that must not block a re-run."""
+    for f in MIGRATIONS_DIR.glob("*.sql"):
+        (tmp_path / f.name).write_bytes(f.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
+    assert apply_migrations(engine, tmp_path) == []
+
+
 def test_companies_loaded(conn):
     from sqlalchemy import text
 
