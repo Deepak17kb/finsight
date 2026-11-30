@@ -25,6 +25,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
+eval = ["ragas>=0.4.4"]      # faithfulness scoring (Apache-2.0); usage reporting is switched off in run_answers.py
 
 [tool.setuptools.packages.find]
 include = ["finsight*"]

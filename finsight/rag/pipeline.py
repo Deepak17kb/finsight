@@ -18,8 +18,8 @@ from finsight.rag.rewrite import company_names, rewrite
 # Corrective RAG grades the result by the reranker's probability for the best passage.
 # Both thresholds were set on the synthetic development set, never on eval/questions.csv
 # (see eval/dev/README.md).
-RETRY_BELOW = 0.50
-LOW_CONFIDENCE_BELOW = 0.10
+RETRY_BELOW = 0.90
+LOW_CONFIDENCE_BELOW = 0.50
 
 
 class RagConfig(BaseModel):

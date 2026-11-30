@@ -29,10 +29,16 @@ def test_figures_skip_periods_and_years():
     assert vals == [Decimal("267021"), Decimal("4.6"), Decimal("134.19"), Decimal("663")]
 
 
+def test_dates_ranges_and_names_are_not_figures():
+    t = "One 97 Communications, as at March 31, 2026 (31st March), in FY 2025-26, its 25th year, 4.6% of 1,234"
+    assert [str(f.value) for f in figures(t)] == ["4.6", "1234"]
+
+
 def test_short_figures_must_be_marked_to_match():
     [f] = [x for x in figures("43") if True]
     assert found(f, [figure_set("Total dividend 43.00 46.00")])
     assert not found(f, [figure_set("see note 43 on page 12")])
+    assert found(f, [figure_set("see note 43 on page 12")], strict=False)
     [big] = figures("2,37,098")
     assert found(big, [figure_set("Total employees 237,098 166,670")])
 

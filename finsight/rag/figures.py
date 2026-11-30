@@ -18,6 +18,13 @@ _FIG = re.compile(
     r"(?P<post>\s?(?:%|per ?cent|percentage points?|pp\b|bps\b|basis points?))?", re.I)
 
 
+# Numbers that are not figures: dates, year ranges, ordinals, and the 97 in a company's name.
+_MON = r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?"
+_NOT_FIGURES = re.compile(
+    rf"\b{_MON}\s+\d{{1,2}}(?:st|nd|rd|th)?\b(?!\s?%)|\b\d{{1,2}}(?:st|nd|rd|th)?\s+(?:of\s+)?{_MON}\b"
+    r"|\b(?:19|20)\d{2}\s?[-–/]\s?(?:\d{4}|\d{2})\b(?![,.]\d)|\b\d{1,3}(?:st|nd|rd|th)\b|\bOne\s+97\b", re.I)
+
+
 @dataclass(frozen=True)
 class Figure:
     value: Decimal          # absolute value, trailing zeros removed
@@ -37,6 +44,7 @@ def _norm(num: str) -> Decimal:
 def figures(text: str, keep_years: bool = False) -> list[Figure]:
     """Figures in reading order. Period labels (FY2026, Q1, H1) and bare years are skipped."""
     out = []
+    text = _NOT_FIGURES.sub(" ", text)
     for m in _FIG.finditer(text):
         num = m.group("num")
         marked = bool(m.group("pre") or m.group("pre2") or m.group("post") or "." in num or "," in num)
@@ -52,8 +60,8 @@ def figure_set(text: str) -> tuple[set[Decimal], set[Decimal]]:
     return {x.value for x in f}, {x.value for x in f if x.marked}
 
 
-def found(fig: Figure, passages: list[tuple[set[Decimal], set[Decimal]]]) -> bool:
-    """Is this figure in any passage? A short figure ("43") must appear marked ("43.00", "₹43"):
-    a bare two-digit match is usually a coincidence."""
-    short = len(fig.value.as_tuple().digits) < 3 and "." not in str(fig.value)
+def found(fig: Figure, passages: list[tuple[set[Decimal], set[Decimal]]], *, strict: bool = True) -> bool:
+    """Is this figure in any passage? With ``strict``, a short figure ("43") must appear marked
+    ("43.00", "₹43"), because a bare two-digit match is usually a coincidence."""
+    short = strict and len(fig.value.as_tuple().digits) < 3 and "." not in str(fig.value)
     return any(fig.value in (marked if short else every) for every, marked in passages)

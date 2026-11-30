@@ -1,0 +1,5026 @@
+{
+ "dense": {
+  "config": "dense",
+  "n": 150,
+  "recall@1": 0.34,
+  "recall@3": 0.5,
+  "recall@5": 0.607,
+  "recall@10": 0.707,
+  "recall@20": 0.787,
+  "mrr@20": 0.451,
+  "recall@5_by_kind": {
+   "annual_report/table": 0.5,
+   "annual_report/text": 0.615,
+   "concall_transcript/text": 0.667
+  },
+  "median_ms": 34,
+  "per_question": [
+   {
+    "id": "D001",
+    "kind": "concall_transcript/text",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D002",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D003",
+    "kind": "concall_transcript/text",
+    "rank": 7,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D004",
+    "kind": "concall_transcript/text",
+    "rank": 5,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D005",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D006",
+    "kind": "concall_transcript/text",
+    "rank": 5,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D007",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D008",
+    "kind": "concall_transcript/text",
+    "rank": 4,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D009",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D010",
+    "kind": "concall_transcript/text",
+    "rank": 12,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D011",
+    "kind": "concall_transcript/text",
+    "rank": 4,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D012",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D013",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D014",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D015",
+    "kind": "concall_transcript/text",
+    "rank": 20,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D016",
+    "kind": "concall_transcript/text",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D017",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D018",
+    "kind": "concall_transcript/text",
+    "rank": 9,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D019",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D020",
+    "kind": "concall_transcript/text",
+    "rank": 11,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D021",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D022",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D023",
+    "kind": "concall_transcript/text",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D024",
+    "kind": "concall_transcript/text",
+    "rank": 10,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D025",
+    "kind": "concall_transcript/text",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D026",
+    "kind": "concall_transcript/text",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D027",
+    "kind": "concall_transcript/text",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D028",
+    "kind": "concall_transcript/text",
+    "rank": 3,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D029",
+    "kind": "concall_transcript/text",
+    "rank": 19,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D030",
+    "kind": "concall_transcript/text",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D031",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D032",
+    "kind": "concall_transcript/text",
+    "rank": 15,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D033",
+    "kind": "concall_transcript/text",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D034",
+    "kind": "concall_transcript/text",
+    "rank": 11,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D035",
+    "kind": "concall_transcript/text",
+    "rank": 7,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D036",
+    "kind": "concall_transcript/text",
+    "rank": 8,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D037",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D038",
+    "kind": "concall_transcript/text",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D039",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D040",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D041",
+    "kind": "concall_transcript/text",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D042",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D043",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D044",
+    "kind": "concall_transcript/text",
+    "rank": 3,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D045",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D046",
+    "kind": "concall_transcript/text",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D047",
+    "kind": "concall_transcript/text",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D048",
+    "kind": "concall_transcript/text",
+    "rank": 7,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D049",
+    "kind": "concall_transcript/text",
+    "rank": 3,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D050",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D051",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D052",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D053",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D054",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D055",
+    "kind": "concall_transcript/text",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D056",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D057",
+    "kind": "concall_transcript/text",
+    "rank": 18,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D058",
+    "kind": "concall_transcript/text",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D059",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D060",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D061",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D062",
+    "kind": "annual_report/text",
+    "rank": 4,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D063",
+    "kind": "annual_report/text",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D064",
+    "kind": "annual_report/text",
+    "rank": 7,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D065",
+    "kind": "annual_report/text",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D066",
+    "kind": "annual_report/text",
+    "rank": 6,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D067",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D068",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D069",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D070",
+    "kind": "annual_report/text",
+    "rank": 5,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D071",
+    "kind": "annual_report/text",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D072",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D073",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D074",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D075",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D076",
+    "kind": "annual_report/text",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D077",
+    "kind": "annual_report/text",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D078",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D079",
+    "kind": "annual_report/text",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D080",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D081",
+    "kind": "annual_report/text",
+    "rank": 5,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D082",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D083",
+    "kind": "annual_report/text",
+    "rank": 6,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D084",
+    "kind": "annual_report/text",
+    "rank": 3,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D085",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D086",
+    "kind": "annual_report/text",
+    "rank": 19,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D087",
+    "kind": "annual_report/text",
+    "rank": 5,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D088",
+    "kind": "annual_report/text",
+    "rank": 3,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D089",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D090",
+    "kind": "annual_report/text",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D091",
+    "kind": "annual_report/text",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D092",
+    "kind": "annual_report/text",
+    "rank": 3,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D093",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D094",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D095",
+    "kind": "annual_report/text",
+    "rank": 18,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D096",
+    "kind": "annual_report/text",
+    "rank": 4,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D097",
+    "kind": "annual_report/text",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D098",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D099",
+    "kind": "annual_report/text",
+    "rank": 6,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D100",
+    "kind": "annual_report/text",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D101",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D102",
+    "kind": "annual_report/text",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D103",
+    "kind": "annual_report/text",
+    "rank": 5,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D104",
+    "kind": "annual_report/text",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D105",
+    "kind": "annual_report/text",
+    "rank": 14,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D106",
+    "kind": "annual_report/text",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D107",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D108",
+    "kind": "annual_report/text",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D109",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D110",
+    "kind": "annual_report/text",
+    "rank": 18,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D111",
+    "kind": "annual_report/text",
+    "rank": 9,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D112",
+    "kind": "annual_report/text",
+    "rank": 7,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D113",
+    "kind": "annual_report/table",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D114",
+    "kind": "annual_report/table",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D115",
+    "kind": "annual_report/table",
+    "rank": 5,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D116",
+    "kind": "annual_report/table",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D117",
+    "kind": "annual_report/table",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D118",
+    "kind": "annual_report/table",
+    "rank": 4,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D119",
+    "kind": "annual_report/table",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D120",
+    "kind": "annual_report/table",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D121",
+    "kind": "annual_report/table",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D122",
+    "kind": "annual_report/table",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D123",
+    "kind": "annual_report/table",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D124",
+    "kind": "annual_report/table",
+    "rank": 4,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D125",
+    "kind": "annual_report/table",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D126",
+    "kind": "annual_report/table",
+    "rank": 4,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D127",
+    "kind": "annual_report/table",
+    "rank": 3,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D128",
+    "kind": "annual_report/table",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D129",
+    "kind": "annual_report/table",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D130",
+    "kind": "annual_report/table",
+    "rank": 5,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D131",
+    "kind": "annual_report/table",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D132",
+    "kind": "annual_report/table",
+    "rank": 3,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D133",
+    "kind": "annual_report/table",
+    "rank": 3,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D134",
+    "kind": "annual_report/table",
+    "rank": 10,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D135",
+    "kind": "annual_report/table",
+    "rank": 14,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D136",
+    "kind": "annual_report/table",
+    "rank": 3,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D137",
+    "kind": "annual_report/table",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D138",
+    "kind": "annual_report/table",
+    "rank": 7,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D139",
+    "kind": "annual_report/table",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D140",
+    "kind": "annual_report/table",
+    "rank": 4,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D141",
+    "kind": "annual_report/table",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D142",
+    "kind": "annual_report/table",
+    "rank": 3,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D143",
+    "kind": "annual_report/table",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D144",
+    "kind": "annual_report/table",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D145",
+    "kind": "annual_report/table",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D146",
+    "kind": "annual_report/table",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D147",
+    "kind": "annual_report/table",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D148",
+    "kind": "annual_report/table",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D149",
+    "kind": "annual_report/table",
+    "rank": 6,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D150",
+    "kind": "annual_report/table",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   }
+  ]
+ },
+ "bm25": {
+  "config": "bm25",
+  "n": 150,
+  "recall@1": 0.573,
+  "recall@3": 0.78,
+  "recall@5": 0.86,
+  "recall@10": 0.913,
+  "recall@20": 0.913,
+  "mrr@20": 0.697,
+  "recall@5_by_kind": {
+   "annual_report/table": 0.684,
+   "annual_report/text": 0.923,
+   "concall_transcript/text": 0.917
+  },
+  "median_ms": 526,
+  "per_question": [
+   {
+    "id": "D001",
+    "kind": "concall_transcript/text",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D002",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D003",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D004",
+    "kind": "concall_transcript/text",
+    "rank": 4,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D005",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D006",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D007",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D008",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D009",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D010",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D011",
+    "kind": "concall_transcript/text",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D012",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D013",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D014",
+    "kind": "concall_transcript/text",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D015",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D016",
+    "kind": "concall_transcript/text",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D017",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D018",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D019",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D020",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D021",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D022",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D023",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D024",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D025",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D026",
+    "kind": "concall_transcript/text",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D027",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D028",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D029",
+    "kind": "concall_transcript/text",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D030",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D031",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D032",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D033",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D034",
+    "kind": "concall_transcript/text",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D035",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D036",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D037",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D038",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D039",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D040",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D041",
+    "kind": "concall_transcript/text",
+    "rank": 4,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D042",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D043",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D044",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D045",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D046",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D047",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D048",
+    "kind": "concall_transcript/text",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D049",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D050",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D051",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D052",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D053",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D054",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D055",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D056",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D057",
+    "kind": "concall_transcript/text",
+    "rank": 10,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D058",
+    "kind": "concall_transcript/text",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D059",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D060",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D061",
+    "kind": "annual_report/text",
+    "rank": 4,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D062",
+    "kind": "annual_report/text",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D063",
+    "kind": "annual_report/text",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D064",
+    "kind": "annual_report/text",
+    "rank": 4,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D065",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D066",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D067",
+    "kind": "annual_report/text",
+    "rank": 5,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D068",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D069",
+    "kind": "annual_report/text",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D070",
+    "kind": "annual_report/text",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D071",
+    "kind": "annual_report/text",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D072",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D073",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D074",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D075",
+    "kind": "annual_report/text",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D076",
+    "kind": "annual_report/text",
+    "rank": 6,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D077",
+    "kind": "annual_report/text",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D078",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D079",
+    "kind": "annual_report/text",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D080",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D081",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D082",
+    "kind": "annual_report/text",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D083",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D084",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D085",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D086",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D087",
+    "kind": "annual_report/text",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D088",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D089",
+    "kind": "annual_report/text",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D090",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D091",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D092",
+    "kind": "annual_report/text",
+    "rank": 3,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D093",
+    "kind": "annual_report/text",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D094",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D095",
+    "kind": "annual_report/text",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D096",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D097",
+    "kind": "annual_report/text",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D098",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D099",
+    "kind": "annual_report/text",
+    "rank": 4,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D100",
+    "kind": "annual_report/text",
+    "rank": 3,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D101",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D102",
+    "kind": "annual_report/text",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D103",
+    "kind": "annual_report/text",
+    "rank": 7,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D104",
+    "kind": "annual_report/text",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D105",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D106",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D107",
+    "kind": "annual_report/text",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D108",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D109",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D110",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D111",
+    "kind": "annual_report/text",
+    "rank": 4,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D112",
+    "kind": "annual_report/text",
+    "rank": 5,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D113",
+    "kind": "annual_report/table",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D114",
+    "kind": "annual_report/table",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D115",
+    "kind": "annual_report/table",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D116",
+    "kind": "annual_report/table",
+    "rank": 6,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D117",
+    "kind": "annual_report/table",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D118",
+    "kind": "annual_report/table",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D119",
+    "kind": "annual_report/table",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D120",
+    "kind": "annual_report/table",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D121",
+    "kind": "annual_report/table",
+    "rank": 4,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D122",
+    "kind": "annual_report/table",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D123",
+    "kind": "annual_report/table",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D124",
+    "kind": "annual_report/table",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D125",
+    "kind": "annual_report/table",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D126",
+    "kind": "annual_report/table",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D127",
+    "kind": "annual_report/table",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D128",
+    "kind": "annual_report/table",
+    "rank": 3,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D129",
+    "kind": "annual_report/table",
+    "rank": 4,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D130",
+    "kind": "annual_report/table",
+    "rank": 3,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D131",
+    "kind": "annual_report/table",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D132",
+    "kind": "annual_report/table",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D133",
+    "kind": "annual_report/table",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D134",
+    "kind": "annual_report/table",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D135",
+    "kind": "annual_report/table",
+    "rank": 5,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D136",
+    "kind": "annual_report/table",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D137",
+    "kind": "annual_report/table",
+    "rank": 3,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D138",
+    "kind": "annual_report/table",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D139",
+    "kind": "annual_report/table",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D140",
+    "kind": "annual_report/table",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D141",
+    "kind": "annual_report/table",
+    "rank": 8,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D142",
+    "kind": "annual_report/table",
+    "rank": 4,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D143",
+    "kind": "annual_report/table",
+    "rank": 8,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D144",
+    "kind": "annual_report/table",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D145",
+    "kind": "annual_report/table",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D146",
+    "kind": "annual_report/table",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D147",
+    "kind": "annual_report/table",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D148",
+    "kind": "annual_report/table",
+    "rank": 8,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D149",
+    "kind": "annual_report/table",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D150",
+    "kind": "annual_report/table",
+    "rank": 10,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   }
+  ]
+ },
+ "hybrid": {
+  "config": "hybrid",
+  "n": 150,
+  "recall@1": 0.5,
+  "recall@3": 0.68,
+  "recall@5": 0.767,
+  "recall@10": 0.9,
+  "recall@20": 0.94,
+  "mrr@20": 0.616,
+  "recall@5_by_kind": {
+   "annual_report/table": 0.553,
+   "annual_report/text": 0.808,
+   "concall_transcript/text": 0.867
+  },
+  "median_ms": 551,
+  "per_question": [
+   {
+    "id": "D001",
+    "kind": "concall_transcript/text",
+    "rank": 11,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D002",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D003",
+    "kind": "concall_transcript/text",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D004",
+    "kind": "concall_transcript/text",
+    "rank": 3,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D005",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D006",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D007",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D008",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D009",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D010",
+    "kind": "concall_transcript/text",
+    "rank": 5,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D011",
+    "kind": "concall_transcript/text",
+    "rank": 3,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D012",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D013",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D014",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D015",
+    "kind": "concall_transcript/text",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D016",
+    "kind": "concall_transcript/text",
+    "rank": 4,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D017",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D018",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D019",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D020",
+    "kind": "concall_transcript/text",
+    "rank": 4,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D021",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D022",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D023",
+    "kind": "concall_transcript/text",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D024",
+    "kind": "concall_transcript/text",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D025",
+    "kind": "concall_transcript/text",
+    "rank": 7,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D026",
+    "kind": "concall_transcript/text",
+    "rank": 9,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D027",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D028",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D029",
+    "kind": "concall_transcript/text",
+    "rank": 6,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D030",
+    "kind": "concall_transcript/text",
+    "rank": 3,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D031",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D032",
+    "kind": "concall_transcript/text",
+    "rank": 3,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D033",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D034",
+    "kind": "concall_transcript/text",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D035",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D036",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D037",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D038",
+    "kind": "concall_transcript/text",
+    "rank": 6,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D039",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D040",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D041",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D042",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D043",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D044",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D045",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D046",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D047",
+    "kind": "concall_transcript/text",
+    "rank": 4,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D048",
+    "kind": "concall_transcript/text",
+    "rank": 6,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D049",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D050",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D051",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D052",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D053",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D054",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D055",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D056",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D057",
+    "kind": "concall_transcript/text",
+    "rank": 10,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D058",
+    "kind": "concall_transcript/text",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D059",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D060",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D061",
+    "kind": "annual_report/text",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D062",
+    "kind": "annual_report/text",
+    "rank": 5,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D063",
+    "kind": "annual_report/text",
+    "rank": 7,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D064",
+    "kind": "annual_report/text",
+    "rank": 3,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D065",
+    "kind": "annual_report/text",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D066",
+    "kind": "annual_report/text",
+    "rank": 3,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D067",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D068",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D069",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D070",
+    "kind": "annual_report/text",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D071",
+    "kind": "annual_report/text",
+    "rank": 8,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D072",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D073",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D074",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D075",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D076",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D077",
+    "kind": "annual_report/text",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D078",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D079",
+    "kind": "annual_report/text",
+    "rank": 8,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D080",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D081",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D082",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D083",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D084",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D085",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D086",
+    "kind": "annual_report/text",
+    "rank": 5,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D087",
+    "kind": "annual_report/text",
+    "rank": 4,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D088",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D089",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D090",
+    "kind": "annual_report/text",
+    "rank": 3,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D091",
+    "kind": "annual_report/text",
+    "rank": 10,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D092",
+    "kind": "annual_report/text",
+    "rank": 3,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D093",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D094",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D095",
+    "kind": "annual_report/text",
+    "rank": 9,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D096",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D097",
+    "kind": "annual_report/text",
+    "rank": 8,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D098",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D099",
+    "kind": "annual_report/text",
+    "rank": 6,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D100",
+    "kind": "annual_report/text",
+    "rank": 8,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D101",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D102",
+    "kind": "annual_report/text",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D103",
+    "kind": "annual_report/text",
+    "rank": 3,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D104",
+    "kind": "annual_report/text",
+    "rank": 13,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D105",
+    "kind": "annual_report/text",
+    "rank": 4,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D106",
+    "kind": "annual_report/text",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D107",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D108",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D109",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D110",
+    "kind": "annual_report/text",
+    "rank": 5,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D111",
+    "kind": "annual_report/text",
+    "rank": 5,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D112",
+    "kind": "annual_report/text",
+    "rank": 5,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D113",
+    "kind": "annual_report/table",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D114",
+    "kind": "annual_report/table",
+    "rank": 17,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D115",
+    "kind": "annual_report/table",
+    "rank": 3,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D116",
+    "kind": "annual_report/table",
+    "rank": 7,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D117",
+    "kind": "annual_report/table",
+    "rank": 9,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D118",
+    "kind": "annual_report/table",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D119",
+    "kind": "annual_report/table",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D120",
+    "kind": "annual_report/table",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D121",
+    "kind": "annual_report/table",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D122",
+    "kind": "annual_report/table",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D123",
+    "kind": "annual_report/table",
+    "rank": 7,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D124",
+    "kind": "annual_report/table",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D125",
+    "kind": "annual_report/table",
+    "rank": 10,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D126",
+    "kind": "annual_report/table",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D127",
+    "kind": "annual_report/table",
+    "rank": 3,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D128",
+    "kind": "annual_report/table",
+    "rank": 19,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D129",
+    "kind": "annual_report/table",
+    "rank": 5,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D130",
+    "kind": "annual_report/table",
+    "rank": 4,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D131",
+    "kind": "annual_report/table",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D132",
+    "kind": "annual_report/table",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D133",
+    "kind": "annual_report/table",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D134",
+    "kind": "annual_report/table",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D135",
+    "kind": "annual_report/table",
+    "rank": 6,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D136",
+    "kind": "annual_report/table",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D137",
+    "kind": "annual_report/table",
+    "rank": 12,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D138",
+    "kind": "annual_report/table",
+    "rank": 3,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D139",
+    "kind": "annual_report/table",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D140",
+    "kind": "annual_report/table",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D141",
+    "kind": "annual_report/table",
+    "rank": 6,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D142",
+    "kind": "annual_report/table",
+    "rank": 3,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D143",
+    "kind": "annual_report/table",
+    "rank": 16,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D144",
+    "kind": "annual_report/table",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D145",
+    "kind": "annual_report/table",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D146",
+    "kind": "annual_report/table",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D147",
+    "kind": "annual_report/table",
+    "rank": 1,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D148",
+    "kind": "annual_report/table",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D149",
+    "kind": "annual_report/table",
+    "rank": 2,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D150",
+    "kind": "annual_report/table",
+    "rank": null,
+    "top": null,
+    "corrected": false,
+    "confidence": null
+   }
+  ]
+ },
+ "hybrid+rerank": {
+  "config": "hybrid+rerank",
+  "n": 150,
+  "recall@1": 0.507,
+  "recall@3": 0.74,
+  "recall@5": 0.833,
+  "recall@10": 0.913,
+  "recall@20": 0.94,
+  "mrr@20": 0.646,
+  "recall@5_by_kind": {
+   "annual_report/table": 0.684,
+   "annual_report/text": 0.904,
+   "concall_transcript/text": 0.867
+  },
+  "median_ms": 537,
+  "per_question": [
+   {
+    "id": "D001",
+    "kind": "concall_transcript/text",
+    "rank": 4,
+    "top": 0.9981827735900879,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D002",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": 0.9995326995849609,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D003",
+    "kind": "concall_transcript/text",
+    "rank": 7,
+    "top": 0.9998745918273926,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D004",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": 0.999220609664917,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D005",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": 0.9990264177322388,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D006",
+    "kind": "concall_transcript/text",
+    "rank": 2,
+    "top": 0.9977916479110718,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D007",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": 0.9998452663421631,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D008",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": 0.9992175102233887,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D009",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": 0.9957684278488159,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D010",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": 0.9995487332344055,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D011",
+    "kind": "concall_transcript/text",
+    "rank": 3,
+    "top": 0.9998984336853027,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D012",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": 0.9904775619506836,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D013",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": 0.9933846592903137,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D014",
+    "kind": "concall_transcript/text",
+    "rank": 13,
+    "top": 0.9690910577774048,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D015",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": 0.9947595000267029,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D016",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": 0.9222025275230408,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D017",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": 0.9980121850967407,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D018",
+    "kind": "concall_transcript/text",
+    "rank": 2,
+    "top": 0.9996775388717651,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D019",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": 0.999929666519165,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D020",
+    "kind": "concall_transcript/text",
+    "rank": 9,
+    "top": 0.9994340538978577,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D021",
+    "kind": "concall_transcript/text",
+    "rank": 2,
+    "top": 0.9659639000892639,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D022",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": 0.9965837001800537,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D023",
+    "kind": "concall_transcript/text",
+    "rank": 2,
+    "top": 0.9987305998802185,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D024",
+    "kind": "concall_transcript/text",
+    "rank": 6,
+    "top": 0.9979007244110107,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D025",
+    "kind": "concall_transcript/text",
+    "rank": 4,
+    "top": 0.9986383318901062,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D026",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": 0.9865716695785522,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D027",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": 0.9997305274009705,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D028",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": 0.9969603419303894,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D029",
+    "kind": "concall_transcript/text",
+    "rank": 7,
+    "top": 0.9994471669197083,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D030",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": 0.9988304972648621,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D031",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": 0.9656413197517395,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D032",
+    "kind": "concall_transcript/text",
+    "rank": 4,
+    "top": 0.9801293015480042,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D033",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": 0.9996724128723145,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D034",
+    "kind": "concall_transcript/text",
+    "rank": 5,
+    "top": 0.9985104203224182,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D035",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": 0.9851003289222717,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D036",
+    "kind": "concall_transcript/text",
+    "rank": 8,
+    "top": 0.982355535030365,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D037",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": 0.998245358467102,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D038",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": 0.9981968998908997,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D039",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": 0.9952632188796997,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D040",
+    "kind": "concall_transcript/text",
+    "rank": 2,
+    "top": 0.7921428084373474,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D041",
+    "kind": "concall_transcript/text",
+    "rank": 3,
+    "top": 0.36161547899246216,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D042",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": 0.9985104203224182,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D043",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": 0.9997063279151917,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D044",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": 0.9994683861732483,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D045",
+    "kind": "concall_transcript/text",
+    "rank": 3,
+    "top": 0.9990781545639038,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D046",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": 0.9996699094772339,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D047",
+    "kind": "concall_transcript/text",
+    "rank": 8,
+    "top": 0.9984145164489746,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D048",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": 0.9999364614486694,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D049",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": 0.975296139717102,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D050",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": 0.9970073103904724,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D051",
+    "kind": "concall_transcript/text",
+    "rank": 5,
+    "top": 0.9872281551361084,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D052",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": 0.9996874332427979,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D053",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": 0.9994578957557678,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D054",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": 0.9985449314117432,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D055",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": 0.9525741338729858,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D056",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": 0.9946358799934387,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D057",
+    "kind": "concall_transcript/text",
+    "rank": 2,
+    "top": 0.9722043871879578,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D058",
+    "kind": "concall_transcript/text",
+    "rank": null,
+    "top": 0.39940160512924194,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D059",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": 0.9954261183738708,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D060",
+    "kind": "concall_transcript/text",
+    "rank": 1,
+    "top": 0.9998785257339478,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D061",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": 0.9986435770988464,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D062",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": 0.9981104135513306,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D063",
+    "kind": "annual_report/text",
+    "rank": 4,
+    "top": 0.9996874332427979,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D064",
+    "kind": "annual_report/text",
+    "rank": 4,
+    "top": 0.9997507929801941,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D065",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": 0.9995923638343811,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D066",
+    "kind": "annual_report/text",
+    "rank": 2,
+    "top": 0.9997448325157166,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D067",
+    "kind": "annual_report/text",
+    "rank": 5,
+    "top": 0.9994826316833496,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D068",
+    "kind": "annual_report/text",
+    "rank": 4,
+    "top": 0.9999637603759766,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D069",
+    "kind": "annual_report/text",
+    "rank": 3,
+    "top": 0.9998910427093506,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D070",
+    "kind": "annual_report/text",
+    "rank": 2,
+    "top": 0.9998822212219238,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D071",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": 0.9999520778656006,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D072",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": 0.9999334812164307,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D073",
+    "kind": "annual_report/text",
+    "rank": 3,
+    "top": 0.9996259212493896,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D074",
+    "kind": "annual_report/text",
+    "rank": 2,
+    "top": 0.9997712969779968,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D075",
+    "kind": "annual_report/text",
+    "rank": 4,
+    "top": 0.9998218417167664,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D076",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": 0.9996724128723145,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D077",
+    "kind": "annual_report/text",
+    "rank": null,
+    "top": 0.9999083280563354,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D078",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": 0.9999464750289917,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D079",
+    "kind": "annual_report/text",
+    "rank": 2,
+    "top": 0.9998745918273926,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D080",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": 0.9999324083328247,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D081",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": 0.9995025396347046,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D082",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": 0.9930693507194519,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D083",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": 0.9999501705169678,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D084",
+    "kind": "annual_report/text",
+    "rank": 2,
+    "top": 0.9996229410171509,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D085",
+    "kind": "annual_report/text",
+    "rank": 3,
+    "top": 0.9998867511749268,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D086",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": 0.9998794794082642,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D087",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": 0.9991065859794617,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D088",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": 0.9557340741157532,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D089",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": 0.9997448325157166,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D090",
+    "kind": "annual_report/text",
+    "rank": 3,
+    "top": 0.9991638660430908,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D091",
+    "kind": "annual_report/text",
+    "rank": 2,
+    "top": 0.9982993006706238,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D092",
+    "kind": "annual_report/text",
+    "rank": 3,
+    "top": 0.9991204142570496,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D093",
+    "kind": "annual_report/text",
+    "rank": 2,
+    "top": 0.9997262358665466,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D094",
+    "kind": "annual_report/text",
+    "rank": 2,
+    "top": 0.9980121850967407,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D095",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": 0.9997040629386902,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D096",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": 0.99991774559021,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D097",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": 0.9991100430488586,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D098",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": 0.9994986057281494,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D099",
+    "kind": "annual_report/text",
+    "rank": 2,
+    "top": 0.9988304972648621,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D100",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": 0.9998511075973511,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D101",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": 0.9999184608459473,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D102",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": 0.9994766116142273,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D103",
+    "kind": "annual_report/text",
+    "rank": 13,
+    "top": 0.9999110698699951,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D104",
+    "kind": "annual_report/text",
+    "rank": 11,
+    "top": 0.9992930889129639,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D105",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": 0.9996330738067627,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D106",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": 0.9998058676719666,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D107",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": 0.9998511075973511,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D108",
+    "kind": "annual_report/text",
+    "rank": 2,
+    "top": 0.999373733997345,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D109",
+    "kind": "annual_report/text",
+    "rank": 1,
+    "top": 0.9999456405639648,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D110",
+    "kind": "annual_report/text",
+    "rank": 2,
+    "top": 0.9985162615776062,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D111",
+    "kind": "annual_report/text",
+    "rank": 8,
+    "top": 0.9998326301574707,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D112",
+    "kind": "annual_report/text",
+    "rank": 8,
+    "top": 0.998879611492157,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D113",
+    "kind": "annual_report/table",
+    "rank": null,
+    "top": 0.9998133778572083,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D114",
+    "kind": "annual_report/table",
+    "rank": 1,
+    "top": 0.9998675584793091,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D115",
+    "kind": "annual_report/table",
+    "rank": 2,
+    "top": 0.9998579025268555,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D116",
+    "kind": "annual_report/table",
+    "rank": 3,
+    "top": 0.9998736381530762,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D117",
+    "kind": "annual_report/table",
+    "rank": 6,
+    "top": 0.9992706179618835,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D118",
+    "kind": "annual_report/table",
+    "rank": null,
+    "top": 0.9995272159576416,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D119",
+    "kind": "annual_report/table",
+    "rank": null,
+    "top": 0.9997108578681946,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D120",
+    "kind": "annual_report/table",
+    "rank": 4,
+    "top": 0.9998717308044434,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D121",
+    "kind": "annual_report/table",
+    "rank": 2,
+    "top": 0.9999184608459473,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D122",
+    "kind": "annual_report/table",
+    "rank": null,
+    "top": 0.9999285936355591,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D123",
+    "kind": "annual_report/table",
+    "rank": 7,
+    "top": 0.999840259552002,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D124",
+    "kind": "annual_report/table",
+    "rank": 2,
+    "top": 0.9001793265342712,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D125",
+    "kind": "annual_report/table",
+    "rank": 5,
+    "top": 0.9946568012237549,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D126",
+    "kind": "annual_report/table",
+    "rank": 1,
+    "top": 0.9998977184295654,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D127",
+    "kind": "annual_report/table",
+    "rank": 1,
+    "top": 0.9993687272071838,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D128",
+    "kind": "annual_report/table",
+    "rank": 1,
+    "top": 0.9999291896820068,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D129",
+    "kind": "annual_report/table",
+    "rank": 1,
+    "top": 0.9999412298202515,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D130",
+    "kind": "annual_report/table",
+    "rank": 8,
+    "top": 0.9978426694869995,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D131",
+    "kind": "annual_report/table",
+    "rank": 1,
+    "top": 0.9997546076774597,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D132",
+    "kind": "annual_report/table",
+    "rank": null,
+    "top": 0.9995044469833374,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D133",
+    "kind": "annual_report/table",
+    "rank": 3,
+    "top": 0.9998717308044434,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D134",
+    "kind": "annual_report/table",
+    "rank": 1,
+    "top": 0.9971216320991516,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D135",
+    "kind": "annual_report/table",
+    "rank": 1,
+    "top": 0.999929666519165,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D136",
+    "kind": "annual_report/table",
+    "rank": 11,
+    "top": 0.999464213848114,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D137",
+    "kind": "annual_report/table",
+    "rank": 4,
+    "top": 0.999891996383667,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D138",
+    "kind": "annual_report/table",
+    "rank": 1,
+    "top": 0.9996970891952515,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D139",
+    "kind": "annual_report/table",
+    "rank": 2,
+    "top": 0.9993281364440918,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D140",
+    "kind": "annual_report/table",
+    "rank": 2,
+    "top": 0.9999145269393921,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D141",
+    "kind": "annual_report/table",
+    "rank": null,
+    "top": 0.9996923208236694,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D142",
+    "kind": "annual_report/table",
+    "rank": 2,
+    "top": 0.9998736381530762,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D143",
+    "kind": "annual_report/table",
+    "rank": 3,
+    "top": 0.9998390674591064,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D144",
+    "kind": "annual_report/table",
+    "rank": 1,
+    "top": 0.9999151229858398,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D145",
+    "kind": "annual_report/table",
+    "rank": 1,
+    "top": 0.9999239444732666,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D146",
+    "kind": "annual_report/table",
+    "rank": null,
+    "top": 0.9998968839645386,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D147",
+    "kind": "annual_report/table",
+    "rank": 2,
+    "top": 0.9998013377189636,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D148",
+    "kind": "annual_report/table",
+    "rank": 7,
+    "top": 0.9997965693473816,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D149",
+    "kind": "annual_report/table",
+    "rank": 1,
+    "top": 0.9998717308044434,
+    "corrected": false,
+    "confidence": null
+   },
+   {
+    "id": "D150",
+    "kind": "annual_report/table",
+    "rank": 4,
+    "top": 0.9991135001182556,
+    "corrected": false,
+    "confidence": null
+   }
+  ]
+ },
+ "negatives_top_score": [
+  0.3031,
+  0.0058,
+  0.997,
+  0.9927,
+  0.1965,
+  0.998,
+  0.9995,
+  0.9879,
+  0.9914,
+  0.9005,
+  0.9994,
+  0.69,
+  0.3907,
+  0.8326,
+  0.952,
+  0.0013,
+  0.0324,
+  0.9473,
+  0.7795,
+  0.9899,
+  0.3053,
+  0.9083,
+  0.9893,
+  0.9262,
+  0.0287,
+  0.5427,
+  0.9978,
+  0.1647,
+  0.9921,
+  0.8601,
+  0.1034,
+  0.4309,
+  0.583,
+  0.2273,
+  0.8007,
+  0.6987,
+  0.0876,
+  0.2684,
+  0.6153,
+  0.0198,
+  0.6106,
+  0.863,
+  0.9951,
+  0.928,
+  0.2124,
+  0.6927,
+  0.9351,
+  0.9906,
+  0.9891,
+  0.4942,
+  0.5199,
+  0.0021,
+  0.9275,
+  0.9113,
+  0.8683,
+  0.4319,
+  0.8256,
+  0.1339,
+  0.261,
+  0.037,
+  0.011,
+  0.8734,
+  0.9963,
+  0.6972,
+  0.9641,
+  0.9983,
+  0.0789,
+  0.9978,
+  0.9994,
+  0.9663,
+  0.9673,
+  0.4053,
+  0.9888,
+  0.0264,
+  0.9992,
+  0.9965,
+  0.9762,
+  0.0663,
+  0.9846,
+  0.9921,
+  0.9922,
+  0.0416,
+  0.9296,
+  0.87,
+  0.9511,
+  0.9883,
+  0.9179,
+  0.0077,
+  0.436,
+  0.9831,
+  0.4223,
+  0.9334,
+  0.9958,
+  0.4477,
+  0.9998,
+  0.996,
+  0.9737,
+  0.9718,
+  0.7701,
+  0.9487,
+  0.5709,
+  0.0969,
+  0.0833,
+  0.9936,
+  0.7364,
+  0.2187,
+  0.8942,
+  0.8942,
+  0.9024,
+  0.9726,
+  0.8836,
+  0.9792,
+  0.9992,
+  0.9952,
+  0.9982,
+  0.9997,
+  0.9995,
+  0.9908,
+  0.1174,
+  0.9644,
+  0.9995,
+  0.9971,
+  0.9735,
+  0.0392,
+  0.9824,
+  0.9995,
+  0.9167,
+  0.9194,
+  0.6656,
+  0.9628,
+  0.9861,
+  0.9986,
+  0.9729,
+  0.8882,
+  0.9926,
+  0.9678,
+  0.9997,
+  0.9991,
+  0.9561,
+  0.999,
+  0.6178,
+  0.9868,
+  0.8127,
+  0.9993,
+  0.9512,
+  0.9993,
+  0.9904,
+  0.982,
+  0.9137,
+  0.5183
+ ]
+}

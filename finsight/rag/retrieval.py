@@ -96,17 +96,22 @@ def _bm25(conn: Connection, query: str, where: str, params: dict, k: int) -> lis
     """Okapi BM25 over the stemmed terms Postgres extracted (see store.refresh_bm25).
     Document frequencies come from the whole index."""
     rows = conn.execute(text(f"""
-        WITH q AS (SELECT unnest(tsvector_to_array(to_tsvector('english', :qt))) AS lexeme),
+        WITH c AS (SELECT n, avg_len FROM bm25_corpus),
+        q AS MATERIALIZED (
+            SELECT b.lexeme, ln(1 + (c.n - b.df + 0.5)::float8 / (b.df + 0.5)::float8) AS idf
+            FROM unnest(tsvector_to_array(to_tsvector('english', :qt))) u(lexeme) JOIN bm25_terms b USING (lexeme), c
+        ),
+        allowed AS MATERIALIZED (
+            SELECT r.chunk_id, (l.len / c.avg_len)::float8 AS rel_len
+            FROM rag_chunks r JOIN bm25_chunks l ON l.chunk_id = r.chunk_id, c WHERE {where}
+        ),
         s AS (
-            SELECT t.chunk_id,
-                   sum(ln(1 + (c.n - b.df + 0.5) / (b.df + 0.5))
-                       * t.tf * (:k1 + 1) / (t.tf + :k1 * (1 - :b + :b * l.len / c.avg_len))) AS score
-            FROM q JOIN bm25_terms b USING (lexeme) JOIN doc_chunk_terms t USING (lexeme)
-            JOIN bm25_chunks l ON l.chunk_id = t.chunk_id CROSS JOIN bm25_corpus c
-            GROUP BY t.chunk_id
+            SELECT t.chunk_id, sum(q.idf * t.tf * CAST(:k1 + 1 AS float8)
+                   / (t.tf + CAST(:k1 AS float8) * (1 - CAST(:b AS float8) + CAST(:b AS float8) * a.rel_len))) AS score
+            FROM q JOIN doc_chunk_terms t USING (lexeme) JOIN allowed a ON a.chunk_id = t.chunk_id
+            GROUP BY t.chunk_id ORDER BY score DESC, t.chunk_id LIMIT :k
         )
-        SELECT {_FIELDS}, s.score FROM s JOIN rag_chunks r ON r.chunk_id = s.chunk_id
-        WHERE {where} ORDER BY s.score DESC, r.chunk_id LIMIT :k
+        SELECT {_FIELDS}, s.score FROM s JOIN rag_chunks r ON r.chunk_id = s.chunk_id ORDER BY s.score DESC, r.chunk_id
     """), params | {"qt": query, "k": k, "k1": BM25_K1, "b": BM25_B}).mappings().all()
     return [dict(r) for r in rows]
 
