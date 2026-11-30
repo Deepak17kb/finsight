@@ -312,10 +312,32 @@ For each phase: short plan → implement → `pytest` → run on real data → u
     The right document is usually found but the exact page rarely is. Reported as measured; not tuned.
   - Some `source_quote`s in `questions.csv` were copied from the old broken TCS text ("eq uity", "6, 17 , 437"). They still validate against PyMuPDF's default text. They do not affect scoring, which is by page.
   - 120 tests pass.
-- **Next:** Phase 2 continues with the ladder rungs:
-  1. `+rerank` (bge-reranker-base over the top 50 hybrid results);
-  2. `+query rewriting / multi-query` (local qwen3:4b, `<think>` stripped);
-  3. `+corrective RAG`;
-  4. then answer generation with Gemini/Groq, scored with RAGAS faithfulness, numeric accuracy and an LLM judge.
-  - Open question for Deepak: the eval credits only one page per answer, so a figure retrieved from another page that is also correct counts as a miss. Should a second, softer metric be added? For example, "a top-k chunk contains the answer figure", computed mechanically from `answer` with no new labels.
+- ⚠️ **Corrections to the 2026-11-28 entry above** (found on 2026-11-29): "known_at is the printed call date, 30/30" was wrong (cover-letter dates on exchange copies, and a call date is not the publication date); "speakers recognised in all 5 formats" had not been measured and was false for one Persistent transcript; its `bm25` was Postgres `ts_rank_cd`, not BM25; HCL's broken words were our bug, not the PDF's; 140 chunks overflowed the 512-token model limit.
+- 2026-11-29/30 (Phase 2, **all rungs built and measured**; Deepak: "fix everything"; ADR-009, migration 009):
+  - **Index v3 (`CHUNKER_VERSION` = 3):** 40 documents, 15,403 chunks (max 420 tokens), 2,720 tables / 32,070 structured rows. New: `layout.py` (page reading, tables), `tokens.py`, `figures.py`, `rerank.py`, `rewrite.py`, `pipeline.py` (the ladder as named configs), `answer.py`, `finsight/llm.py`.
+  - **Measured extraction quality:** 140/140 Phase 1 figures in a table row (138 under the expected label); ~0.05% of digits lost; 272/279 announced speakers found, with roles; 0 scrambled glyphs left.
+  - **Dates:** `config/document_dates.yaml` (`scripts/fetch_document_dates.py`): 38/40 from exchange filings. `known_at` = day published, `event_date` = day of the call. Phase 1 PDF facts reloaded with the same dates: counts and cross-check identical (258 / 225 / 33, 0 open).
+  - **Line endings:** `.gitattributes` + newline-safe migration hash (tested with a CRLF checkout).
+  - **Eval file:** 3 quotes, white space only (Q005, Q020, Q023). Validator still 0 errors.
+  - **Licences:** Groq, Gemini and gpt-oss checked (`docs/licences.md`). FinBERT (ProsusAI) is **non-commercial**: do not base the Phase 3 model on it. Gemini's free tier may not serve EEA/UK users: matters for the Phase 6 demo.
+  - **Development set** `eval/dev/` (150 machine-written questions, no overlap with eval pages, tested). Settings are chosen there, never on `questions.csv`.
+  - **Eval, run at commit 2ae2920** (README "Phase 2 results"):
+
+    | | recall@5 (strict page) | figures@5 | doc@5 |
+    |---|---|---|---|
+    | hybrid | 0.24 | 0.39 | 0.80 |
+    | hybrid+rerank (default) | 0.24 | 0.43 | 0.72 |
+    | + rewrite | 0.32 | 0.39 | 0.84 |
+
+    Answers (hybrid+rerank, Gemini writer, Groq judge): 23/25 answered; **12 correct, 1 partial, 10 incorrect**; RAGAS faithfulness 0.958; 5/5 unanswerable refused, 4/5 for the right reason.
+  - Default stays `hybrid+rerank`: rewriting failed the rule set beforehand on the development set (+0.007 against +0.02).
+  - **Changed after the run and not re-scored on the eval** (the eval prompted them): one search per company in every rerank config; `future_period` decided by code; `holdings` respects `as_of`.
+  - 158 tests pass.
+- **Rule for the next session:** do not re-score changes on the current 30 questions and call it progress. Their failures have been read. New questions are needed to measure improvements.
+- **Waiting on Deepak:**
+  1. Which answer is right for Q002 (26,713 owners' share or 26,750 for the year), Q003/Q020 (2,37,098 total or 2,27,181 permanent) and Q009 (first guidance or its revisions)? The questions allow both.
+  2. ~20 new eval questions (a held-out set), including a few comparisons, and numbers-side/governance ones for Phase 5.
+  3. Is Phase 2 done at this quality, or improve retrieval first? Claude's recommendation: move on. Numeric lookups belong to the Quant Agent (SQL on checked facts), and retrieval can be improved by the Phase 3 embedding/reranker fine-tune, measured on the new questions.
+- **Known weaknesses:** strict page recall is low; the figure check matches values, not the line they belong to, so wrong answers can pass (Phase 5 Verifier must check label, unit, period and basis); Phase 1's PDF parser still uses gap-based spacing, so two TCS FY2026 figures are marked damaged there although `layout.py` reads them cleanly.
+- Ops 2026-11-30: Docker Desktop and Ollama were both down at the start of the session and had to be started by hand.
 - Ollama note: `qwen3:4b` ignores `"think": false` and returns `<think>…</think>` text, so strip it in the LLM client (or use an instruct-only variant).

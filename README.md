@@ -7,10 +7,10 @@ claim can't be verified. The full design is in [CLAUDE.md](CLAUDE.md).
 > **Status:**
 > - **Phase 1 (data foundation) is complete.** Related-party transactions
 >   are deferred to Phase 4.
-> - **Phase 2 (RAG + eval) is in progress.** The document index, dense, BM25
->   and hybrid retrieval, and the eval runner work. The first measured results
->   are in the [ablation table](#retrieval-ablation-phase-2), and they are low.
->   The reranker, query rewriting and corrective RAG are next.
+> - **Phase 2 (RAG + eval) is built and measured.** Every rung of the ladder
+>   and the cited-answer stage run end to end. Results are in
+>   [Phase 2 results](#phase-2-results): retrieval is still weak, and 12 of 23
+>   answers were judged correct.
 
 ## What works today
 
@@ -85,50 +85,109 @@ claim can't be verified. The full design is in [CLAUDE.md](CLAUDE.md).
   for a later bonus.
 - **An eval-set template and validator** (`eval/`). Every answer's
   quote must actually appear on the cited page.
-- **A document index for RAG** (ADR-008) covering the 5 companies with
-  PDFs: 40 annual reports and call transcripts, 11,554 chunks.
-  - Chunks are section-aware and never cross a page, so every hit cites an
-    exact page. Transcript chunks are tagged with the speaker.
-  - Embeddings are bge-small, made on the GPU. Keyword search uses Postgres
-    full-text.
-  - Instruction-like document text is flagged as a possible prompt
-    injection and kept as data.
+- **A document index for RAG** (ADR-008, ADR-009) covering the 5 companies
+  with PDFs: 40 annual reports and call transcripts, 15,403 chunks.
+  - Chunks are section-aware, sized in model tokens, and never cross a page,
+    so every hit cites an exact page.
+  - 2,720 tables are stored as 32,070 structured rows. All 140 checked
+    statement figures are in a row, 138 under the expected label.
+  - Transcript chunks carry the speaker and role. 272 of 279 names announced
+    by moderators were found as speakers.
+  - Each document carries the day it became public; 38 of 40 dates come from
+    exchange filings.
+  - Retrieval: dense (bge-small), Okapi BM25, hybrid, reranking, query
+    rewriting, corrective search.
   - Questions about the other 21 companies get an explicit "no documents"
     answer, never chunks from another company.
-- **120 tests**. They cover:
-  - governance parsers and classifiers;
-  - as-of queries and restatements;
-  - XBRL parsing, including the NSE defects;
-  - PDF extraction on synthetic PDFs (damaged glyphs, double-drawn text,
-    OCR slips, note refs);
-  - cross-check rules and ratio edge cases;
-  - chunking, the coverage rule and retrieval.
+- **Cited answers.** Code rejects a draft whose figures are not on a page it
+  cites, does all arithmetic itself, and refuses after one failed retry.
+- **158 tests** on synthetic PDFs and data.
 
-## Retrieval ablation (Phase 2)
+## Phase 2 results
 
-Measured on `eval/questions.csv`: 25 answerable questions written and signed
-off by Deepak, plus 1 coverage-rule question. A hit means a top-k chunk comes
-from the **exact page** the answer is cited on (strict), and company routing is
-taken from the question's `symbol` (oracle). The eval set is small, so one
-question is 0.04 of recall. Parameters are fixed in code before each run and
-never tuned on this set. Per-question results are in `eval/results/`.
+Measured on `eval/questions.csv`: 25 answerable and 5 unanswerable questions.
+**Provenance:** Deepak wrote the questions. The answers are AI-assisted, checked
+mechanically against the PDFs, then reviewed and signed off by Deepak. Company
+routing comes from each row's `symbol`. Per-question results are in
+`eval/results/`. With 25 questions, one question is 0.04 of recall and
+differences inside the confidence intervals are noise.
 
-**What these numbers say so far:**
-- The cited *document* is usually found: in the top 5 for 76–80% of
-  questions (`doc@5`).
-- The exact cited *page* rarely is.
-- One likely reason is that a figure such as annual revenue appears on many
-  pages of an annual report (highlights, MD&A, board report, statements),
-  while the eval credits only one of them.
-- Hybrid (RRF) does not beat dense at recall@5 on this set.
+### Retrieval (index v3, commit `2ae2920`)
+
+- **recall@k** is strict: a top-k chunk comes from the exact cited page.
+- **figures@k** is soft: all checkable figures of the answer are somewhere in
+  the top-k chunks. It is an upper bound, since figures can match by chance.
 
 <!-- ablation:start -->
-| Config | recall@1 | recall@5 | recall@10 | recall@20 | MRR@20 | doc@5 | coverage rule | Notes |
-|---|---|---|---|---|---|---|---|---|
-| `dense` | 0.04 | 0.12 | 0.24 | 0.36 | 0.09 | 0.76 | 1/1 | bge-small, page-bounded ~220-word chunks |
-| `bm25` | 0.04 | 0.08 | 0.08 | 0.20 | 0.06 | 0.76 | 1/1 | Postgres full-text (OR terms, ts_rank_cd) |
-| `hybrid` | 0.00 | 0.12 | 0.20 | 0.36 | 0.07 | 0.80 | 1/1 | dense + bm25, RRF k=60, 50 candidates each |
+| Config | recall@1 | recall@5 (95% CI) | recall@10 | recall@20 | MRR@20 | figures@5 | figures@10 | doc@5 | no-documents rule | median ms | Notes |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `dense` | 0.04 | **0.20** (0.09–0.39) | 0.36 | 0.48 | 0.13 | 0.22 | 0.35 | 0.72 | 1/1 | 77 | bge-small |
+| `bm25` | 0.08 | **0.12** (0.04–0.30) | 0.24 | 0.44 | 0.13 | 0.30 | 0.52 | 0.92 | 1/1 | 116 | Okapi BM25 |
+| `hybrid` | 0.12 | **0.24** (0.11–0.43) | 0.48 | 0.52 | 0.18 | 0.39 | 0.43 | 0.80 | 1/1 | 138 | dense + BM25, RRF k = 60 |
+| `hybrid+rerank` | 0.04 | **0.24** (0.11–0.43) | 0.36 | 0.48 | 0.14 | 0.43 | 0.48 | 0.72 | 1/1 | 486 | bge-reranker-base over the top 50. **Default** |
+| `hybrid+rerank+rewrite` | 0.08 | **0.32** (0.17–0.52) | 0.48 | 0.60 | 0.21 | 0.39 | 0.52 | 0.84 | 1/1 | 4606 | + 3 rewrites by a local LLM, one search per company |
+| `hybrid+rerank+rewrite+corrective` | 0.08 | **0.32** (0.17–0.52) | 0.48 | 0.60 | 0.21 | 0.39 | 0.52 | 0.84 | 1/1 | n/a | + second search if the best passage scores low (0 of 25 did) |
 <!-- ablation:end -->
+
+What this shows:
+- **Finding the right document is easier (72–92%) than the right page
+  (12–32%).** Retrieval is still weak, and it is the main limit on the answers.
+- Reranking did not improve recall@5 on this set (0.24 before and after).
+- The rewriting rung scored highest, but the gap is two questions and well
+  inside the interval. It costs about 4.6 s a query. The default was chosen
+  beforehand on the development set, where rewriting added 0.007 to recall@5
+  against a required 0.02, so the default stays `hybrid+rerank`.
+- The corrective rung's speed is not shown: it reused cached rewrites.
+- After this run, `hybrid+rerank` was changed to search each company of a
+  comparison separately. That change was prompted by this eval, so it has
+  **not** been re-scored on it.
+
+Settings are chosen on `eval/dev/` only: 150 machine-written questions, easier
+than real ones and biased towards BM25. These are **not** eval results:
+
+| Config (development set) | recall@5 | MRR@20 |
+|---|---|---|
+| `dense` | 0.61 | 0.45 |
+| `bm25` | 0.86 | 0.70 |
+| `hybrid` | 0.77 | 0.62 |
+| `hybrid+rerank` | 0.83 | 0.65 |
+| `hybrid+rerank+rewrite` | 0.84 | 0.65 |
+| `hybrid+rerank+rewrite+corrective` | 0.84 | 0.64 |
+
+Earlier results on index v2 (28 November, kept for the record) had recall@5 of
+0.12 dense, 0.08 `pg_fts` and 0.12 hybrid. That index had text-extraction bugs
+and its "bm25" was Postgres `ts_rank_cd` (here `pg_fts`), not BM25.
+
+### Answers (`hybrid+rerank`, commit `2ae2920`)
+
+<!-- answers:start -->
+| Measure | Result |
+|---|---|
+| Writer / judge | `gemini/gemini-flash-lite-latest` / `groq/openai/gpt-oss-20b` |
+| Answered (of 25 answerable) | 23 |
+| Judge: correct / partial / incorrect | **12** / 1 / 10 |
+| Every reference figure appears in the answer (strict) | 6/21 |
+| RAGAS faithfulness (mean of 23) | 0.958 |
+| Cites the eval's exact page / document | 6/23 / 19/23 |
+| Unanswerable questions refused | 5/5 |
+| ... with the right reason | 4/5 |
+<!-- answers:end -->
+
+- **Faithful is not the same as correct.** Answers are well supported by the
+  pages they cite, but often those are not the right pages.
+- Of the 10 graded incorrect, 4 turn on questions with two defensible
+  answers, both printed in the reports: Q002 (profit for the year 26,750 or
+  owners' share 26,713), Q003 and Q020 (HCLTech headcount 2,27,181 permanent
+  or 2,37,098 in total; Q020 also left out TCS) and Q009 (first guidance or
+  its later revisions). They are counted as incorrect. The rest are retrieval
+  or answer failures.
+- The answers were graded twice. The first time the judge was not shown the
+  unit, and marked 6,632 million wrong against 663 crore. The same answers
+  were then re-graded with units: 12 / 0 / 11 became
+  12 / 1 / 10. Both files are in `eval/results/`.
+- Wrong answers were given rather than withheld. The figure check only proves
+  that a number is on a cited page, not that it is the number asked for. That
+  is the Verifier's job in Phase 5.
 
 ## Setup (Windows)
 
@@ -148,7 +207,8 @@ docker compose up -d
 
 # 4. Document index (RAG) + retrieval eval
 .venv\Scripts\python.exe scripts\build_doc_index.py
-.venv\Scripts\python.exe eval\run_eval.py --method hybrid
+.venv\Scripts\python.exe eval\run_eval.py --config hybrid+rerank
+.venv\Scripts\python.exe eval\run_answers.py          # needs Gemini + Groq keys and: uv pip install -e ".[eval]"
 
 # 5. Check everything
 .venv\Scripts\python.exe scripts\check_setup.py
@@ -166,7 +226,8 @@ finsight/ingest/             loaders (companies, prices, NSE XBRL, annual-report
 finsight/crosscheck.py       XBRL vs PDF cross-check -> data_quality_flags
 config/known_data_issues.yaml reviewed explanations for data mismatches (data, not code)
 finsight/analysis/ratios.py  ratio engine
-finsight/rag/                chunking, document store, embeddings, retrieval (dense/bm25/hybrid)
+finsight/rag/                page reading, chunking, store, retrieval ladder, cited answers
+finsight/llm.py              one cached, structured client for Ollama, Gemini and Groq
 eval/                        questions.csv (Deepak), validator, run_eval.py, results/
 scripts/                     check_setup, load_companies, fetch_prices
 tests/                       pytest (uses a throwaway finsight_test DB)

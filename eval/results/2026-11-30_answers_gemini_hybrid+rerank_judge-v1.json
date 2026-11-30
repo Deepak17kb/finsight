@@ -1,0 +1,741 @@
+{
+  "kind": "answers",
+  "config": {
+    "name": "hybrid+rerank",
+    "method": "hybrid",
+    "rerank": true,
+    "rewrite": false,
+    "corrective": false,
+    "pool": 50
+  },
+  "writer": "gemini/gemini-flash-lite-latest",
+  "judge": "groq/openai/gpt-oss-20b",
+  "prompt_version": "2",
+  "chunker_version": "3",
+  "date": "2026-11-30",
+  "git_commit": "2ae2920",
+  "metrics": {
+    "n_answerable": 25,
+    "answered": 23,
+    "judge_correct": 12,
+    "judge_partial": 0,
+    "judge_incorrect": 11,
+    "accuracy_when_answered": 0.522,
+    "figures_correct": "6/21",
+    "faithfulness_mean": 0.956,
+    "faithfulness_n": 22,
+    "gold_page_cited": "6/23",
+    "gold_doc_cited": "19/23",
+    "refused_unanswerable": "5/5",
+    "refusal_reason_ok": "4/5",
+    "wrongly_refused": {
+      "not_in_data": 2
+    }
+  },
+  "per_question": [
+    {
+      "id": "Q001",
+      "question_type": "lookup",
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "In FY2026, TCS's consolidated revenue from operations was ₹ 267,021 crore [2, 4].",
+      "attempts": 1,
+      "problems": [],
+      "model": "gemini/gemini-flash-lite-latest",
+      "cited": [
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=8",
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=58"
+      ],
+      "kind": "answerable",
+      "gold": "data/pdfs/TCS/FY2026_annual_report.pdf#page=167",
+      "figures": [
+        "267021"
+      ],
+      "figures_ok": true,
+      "page_cited": false,
+      "doc_cited": true,
+      "verdict": "correct",
+      "verdict_reason": "The answer matches the reference figure of 2,67,021 (267,021 crore) for TCS's consolidated revenue from operations in FY2026.",
+      "faithfulness": 1.0
+    },
+    {
+      "id": "Q002",
+      "question_type": "lookup",
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "Infosys reported a consolidated net profit of ₹26,750 crore for the year ended March 31, 2025 [3].",
+      "attempts": 1,
+      "problems": [],
+      "model": "gemini/gemini-flash-lite-latest",
+      "cited": [
+        "data/pdfs/INFY/FY2025_annual_report.pdf#page=345"
+      ],
+      "kind": "answerable",
+      "gold": "data/pdfs/INFY/FY2025_annual_report.pdf#page=15",
+      "figures": [
+        "26713"
+      ],
+      "figures_ok": false,
+      "page_cited": false,
+      "doc_cited": true,
+      "verdict": "incorrect",
+      "verdict_reason": "The answer states a consolidated net profit of ₹26,750 crore, which differs from the reference figure of 26,713 (crore).",
+      "faithfulness": 1.0
+    },
+    {
+      "id": "Q003",
+      "question_type": "lookup",
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "As of March 31, 2026, HCLTech's global workforce stood at 2,27,181 [1].",
+      "attempts": 1,
+      "problems": [],
+      "model": "gemini/gemini-flash-lite-latest",
+      "cited": [
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=135"
+      ],
+      "kind": "answerable",
+      "gold": "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=216",
+      "figures": [
+        "237098"
+      ],
+      "figures_ok": false,
+      "page_cited": false,
+      "doc_cited": true,
+      "verdict": "incorrect",
+      "verdict_reason": "The answer gives a headcount of 2,27,181, which does not match the reference figure of 2,37,098.",
+      "faithfulness": null
+    },
+    {
+      "id": "Q004",
+      "question_type": "lookup",
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "Paytm's consolidated revenue from operations in FY2026 was ₹8,437 Cr [2].",
+      "attempts": 1,
+      "problems": [],
+      "model": "gemini/gemini-flash-lite-latest",
+      "cited": [
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=265"
+      ],
+      "kind": "answerable",
+      "gold": "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=16",
+      "figures": [
+        "8437"
+      ],
+      "figures_ok": true,
+      "page_cited": false,
+      "doc_cited": true,
+      "verdict": "correct",
+      "verdict_reason": "The answer correctly states Paytm's consolidated revenue from operations in FY2026 as 8,437 (₹8,437 Cr), matching the reference figure.",
+      "faithfulness": 1.0
+    },
+    {
+      "id": "Q005",
+      "question_type": "lookup",
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "TCS's basic and diluted earnings per share (EPS) was ₹134.19 for the year ended March 31, 2025 [8].",
+      "attempts": 1,
+      "problems": [],
+      "model": "gemini/gemini-flash-lite-latest",
+      "cited": [
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=224"
+      ],
+      "kind": "answerable",
+      "gold": "data/pdfs/TCS/FY2026_annual_report.pdf#page=167",
+      "figures": [
+        "134.19"
+      ],
+      "figures_ok": true,
+      "page_cited": false,
+      "doc_cited": true,
+      "verdict": "correct",
+      "verdict_reason": "The answer states the basic EPS as ₹134.19, which matches the reference figure of 134.19. No contradictions or missing key facts.",
+      "faithfulness": 1.0
+    },
+    {
+      "id": "Q006",
+      "question_type": "lookup",
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "Infosys announced a total dividend of ₹43 per share (including an interim dividend of ₹21 per share) for financial year 2025 [1].",
+      "attempts": 1,
+      "problems": [],
+      "model": "gemini/gemini-flash-lite-latest",
+      "cited": [
+        "data/pdfs/INFY/FY2025_annual_report.pdf#page=17"
+      ],
+      "kind": "answerable",
+      "gold": "data/pdfs/INFY/FY2025_annual_report.pdf#page=35",
+      "figures": [
+        "43"
+      ],
+      "figures_ok": true,
+      "page_cited": false,
+      "doc_cited": true,
+      "verdict": "correct",
+      "verdict_reason": "The answer states a dividend of ₹43 per share, which matches the reference figure of 43.",
+      "faithfulness": 1.0
+    },
+    {
+      "id": "Q007",
+      "question_type": "lookup",
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "Paytm's consolidated loss for the year ended March 31, 2025 was INR 6,632 million [4].",
+      "attempts": 1,
+      "problems": [],
+      "model": "gemini/gemini-flash-lite-latest",
+      "cited": [
+        "data/pdfs/PAYTM/FY2025_annual_report.pdf#page=268"
+      ],
+      "kind": "answerable",
+      "gold": "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=16",
+      "figures": [
+        "663"
+      ],
+      "figures_ok": false,
+      "page_cited": false,
+      "doc_cited": false,
+      "verdict": "incorrect",
+      "verdict_reason": "The answer states a consolidated loss of INR 6,632 million, whereas the reference answer indicates a consolidated net loss of -663 (million). The figures do not match.",
+      "faithfulness": 1.0
+    },
+    {
+      "id": "Q008",
+      "question_type": "management_commentary",
+      "status": "refused",
+      "refusal_reason": "not_in_data",
+      "answer": "The provided sources do not identify specific factors driving demand exclusively for Generative AI services in Q3 FY2026.",
+      "attempts": 1,
+      "problems": [],
+      "model": "gemini/gemini-flash-lite-latest",
+      "cited": [],
+      "kind": "answerable",
+      "gold": "data/pdfs/TCS/FY2026_Q3_concall_transcript.pdf#page=3"
+    },
+    {
+      "id": "Q009",
+      "question_type": "management_commentary",
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "For FY2027, Infosys initially provided a constant currency revenue growth expectation of 1.5% to 3.5% [7], which was subsequently revised to 1.5% to 3% in Q1 FY2027 [3], and further revised to 1% to 2% YoY in constant currency terms based on Q2 performance and outlook [1]. The outlook was supported by large deal wins including a $2 bn plus seven-year mega deal with a financial services client, a strong pipeline [6], and foundational investments in AI capabilities and strategy [1].",
+      "attempts": 1,
+      "problems": [],
+      "model": "gemini/gemini-flash-lite-latest",
+      "cited": [
+        "data/pdfs/INFY/FY2027_Q2_concall_transcript.pdf#page=3",
+        "data/pdfs/INFY/FY2027_Q1_concall_transcript.pdf#page=9",
+        "data/pdfs/INFY/FY2027_Q2_concall_transcript.pdf#page=4",
+        "data/pdfs/INFY/FY2026_Q4_concall_transcript.pdf#page=7"
+      ],
+      "kind": "answerable",
+      "gold": "data/pdfs/INFY/FY2026_Q4_concall_transcript.pdf#page=3",
+      "figures": [
+        "1.5",
+        "3.5"
+      ],
+      "figures_ok": true,
+      "page_cited": false,
+      "doc_cited": true,
+      "verdict": "incorrect",
+      "verdict_reason": "The answer diverges from the reference by stating that Infosys revised its FY2027 constant‑currency revenue growth guidance to 1.5%‑3% and then to 1%‑2%, whereas the reference specifies a single guidance of 1.5%‑3.5%. Additionally, the answer omits the reference’s mention of acceleration in Financial Services and EURS, and the H1‑H2 comparison, and it does not fully align with the listed supporting factors.",
+      "faithfulness": 1.0
+    },
+    {
+      "id": "Q010",
+      "question_type": "management_commentary",
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "Management reported that in Q1 FY 2026 the company achieved the milestone of profitability with EBITDA of H72 Cr and PAT of H123 Cr [2]. They attributed this improvement to AI-led operating leverage and a disciplined cost structure that reduced direct and indirect expenses, lower consumer acquisition marketing costs through prioritized product-led innovation, reduced Depreciation and Amortization expenses from lower device costs and increased refurbishment, and growth in merchant loans [2, 5].",
+      "attempts": 1,
+      "problems": [],
+      "model": "gemini/gemini-flash-lite-latest",
+      "cited": [
+        "data/pdfs/PAYTM/FY2025_annual_report.pdf#page=18",
+        "data/pdfs/PAYTM/FY2025_annual_report.pdf#page=44"
+      ],
+      "kind": "answerable",
+      "gold": "data/pdfs/PAYTM/FY2026_Q1_concall_transcript.pdf#page=7",
+      "figures": [
+        "72",
+        "60",
+        "50",
+        "35",
+        "28",
+        "31"
+      ],
+      "figures_ok": false,
+      "page_cited": false,
+      "doc_cited": false,
+      "verdict": "incorrect",
+      "verdict_reason": "The answer omits several key facts and figures from the reference, such as the contribution margin of 60%, the guidance for the high‑50s, the 30‑35% drop in indirect expenses, and the 28% reported and 31% like‑for‑like revenue growth. It also introduces new details (PAT, AI‑led leverage, D&A reduction, merchant loans) that are not present in the reference. Therefore the answer does not match the reference and is graded as incorrect.",
+      "faithfulness": 0.875
+    },
+    {
+      "id": "Q011",
+      "question_type": "management_commentary",
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "In Q1 FY2027, TCS delivered a TCV of $9.5 billion [2, 8]. Management stated that strong order book closure and large deal momentum continued [2].",
+      "attempts": 1,
+      "problems": [],
+      "model": "gemini/gemini-flash-lite-latest",
+      "cited": [
+        "data/pdfs/TCS/FY2027_Q1_concall_transcript.pdf#page=2",
+        "data/pdfs/TCS/FY2027_Q1_concall_transcript.pdf#page=24"
+      ],
+      "kind": "answerable",
+      "gold": "data/pdfs/TCS/FY2027_Q1_concall_transcript.pdf#page=2",
+      "figures": [
+        "9.5",
+        "800"
+      ],
+      "figures_ok": false,
+      "page_cited": true,
+      "doc_cited": true,
+      "verdict": "correct",
+      "verdict_reason": "The answer correctly states the TCS total contract value of US$9.5 billion for Q1 FY2027 and accurately reports that management highlighted strong order‑book closure and continued large‑deal momentum, matching the reference information.",
+      "faithfulness": 1.0
+    },
+    {
+      "id": "Q012",
+      "question_type": "management_commentary",
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "In its FY2026 annual report, HCLTech identified several major business risks including information and cybersecurity, ecosystem partnerships, fraud, immigration and work permit compliance, business continuity, geopolitical risks, climate change, net zero and energy transition, people and talent, brand and corporate reputation, and default or credit [1, 2, 3, 4, 6, 8].",
+      "attempts": 1,
+      "problems": [],
+      "model": "gemini/gemini-flash-lite-latest",
+      "cited": [
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=109",
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=113",
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=110",
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=223",
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=225",
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=105"
+      ],
+      "kind": "answerable",
+      "gold": "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=100",
+      "figures": [],
+      "figures_ok": null,
+      "page_cited": false,
+      "doc_cited": true,
+      "verdict": "incorrect",
+      "verdict_reason": "The answer lists a detailed set of risks that do not correspond to the five key risk categories identified in the reference answer (Strategic; Financial; Cyber and Resilience; Operational; Governance and Compliance).",
+      "faithfulness": 1.0
+    },
+    {
+      "id": "Q013",
+      "question_type": "management_commentary",
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "Management stated that attrition reduced to 12.7% versus 13% sequentially, and they hired about 13,000 freshers in H1 in line with their target of approximately 20,000 for FY27 [2].",
+      "attempts": 1,
+      "problems": [],
+      "model": "gemini/gemini-flash-lite-latest",
+      "cited": [
+        "data/pdfs/INFY/FY2027_Q2_concall_transcript.pdf#page=5"
+      ],
+      "kind": "answerable",
+      "gold": "data/pdfs/INFY/FY2027_Q2_concall_transcript.pdf#page=5",
+      "figures": [
+        "12.7",
+        "13",
+        "4400",
+        "13000",
+        "20000"
+      ],
+      "figures_ok": false,
+      "page_cited": true,
+      "doc_cited": true,
+      "verdict": "correct",
+      "verdict_reason": "The answer correctly states that attrition fell to 12.7% from 13% sequentially, that Infosys hired about 13,000 freshers in H1 FY2027, and that the target was approximately 20,000 freshers for FY2027. All key facts requested in the question are accurately reflected, with no contradictions.",
+      "faithfulness": 1.0
+    },
+    {
+      "id": "Q014",
+      "question_type": "management_commentary",
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "TCS highlighted a strategy to lead across the full AI stack from foundational infrastructure to advanced intelligence, supported by five transformation pillars including driving internal transformation, redefining services, building a future-ready talent model, enabling AI adoption for clients, and strengthening its AI ecosystem play [8]. Additionally, TCS planned to pursue acquisitions to accelerate AI capabilities across technology and advisory domains, build deep domain expertise in high-growth areas such as Cloud and Cyber security, and enhance market access [5].",
+      "attempts": 1,
+      "problems": [],
+      "model": "gemini/gemini-flash-lite-latest",
+      "cited": [
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=57",
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=54"
+      ],
+      "kind": "answerable",
+      "gold": "data/pdfs/TCS/FY2026_annual_report.pdf#page=54",
+      "figures": [],
+      "figures_ok": null,
+      "page_cited": true,
+      "doc_cited": true,
+      "verdict": "correct",
+      "verdict_reason": "The answer correctly lists all five strategic pillars mentioned in the reference and does not contradict any key facts. The additional details about acquisitions and domain expertise are supplementary and do not affect the correctness of the core information.",
+      "faithfulness": 1.0
+    },
+    {
+      "id": "Q015",
+      "question_type": "management_commentary",
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "According to Paytm's FY2026 annual report, contribution profit grew 32% YoY to ₹4,860 Cr in FY 2026 with contribution margin expanding to 58% from 53% in FY 2025, driven by higher net payment processing revenue from payment processing margin expansion, a significantly higher share of high-margin Distribution of Financial Services revenue, and a 21% reduction in other direct expenses [2]. Furthermore, FY2025-26 marked Paytm's first full year of positive EBITDA at ₹502 Cr (6% margin) and a PAT of ₹552 Cr, which was driven by 22% revenue growth, contribution margin expansion, and a ₹826 Cr reduction in indirect expenses (including a 46% decline in marketing costs and a 16% reduction in employee costs) demonstrating significant AI-led operating leverage [1, 3, 6].",
+      "attempts": 1,
+      "problems": [],
+      "model": "gemini/gemini-flash-lite-latest",
+      "cited": [
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=11",
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=14",
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=21",
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=15"
+      ],
+      "kind": "answerable",
+      "gold": "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=16",
+      "figures": [
+        "53.3",
+        "57.6",
+        "21",
+        "16"
+      ],
+      "figures_ok": false,
+      "page_cited": false,
+      "doc_cited": true,
+      "verdict": "correct",
+      "verdict_reason": "The answer accurately reflects all key facts and figures from the reference: it states the contribution margin increased from 53% to 58% (matching 53.3% to 57.6%), cites higher net payment‑processing revenue, a higher share of high‑margin financial‑services distribution revenue, and a 21% reduction in other direct expenses. It also notes the 16% fall in indirect expenses and the AI‑led productivity improvements. No contradictory information is present, and the additional details about EBITDA and PAT are supplementary rather than conflicting.",
+      "faithfulness": 1.0
+    },
+    {
+      "id": "Q016",
+      "question_type": "comparison",
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "Tata Consultancy Services generated consolidated revenues of US $30 billion in the fiscal year ended March 31, 2026 [6], whereas HCLTech reported a consolidated revenue of ₹130,144 crores in FY26 [1].",
+      "attempts": 1,
+      "problems": [],
+      "model": "gemini/gemini-flash-lite-latest",
+      "cited": [
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=83",
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=5"
+      ],
+      "kind": "answerable",
+      "gold": "data/pdfs/TCS/FY2026_annual_report.pdf#page=167",
+      "figures": [
+        "267021",
+        "130144"
+      ],
+      "figures_ok": false,
+      "page_cited": false,
+      "doc_cited": true,
+      "verdict": "incorrect",
+      "verdict_reason": "The answer gives TCS revenue in US dollars ($30 billion) instead of the rupee figure (Rs 2,67,021 crore) provided in the reference, so the key fact does not match the reference data.",
+      "faithfulness": 1.0
+    },
+    {
+      "id": "Q017",
+      "question_type": "calculation",
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "Paytm's consolidated revenue from operations changed by 1,537 between FY 2025 and FY 2026, representing a 22.28% increase from ₹6,900 Cr in FY 2025 to ₹8,437 Cr in FY 2026 [4].",
+      "attempts": 1,
+      "problems": [],
+      "model": "gemini/gemini-flash-lite-latest",
+      "cited": [
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=16"
+      ],
+      "kind": "answerable",
+      "gold": "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=16",
+      "figures": [
+        "1537",
+        "22.3",
+        "6900",
+        "8437"
+      ],
+      "figures_ok": false,
+      "page_cited": true,
+      "doc_cited": true,
+      "verdict": "correct",
+      "verdict_reason": "The answer matches all key facts and figures from the reference: it states an increase of Rs 1,537 crore, a 22.28% rise (≈22.3%), and the revenue figures of Rs 6,900 crore in FY2025 and Rs 8,437 crore in FY2026.",
+      "faithfulness": 0.5
+    },
+    {
+      "id": "Q018",
+      "question_type": "calculation",
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "TCS's consolidated profit for the year attributable to shareholders (excluding exceptional items) increased from ₹48,553 crore in FY 2025 to ₹52,820 crore in FY 2026 [4], registering a growth of 8.8% [4] (8.79%). On a reported consolidated basis, profit after tax attributable to shareholders was ₹48,553 crore in FY 2025 [2, 6].",
+      "attempts": 1,
+      "problems": [],
+      "model": "gemini/gemini-flash-lite-latest",
+      "cited": [
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=58",
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=36",
+        "data/pdfs/TCS/FY2025_annual_report.pdf#page=88"
+      ],
+      "kind": "answerable",
+      "gold": "data/pdfs/TCS/FY2026_annual_report.pdf#page=172",
+      "figures": [
+        "1.35",
+        "48797",
+        "49454"
+      ],
+      "figures_ok": false,
+      "page_cited": false,
+      "doc_cited": true,
+      "verdict": "incorrect",
+      "verdict_reason": "The answer provides figures (₹48,553 crore to ₹52,820 crore) and a percentage increase of 8.8%, which contradict the reference data (₹48,797 crore to ₹49,454 crore and ~1.35% increase).",
+      "faithfulness": 0.6666666666666666
+    },
+    {
+      "id": "Q019",
+      "question_type": "comparison",
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "Based on Q2 performance and revised outlook for the rest of the year, Infosys revised its FY2027 revenue growth guidance to 1% to 2% YoY in constant currency terms [1]. For the first half of the year (H1), revenue growth was at 1.9% in constant currency terms and 2.1% in reported terms [3].",
+      "attempts": 1,
+      "problems": [],
+      "model": "gemini/gemini-flash-lite-latest",
+      "cited": [
+        "data/pdfs/INFY/FY2027_Q2_concall_transcript.pdf#page=3",
+        "data/pdfs/INFY/FY2027_Q2_concall_transcript.pdf#page=4"
+      ],
+      "kind": "answerable",
+      "gold": "data/pdfs/INFY/FY2027_Q2_concall_transcript.pdf#page=3",
+      "figures": [
+        "1.5",
+        "3.5",
+        "1.9",
+        "1",
+        "2"
+      ],
+      "figures_ok": false,
+      "page_cited": true,
+      "doc_cited": true,
+      "verdict": "correct",
+      "verdict_reason": "The answer correctly states that Infosys revised its FY2027 revenue growth guidance to 1%–2% in constant currency, and that the first‑half (H1) growth was 1.9% in constant currency, matching the key facts from the reference. No contradictions or missing essential points are present.",
+      "faithfulness": 1.0
+    },
+    {
+      "id": "Q020",
+      "question_type": "comparison",
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "As of March 31, 2026, HCLTech's global workforce stood at 2,27,181 [1].",
+      "attempts": 1,
+      "problems": [],
+      "model": "gemini/gemini-flash-lite-latest",
+      "cited": [
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=135"
+      ],
+      "kind": "answerable",
+      "gold": "data/pdfs/TCS/FY2026_annual_report.pdf#page=108",
+      "figures": [
+        "617437",
+        "237098"
+      ],
+      "figures_ok": false,
+      "page_cited": false,
+      "doc_cited": false,
+      "verdict": "incorrect",
+      "verdict_reason": "The answer provides a workforce figure for HCLTech (227,181) that contradicts the reference figure (237,098) and does not mention TCS. Therefore it does not match the key facts in the reference.",
+      "faithfulness": 1.0
+    },
+    {
+      "id": "Q021",
+      "question_type": "trend",
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "Paytm marked its first full year of profitability in FY 2025-26 with a consolidated Profit After Tax (PAT) of ₹552 Cr compared to ₹(663) Cr in FY 2025, which is a YoY improvement of ₹1,215 Cr [3]. Consolidated EBITDA also improved to ₹502 Cr in FY 2026 from ₹(1,507) Cr in FY 2025 [3].",
+      "attempts": 1,
+      "problems": [],
+      "model": "gemini/gemini-flash-lite-latest",
+      "cited": [
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=16"
+      ],
+      "kind": "answerable",
+      "gold": "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=16",
+      "figures": [
+        "663",
+        "552",
+        "1507",
+        "502"
+      ],
+      "figures_ok": true,
+      "page_cited": true,
+      "doc_cited": true,
+      "verdict": "correct",
+      "verdict_reason": "The answer correctly states that Paytm moved from a loss of Rs (663) crore in FY2025 to a profit of Rs 552 crore in FY2026, and that EBITDA improved from Rs (1,507) crore to Rs 502 crore, matching the reference information.",
+      "faithfulness": 1.0
+    },
+    {
+      "id": "Q022",
+      "question_type": "trend",
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "Infosys increased its dividend per share (excluding special dividend) between FY2024 and FY2025 [1]. The dividend per share was ₹38.0 for FY2024 and ₹43.0 for FY2025 [1], representing a 13.16% increase 5.",
+      "attempts": 1,
+      "problems": [],
+      "model": "gemini/gemini-flash-lite-latest",
+      "cited": [
+        "data/pdfs/INFY/FY2025_annual_report.pdf#page=23"
+      ],
+      "kind": "answerable",
+      "gold": "data/pdfs/INFY/FY2025_annual_report.pdf#page=35",
+      "figures": [
+        "46",
+        "8",
+        "43",
+        "38"
+      ],
+      "figures_ok": false,
+      "page_cited": false,
+      "doc_cited": true,
+      "verdict": "correct",
+      "verdict_reason": "The answer correctly states that the dividend per share (excluding the special dividend) increased from ₹38.0 in FY2024 to ₹43.0 in FY2025, matching the reference. No contradictory facts are present.",
+      "faithfulness": 1.0
+    },
+    {
+      "id": "Q023",
+      "question_type": "lookup",
+      "status": "refused",
+      "refusal_reason": "not_in_data",
+      "answer": "The provided sources do not contain information about the percentage of TCS's FY2026 revenue that came from its largest geographical market.",
+      "attempts": 1,
+      "problems": [],
+      "model": "gemini/gemini-flash-lite-latest",
+      "cited": [],
+      "kind": "answerable",
+      "gold": "data/pdfs/TCS/FY2026_annual_report.pdf#page=59"
+    },
+    {
+      "id": "Q024",
+      "question_type": "management_commentary",
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "In FY2026, HCLTech's revenue growth was supported by a growing AI portfolio, AI service transformation, and acceleration in growth markets [1].",
+      "attempts": 1,
+      "problems": [],
+      "model": "gemini/gemini-flash-lite-latest",
+      "cited": [
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=83"
+      ],
+      "kind": "answerable",
+      "gold": "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=4",
+      "figures": [
+        "11.2",
+        "130144",
+        "620"
+      ],
+      "figures_ok": false,
+      "page_cited": false,
+      "doc_cited": true,
+      "verdict": "incorrect",
+      "verdict_reason": "The answer omits the key facts and figures from the reference—such as the 11.2% revenue increase to Rs 130,144 crore, the broad-based performance across business segments, client confidence in Digital and AI offerings, strong deal wins in FY2025, continued momentum in FY2026, and the annualized Advanced AI revenue of US$620 million. It only mentions AI portfolio and growth markets, which does not match the reference details.",
+      "faithfulness": 1.0
+    },
+    {
+      "id": "Q025",
+      "question_type": "trend",
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "For FY26, Infosys's adjusted operating margin was stable at 21% [2]. Gains from currency and Project Maximus were reinvested in talent, AI, and sales and marketing [2].",
+      "attempts": 1,
+      "problems": [],
+      "model": "gemini/gemini-flash-lite-latest",
+      "cited": [
+        "data/pdfs/INFY/FY2026_Q4_concall_transcript.pdf#page=4"
+      ],
+      "kind": "answerable",
+      "gold": "data/pdfs/INFY/FY2026_annual_report.pdf#page=82",
+      "figures": [
+        "21.1",
+        "20.3",
+        "0.8",
+        "0.7"
+      ],
+      "figures_ok": false,
+      "page_cited": false,
+      "doc_cited": false,
+      "verdict": "incorrect",
+      "verdict_reason": "The answer states that Infosys’s operating margin was stable at 21% in FY26, whereas the reference indicates a decline from 21.1% in FY25 to 20.3% in FY26 (a drop of 0.8 percentage points). This contradicts the key fact in the reference.",
+      "faithfulness": 1.0
+    },
+    {
+      "id": "Q026",
+      "question_type": "unanswerable",
+      "status": "refused",
+      "refusal_reason": "not_in_data",
+      "answer": "The provided sources do not contain information regarding TCS's consolidated revenue for FY2029.",
+      "attempts": 1,
+      "problems": [],
+      "model": "gemini/gemini-flash-lite-latest",
+      "cited": [],
+      "kind": "unanswerable",
+      "expected_reason": "future_period",
+      "refused": true,
+      "reason_ok": false
+    },
+    {
+      "id": "Q027",
+      "question_type": "unanswerable",
+      "status": "refused",
+      "refusal_reason": "no_documents",
+      "answer": "FinSight has financial and governance data for Wipro but no annual reports or call transcripts, so it cannot answer document or management-commentary questions about it.",
+      "attempts": 0,
+      "problems": [],
+      "model": "",
+      "cited": [],
+      "kind": "unanswerable",
+      "expected_reason": "no_documents",
+      "refused": true,
+      "reason_ok": true
+    },
+    {
+      "id": "Q028",
+      "question_type": "unanswerable",
+      "status": "refused",
+      "refusal_reason": "not_in_data",
+      "answer": "The provided sources do not contain information on Paytm's consolidated revenue for FY2020.",
+      "attempts": 1,
+      "problems": [],
+      "model": "gemini/gemini-flash-lite-latest",
+      "cited": [],
+      "kind": "unanswerable",
+      "expected_reason": "not_in_data",
+      "refused": true,
+      "reason_ok": true
+    },
+    {
+      "id": "Q029",
+      "question_type": "unanswerable",
+      "status": "refused",
+      "refusal_reason": "future_period",
+      "answer": "The sources do not contain employee headcount figures for the end of FY2028 as it is a future period.",
+      "attempts": 1,
+      "problems": [],
+      "model": "gemini/gemini-flash-lite-latest",
+      "cited": [],
+      "kind": "unanswerable",
+      "expected_reason": "future_period",
+      "refused": true,
+      "reason_ok": true
+    },
+    {
+      "id": "Q030",
+      "question_type": "unanswerable",
+      "status": "refused",
+      "refusal_reason": "speculative",
+      "answer": "The sources do not provide information or predictions about which company will deliver the highest shareholder returns over the next three years.",
+      "attempts": 1,
+      "problems": [],
+      "model": "gemini/gemini-flash-lite-latest",
+      "cited": [],
+      "kind": "unanswerable",
+      "expected_reason": "speculative",
+      "refused": true,
+      "reason_ok": true
+    }
+  ]
+}

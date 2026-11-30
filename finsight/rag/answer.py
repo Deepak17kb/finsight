@@ -22,7 +22,6 @@ from finsight.llm import Provider, as_data, complete
 from finsight.rag.figures import figure_set, figures, found
 from finsight.rag.pipeline import CONFIGS, RagConfig, RagResult, run
 from finsight.rag.retrieval import Hit
-from finsight.rag.tokens import count_tokens
 
 PROMPT_VERSION = "2"
 MAX_SOURCES = 8             # pages given to the model
@@ -126,15 +125,28 @@ def build_sources(conn: Connection, hits: list[Hit], limit: int = MAX_SOURCES) -
     return out
 
 
-def holdings(conn: Connection, symbols: list[str]) -> str:
-    """What documents exist, so the model can tell a future period from a missing one."""
+def asks_future_year(question: str, latest: int | None) -> bool:
+    """Every fiscal year the question names starts after the latest one any held document reports on.
+    Only relabels a refusal: guidance about a coming year is answered before this is reached."""
+    years = [int(y) if len(y) == 4 else 2000 + int(y) for y in re.findall(r"\bFY\s?'?(20\d{2}|\d{2})\b", question, re.I)]
+    return bool(years) and latest is not None and min(years) > latest
+
+
+def latest_year(conn: Connection, symbols: list[str], as_of=None) -> int | None:
+    return conn.execute(text("""SELECT max(fiscal_year) FROM documents WHERE is_current AND symbol = ANY(:s)
+                                AND (CAST(:d AS date) IS NULL OR known_at <= :d)"""), {"s": symbols, "d": as_of}).scalar()
+
+
+def holdings(conn: Connection, symbols: list[str], as_of=None) -> str:
+    """What documents exist (on ``as_of``), so the model can tell a future period from a missing one."""
     lines = []
     for r in conn.execute(text("""
             SELECT co.name, string_agg(CASE WHEN d.doc_type = 'annual_report' THEN 'FY' || d.fiscal_year || ' annual report'
                    ELSE 'Q' || d.fiscal_quarter || ' FY' || d.fiscal_year || ' call' END, ', ' ORDER BY d.known_at) AS docs,
                    max(d.known_at) AS latest
             FROM documents d JOIN companies co USING (symbol)
-            WHERE d.is_current AND co.doc_coverage AND d.symbol = ANY(:s) GROUP BY co.name ORDER BY 1"""), {"s": symbols}):
+            WHERE d.is_current AND co.doc_coverage AND d.symbol = ANY(:s)
+              AND (CAST(:d AS date) IS NULL OR d.known_at <= :d) GROUP BY co.name ORDER BY 1"""), {"s": symbols, "d": as_of}):
         lines.append(f"{r.name}: {r.docs} (latest public {r.latest})")
     return "\n".join(lines) + "\nFiscal years run April to March. Periods after the latest document above have not been reported."
 
@@ -226,13 +238,15 @@ def answer(conn: Connection, question: str, symbols: list[str] | None, *, config
     sources = build_sources(conn, res.hits)
     covered = sorted({h.symbol for h in res.hits}) or list(symbols or [])
     body = "\n\n".join(as_data(f"source [{s.n}] {s.label} | page {s.page}", s.text) for s in sources)
-    base = f"Documents held:\n{holdings(conn, covered)}\n\n{body}\n\nQuestion: {question}"
+    base = f"Documents held:\n{holdings(conn, covered, as_of)}\n\n{body}\n\nQuestion: {question}"
     prompt, problems, used = base, [], ""
     for attempt in (1, 2):
         draft, rep = complete(Draft, _SYSTEM, prompt, provider=provider, model=model, max_tokens=1500)
         used = f"{rep.provider}/{rep.model}"
         if not draft.answerable:
             reason = draft.refusal_reason if draft.refusal_reason != "none" else "not_in_data"
+            if reason == "not_in_data" and asks_future_year(question, latest_year(conn, covered, as_of)):
+                reason = "future_period"
             return Answer(status="refused", refusal_reason=reason, text=draft.answer, sources=sources, problems=problems,
                           attempts=attempt, retrieval=res, model=used)
         out, cited, bad = check(draft, sources)
@@ -245,7 +259,3 @@ def answer(conn: Connection, question: str, symbols: list[str] | None, *, config
                   "Answer again using only figures printed in the sources you cite, or set answerable to false.")
     return Answer(status="refused", refusal_reason="unverified", sources=sources, problems=problems, attempts=2, retrieval=res,
                   model=used, text="FinSight could not verify an answer to this question against its documents.")
-
-
-def prompt_tokens(sources: list[Source]) -> int:
-    return sum(count_tokens(s.text) for s in sources)

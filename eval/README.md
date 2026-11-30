@@ -69,3 +69,9 @@ The validator checks:
 - that the file exists and the page is within the PDF;
 - that `source_quote` appears on that page. If it appears on a different
   page, the validator says which one.
+
+## Changes to signed-off rows
+
+- 2026-11-29: the `source_quote` of Q005, Q020 and Q023 had broken spacing from
+  PDF copying ("eq uity"). Only white space was changed, by a script that
+  checked every other character and cell stayed identical.

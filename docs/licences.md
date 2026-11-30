@@ -11,7 +11,7 @@ Re-check before publishing a demo or training on any output.
 | `BAAI/bge-small-en-v1.5` (embeddings) | MIT (Hugging Face model card) | OK for any use. |
 | `BAAI/bge-reranker-base` (reranker) | MIT ([model card](https://huggingface.co/BAAI/bge-reranker-base)) | OK for any use. The model card notes a newer BAAI reranker exists. |
 | `sentence-transformers` | Apache-2.0 | — |
-| RAGAS | Apache-2.0 | To confirm when installed. |
+| RAGAS 0.4.4 | Apache-2.0 (confirmed from the installed package) | Usage reporting is switched off in `eval/run_answers.py`. |
 | PostgreSQL, pgvector | PostgreSQL Licence (permissive) | — |
 | PyTorch | BSD-3-Clause | — |
 | PyMuPDF | AGPL-3.0 (or commercial) | Fine for a personal/open project. A *closed-source hosted* product would need the commercial licence or open-sourcing; relevant before any deployment. |

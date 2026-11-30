@@ -87,8 +87,9 @@ def test_every_rung_exists_in_order():
 
 
 def test_comparisons_search_each_company_and_interleave(fake):
-    res = pipeline.run(None, "compare", ["TCS", "INFY"], pipeline.CONFIGS["hybrid+rerank+rewrite"], k=4)
-    assert [h.symbol for h in res.hits] == ["TCS", "INFY", "TCS", "INFY"]
+    for name in ("hybrid+rerank", "hybrid+rerank+rewrite"):
+        res = pipeline.run(None, "compare", ["TCS", "INFY"], pipeline.CONFIGS[name], k=4)
+        assert [h.symbol for h in res.hits] == ["TCS", "INFY", "TCS", "INFY"]
     assert {s for _, s in fake["queries"]} == {("TCS",), ("INFY",)}
 
 

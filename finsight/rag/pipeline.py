@@ -77,16 +77,14 @@ def run(conn: Connection, question: str, symbols: list[str] | None, config: RagC
         lists = [search(conn, q, sym, k=depth, method=config.method, as_of=as_of) for q in queries]
         return to_hits((rrf(*lists) if len(lists) > 1 else lists[0])[:depth])
 
-    if not config.rewrite:
-        hits = rerank(question, candidates([question], covered, config.pool), k)
-        return RagResult(**base, hits=hits, queries=[question], top_score=hits[0].score if hits else None)
-
-    names = company_names(conn)
-    queries = [question, *rewrite(question, names)]
-    groups = [[s] for s in covered] if len(covered) > 1 else [covered]
+    # One search per company: in a shared pool the company with more on the topic crowds the other out.
+    # (Up to the first eval run only the rewrite rungs did this; see ADR-009.)
+    groups = [[s] for s in covered]
+    names = company_names(conn) if config.rewrite else set()
+    queries = [question, *(rewrite(question, names) if config.rewrite else [])]
     ranked = [rerank(question, candidates(queries, g, config.pool)) for g in groups]
     corrected = False
-    top = max((r[0].score for r in ranked if r), default=0.0)
+    top = min((r[0].score if r else 0.0 for r in ranked), default=0.0)      # the weakest company decides
 
     if config.corrective and top < RETRY_BELOW:
         more = rewrite(question, names, retry=True)
@@ -97,8 +95,8 @@ def run(conn: Connection, question: str, symbols: list[str] | None, config: RagC
                 pool = {h.chunk_id: h for h in candidates(queries, g, config.pool * 2)}
                 pool.update({h.chunk_id: h for h in ranked[i]})
                 ranked[i] = rerank(question, list(pool.values()))
-            top = max((r[0].score for r in ranked if r), default=0.0)
+            top = min((r[0].score if r else 0.0 for r in ranked), default=0.0)
 
-    hits = _interleave(ranked)[:k] if len(ranked) > 1 else (ranked[0][:k] if ranked else [])
+    hits = _interleave(ranked)[:k]
     conf = ("low" if top < LOW_CONFIDENCE_BELOW else "ok") if config.corrective else None
     return RagResult(**base, hits=hits, queries=queries, corrected=corrected, confidence=conf, top_score=top)

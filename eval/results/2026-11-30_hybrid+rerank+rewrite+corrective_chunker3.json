@@ -1,0 +1,764 @@
+{
+  "config": {
+    "name": "hybrid+rerank+rewrite+corrective",
+    "method": "hybrid",
+    "rerank": true,
+    "rewrite": true,
+    "corrective": true,
+    "pool": 50
+  },
+  "date": "2026-11-30",
+  "git_commit": "2ae2920",
+  "chunker_version": "3",
+  "embed_model": "BAAI/bge-small-en-v1.5",
+  "routing": "oracle (row symbol)",
+  "questions_file": "questions.csv",
+  "metrics": {
+    "recall@1": 0.08,
+    "recall@3": 0.24,
+    "recall@5": 0.32,
+    "recall@10": 0.48,
+    "recall@20": 0.6,
+    "recall@5_ci95": [
+      0.17,
+      0.52
+    ],
+    "mrr@20": 0.208,
+    "figures@5": 0.391,
+    "figures@10": 0.522,
+    "figures@20": 0.652,
+    "n_figures": 23,
+    "doc@5": 0.84,
+    "n_answerable": 25,
+    "coverage_pass": "1/1",
+    "median_latency_ms": 922.5,
+    "recall@5_by_type": {
+      "calculation": "1/2",
+      "comparison": "1/3",
+      "lookup": "1/8",
+      "management_commentary": "3/9",
+      "trend": "2/3"
+    }
+  },
+  "per_question": [
+    {
+      "id": "Q001",
+      "kind": "retrieval",
+      "question_type": "lookup",
+      "gold": "data/pdfs/TCS/FY2026_annual_report.pdf#page=167",
+      "rank": null,
+      "doc_rank": 1,
+      "figures": [
+        "267021"
+      ],
+      "figures_rank": 5,
+      "top_score": 0.998,
+      "corrected": false,
+      "confidence": "ok",
+      "queries": [
+        "What was TCS's consolidated revenue from operations in FY2026?",
+        "TCS consolidated revenue from operations FY2026",
+        "TCS FY2026 consolidated revenue from operations",
+        "TCS FY2026 revenue from operations"
+      ],
+      "top5": [
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=5",
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=56",
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=58",
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=58",
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=24"
+      ]
+    },
+    {
+      "id": "Q002",
+      "kind": "retrieval",
+      "question_type": "lookup",
+      "gold": "data/pdfs/INFY/FY2025_annual_report.pdf#page=15",
+      "rank": null,
+      "doc_rank": 1,
+      "figures": [
+        "26713"
+      ],
+      "figures_rank": 2,
+      "top_score": 1.0,
+      "corrected": false,
+      "confidence": "ok",
+      "queries": [
+        "How much did Infosys report as consolidated net profit in FY2025?",
+        "What is Infosys consolidated net profit for fiscal year 2025",
+        "Infosys FY2025 consolidated net profit figure",
+        "How does Infosys report FY2025 consolidated net profit"
+      ],
+      "top5": [
+        "data/pdfs/INFY/FY2025_annual_report.pdf#page=318",
+        "data/pdfs/INFY/FY2025_annual_report.pdf#page=76",
+        "data/pdfs/INFY/FY2025_annual_report.pdf#page=345",
+        "data/pdfs/INFY/FY2025_annual_report.pdf#page=276",
+        "data/pdfs/INFY/FY2025_annual_report.pdf#page=346"
+      ]
+    },
+    {
+      "id": "Q003",
+      "kind": "retrieval",
+      "question_type": "lookup",
+      "gold": "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=216",
+      "rank": null,
+      "doc_rank": 1,
+      "figures": [
+        "237098"
+      ],
+      "figures_rank": 13,
+      "top_score": 0.999,
+      "corrected": false,
+      "confidence": "ok",
+      "queries": [
+        "What was HCLTech's total employee headcount at the end of FY2026?",
+        "HCLTech employee headcount as of FY2026 fiscal year end",
+        "HCLTech total workforce count FY2026 year-end",
+        "HCLTech employee count at FY2026 close"
+      ],
+      "top5": [
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=135",
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=135",
+        "data/pdfs/HCLTECH/FY2025_annual_report.pdf#page=126",
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=247",
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=8"
+      ]
+    },
+    {
+      "id": "Q004",
+      "kind": "retrieval",
+      "question_type": "lookup",
+      "gold": "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=16",
+      "rank": 2,
+      "doc_rank": 2,
+      "figures": [
+        "8437"
+      ],
+      "figures_rank": 2,
+      "top_score": 0.99,
+      "corrected": false,
+      "confidence": "ok",
+      "queries": [
+        "What was Paytm's consolidated revenue from operations in FY2026?",
+        "Paytm consolidated revenue from operations FY2026",
+        "Paytm FY2026 consolidated revenue from operations",
+        "Paytm FY2026 revenue from operations"
+      ],
+      "top5": [
+        "data/pdfs/PAYTM/FY2025_annual_report.pdf#page=43",
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=16",
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=341",
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=315",
+        "data/pdfs/PAYTM/FY2025_annual_report.pdf#page=268"
+      ]
+    },
+    {
+      "id": "Q005",
+      "kind": "retrieval",
+      "question_type": "lookup",
+      "gold": "data/pdfs/TCS/FY2026_annual_report.pdf#page=167",
+      "rank": null,
+      "doc_rank": 6,
+      "figures": [
+        "134.19"
+      ],
+      "figures_rank": 2,
+      "top_score": 0.995,
+      "corrected": false,
+      "confidence": "ok",
+      "queries": [
+        "What was TCS's basic earnings per share (EPS) in FY2025?",
+        "TCS FY2025 basic earnings per share EPS",
+        "TCS fiscal year 2025 basic earnings per share",
+        "TCS FY2025 EPS basic earnings per share"
+      ],
+      "top5": [
+        "data/pdfs/TCS/FY2025_annual_report.pdf#page=315",
+        "data/pdfs/TCS/FY2025_annual_report.pdf#page=23",
+        "data/pdfs/TCS/FY2025_annual_report.pdf#page=14",
+        "data/pdfs/TCS/FY2025_annual_report.pdf#page=182",
+        "data/pdfs/TCS/FY2025_annual_report.pdf#page=95"
+      ]
+    },
+    {
+      "id": "Q006",
+      "kind": "retrieval",
+      "question_type": "lookup",
+      "gold": "data/pdfs/INFY/FY2025_annual_report.pdf#page=35",
+      "rank": 10,
+      "doc_rank": 1,
+      "figures": [
+        "43"
+      ],
+      "figures_rank": 1,
+      "top_score": 1.0,
+      "corrected": false,
+      "confidence": "ok",
+      "queries": [
+        "How much dividend per share did Infosys declare for FY2025?",
+        "Infosys FY2025 dividend per share declaration amount",
+        "Infosys FY2025 dividend per share payout",
+        "Infosys FY2025 dividend per share announcement"
+      ],
+      "top5": [
+        "data/pdfs/INFY/FY2025_annual_report.pdf#page=17",
+        "data/pdfs/INFY/FY2025_annual_report.pdf#page=231",
+        "data/pdfs/INFY/FY2025_annual_report.pdf#page=15",
+        "data/pdfs/INFY/FY2025_annual_report.pdf#page=33",
+        "data/pdfs/INFY/FY2025_annual_report.pdf#page=23"
+      ]
+    },
+    {
+      "id": "Q007",
+      "kind": "retrieval",
+      "question_type": "lookup",
+      "gold": "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=16",
+      "rank": null,
+      "doc_rank": 13,
+      "figures": [
+        "663"
+      ],
+      "figures_rank": 0,
+      "top_score": 0.996,
+      "corrected": false,
+      "confidence": "ok",
+      "queries": [
+        "What was Paytm's consolidated net loss in FY2025?",
+        "What was Paytm's consolidated net loss for fiscal year 2025",
+        "Paytm FY2025 consolidated net loss amount",
+        "Paytm management discussion of FY2025 net loss"
+      ],
+      "top5": [
+        "data/pdfs/PAYTM/FY2025_annual_report.pdf#page=342",
+        "data/pdfs/PAYTM/FY2025_annual_report.pdf#page=320",
+        "data/pdfs/PAYTM/FY2025_annual_report.pdf#page=348",
+        "data/pdfs/PAYTM/FY2025_annual_report.pdf#page=268",
+        "data/pdfs/PAYTM/FY2025_annual_report.pdf#page=346"
+      ]
+    },
+    {
+      "id": "Q008",
+      "kind": "retrieval",
+      "question_type": "management_commentary",
+      "gold": "data/pdfs/TCS/FY2026_Q3_concall_transcript.pdf#page=3",
+      "rank": null,
+      "doc_rank": 1,
+      "figures": [
+        "1.8",
+        "17.3"
+      ],
+      "figures_rank": 6,
+      "top_score": 0.984,
+      "corrected": false,
+      "confidence": "ok",
+      "queries": [
+        "What factors did TCS management identify as driving demand for Generative AI services in Q3 FY2026?",
+        "TCS management factors driving demand for generative AI services Q3 FY2026",
+        "TCS Q3 FY2026 generative AI services demand drivers identified by management",
+        "TCS management identified demand drivers for generative AI services Q3 FY2026"
+      ],
+      "top5": [
+        "data/pdfs/TCS/FY2026_Q3_concall_transcript.pdf#page=15",
+        "data/pdfs/TCS/FY2026_Q3_concall_transcript.pdf#page=14",
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=17",
+        "data/pdfs/TCS/FY2026_Q3_concall_transcript.pdf#page=16",
+        "data/pdfs/TCS/FY2026_Q3_concall_transcript.pdf#page=8"
+      ]
+    },
+    {
+      "id": "Q009",
+      "kind": "retrieval",
+      "question_type": "management_commentary",
+      "gold": "data/pdfs/INFY/FY2026_Q4_concall_transcript.pdf#page=3",
+      "rank": 11,
+      "doc_rank": 6,
+      "figures": [
+        "1.5",
+        "3.5"
+      ],
+      "figures_rank": 6,
+      "top_score": 1.0,
+      "corrected": false,
+      "confidence": "ok",
+      "queries": [
+        "What revenue growth guidance did Infosys provide for FY2027, and what factors supported its outlook?",
+        "What revenue growth guidance did Infosys provide for FY2027",
+        "Infosys FY2027 revenue growth guidance and supporting factors",
+        "Infosys management revenue growth guidance for FY2027 and supporting factors"
+      ],
+      "top5": [
+        "data/pdfs/INFY/FY2027_Q2_concall_transcript.pdf#page=3",
+        "data/pdfs/INFY/FY2027_Q1_concall_transcript.pdf#page=5",
+        "data/pdfs/INFY/FY2027_Q1_concall_transcript.pdf#page=9",
+        "data/pdfs/INFY/FY2027_Q1_concall_transcript.pdf#page=6",
+        "data/pdfs/INFY/FY2027_Q2_concall_transcript.pdf#page=4"
+      ]
+    },
+    {
+      "id": "Q010",
+      "kind": "retrieval",
+      "question_type": "management_commentary",
+      "gold": "data/pdfs/PAYTM/FY2026_Q1_concall_transcript.pdf#page=7",
+      "rank": null,
+      "doc_rank": 7,
+      "figures": [
+        "60"
+      ],
+      "figures_rank": 0,
+      "top_score": 0.996,
+      "corrected": false,
+      "confidence": "ok",
+      "queries": [
+        "What operational and financial improvements did Paytm management attribute to its profitability in Q1 FY2026?",
+        "Paytm Q1 FY2026 profitability drivers operational financial improvements",
+        "Paytm Q1 FY2026 financial performance operational improvements management attribution",
+        "Paytm Q1 FY2026 profitability factors management attributed operational financial enhancements"
+      ],
+      "top5": [
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=15",
+        "data/pdfs/PAYTM/FY2025_annual_report.pdf#page=18",
+        "data/pdfs/PAYTM/FY2025_annual_report.pdf#page=33",
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=16",
+        "data/pdfs/PAYTM/FY2025_annual_report.pdf#page=44"
+      ]
+    },
+    {
+      "id": "Q011",
+      "kind": "retrieval",
+      "question_type": "management_commentary",
+      "gold": "data/pdfs/TCS/FY2027_Q1_concall_transcript.pdf#page=2",
+      "rank": 2,
+      "doc_rank": 2,
+      "figures": [
+        "9.5",
+        "800"
+      ],
+      "figures_rank": 2,
+      "top_score": 0.958,
+      "corrected": false,
+      "confidence": "ok",
+      "queries": [
+        "What was TCS's total contract value (TCV) in Q1 FY2027, and what did management say about deal momentum?",
+        "TCS Q1 FY2027 total contract value",
+        "TCS fiscal year 2027 quarter 1 total contract value",
+        "TCS Q1 FY2027 contract value management commentary"
+      ],
+      "top5": [
+        "data/pdfs/TCS/FY2026_Q1_concall_transcript.pdf#page=12",
+        "data/pdfs/TCS/FY2027_Q1_concall_transcript.pdf#page=2",
+        "data/pdfs/TCS/FY2025_annual_report.pdf#page=13",
+        "data/pdfs/TCS/FY2027_Q1_concall_transcript.pdf#page=3",
+        "data/pdfs/TCS/FY2027_Q1_concall_transcript.pdf#page=18"
+      ]
+    },
+    {
+      "id": "Q012",
+      "kind": "retrieval",
+      "question_type": "management_commentary",
+      "gold": "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=100",
+      "rank": 1,
+      "doc_rank": 1,
+      "figures": [],
+      "figures_rank": null,
+      "top_score": 1.0,
+      "corrected": false,
+      "confidence": "ok",
+      "queries": [
+        "Which major business risks did HCLTech identify in its FY2026 annual report?",
+        "HCLTech FY2026 annual report major business risks",
+        "HCLTech FY2026 financial report identified business risks",
+        "HCLTech management discussion major business risks FY2026"
+      ],
+      "top5": [
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=100",
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=109",
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=113",
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=110",
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=223"
+      ]
+    },
+    {
+      "id": "Q013",
+      "kind": "retrieval",
+      "question_type": "management_commentary",
+      "gold": "data/pdfs/INFY/FY2027_Q2_concall_transcript.pdf#page=5",
+      "rank": 2,
+      "doc_rank": 2,
+      "figures": [
+        "12.7",
+        "13",
+        "4400",
+        "13000",
+        "20000"
+      ],
+      "figures_rank": 2,
+      "top_score": 0.992,
+      "corrected": false,
+      "confidence": "ok",
+      "queries": [
+        "What did Infosys management communicate about employee attrition and fresher hiring in Q2 FY2027?",
+        "Infosys Q2 FY2027 employee attrition and fresher hiring management commentary",
+        "Infosys management discussion on Q2 FY2027 attrition and freshers recruitment"
+      ],
+      "top5": [
+        "data/pdfs/INFY/FY2026_Q2_concall_transcript.pdf#page=4",
+        "data/pdfs/INFY/FY2027_Q2_concall_transcript.pdf#page=5",
+        "data/pdfs/INFY/FY2027_Q2_concall_transcript.pdf#page=3",
+        "data/pdfs/INFY/FY2026_Q2_concall_transcript.pdf#page=3",
+        "data/pdfs/INFY/FY2027_Q2_concall_transcript.pdf#page=4"
+      ]
+    },
+    {
+      "id": "Q014",
+      "kind": "retrieval",
+      "question_type": "management_commentary",
+      "gold": "data/pdfs/TCS/FY2026_annual_report.pdf#page=54",
+      "rank": 8,
+      "doc_rank": 1,
+      "figures": [],
+      "figures_rank": null,
+      "top_score": 1.0,
+      "corrected": false,
+      "confidence": "ok",
+      "queries": [
+        "What strategic priorities did TCS highlight for expanding its AI and cloud services business in its FY2026 annual report?",
+        "TCS FY2026 annual report strategic priorities AI cloud services expansion",
+        "TCS FY2026 financial statement strategic priorities for AI cloud services growth",
+        "TCS management FY2026 AI cloud services expansion strategic priorities"
+      ],
+      "top5": [
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=17",
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=27",
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=56",
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=14",
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=55"
+      ]
+    },
+    {
+      "id": "Q015",
+      "kind": "retrieval",
+      "question_type": "management_commentary",
+      "gold": "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=16",
+      "rank": 8,
+      "doc_rank": 1,
+      "figures": [
+        "53.3",
+        "57.6",
+        "16"
+      ],
+      "figures_rank": 12,
+      "top_score": 0.999,
+      "corrected": false,
+      "confidence": "ok",
+      "queries": [
+        "What were the major factors influencing Paytm's contribution margin and profitability in FY2026, according to its FY2026 annual report?",
+        "Paytm FY2026 annual report major factors contribution margin profitability",
+        "Paytm FY2026 financial statement contribution margin profitability influencing factors",
+        "Paytm FY2026 earnings call major factors contribution margin profitability"
+      ],
+      "top5": [
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=11",
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=14",
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=21",
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=6",
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=15"
+      ]
+    },
+    {
+      "id": "Q016",
+      "kind": "retrieval",
+      "question_type": "comparison",
+      "gold": "data/pdfs/TCS/FY2026_annual_report.pdf#page=167",
+      "rank": null,
+      "doc_rank": 1,
+      "figures": [
+        "267021"
+      ],
+      "figures_rank": 0,
+      "top_score": 1.0,
+      "corrected": false,
+      "confidence": "ok",
+      "queries": [
+        "Between TCS and HCLTech, which company reported higher consolidated revenue in FY2026?",
+        "TCS HCLTech FY2026 consolidated revenue comparison",
+        "FY2026 consolidated revenue TCS versus HCLTech"
+      ],
+      "top5": [
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=5",
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=83",
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=58",
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=8",
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=56"
+      ]
+    },
+    {
+      "id": "Q017",
+      "kind": "retrieval",
+      "question_type": "calculation",
+      "gold": "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=16",
+      "rank": 4,
+      "doc_rank": 1,
+      "figures": [
+        "6900",
+        "8437"
+      ],
+      "figures_rank": 0,
+      "top_score": 0.999,
+      "corrected": false,
+      "confidence": "ok",
+      "queries": [
+        "How much did Paytm's revenue change between FY2025 and FY2026, in absolute and percentage terms?",
+        "Paytm revenue change FY2025 to FY2026 absolute percentage",
+        "Paytm FY2025 to FY2026 revenue growth absolute percentage",
+        "Paytm revenue absolute percentage change FY2025 FY2026"
+      ],
+      "top5": [
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=14",
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=13",
+        "data/pdfs/PAYTM/FY2025_annual_report.pdf#page=33",
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=16",
+        "data/pdfs/PAYTM/FY2025_annual_report.pdf#page=18"
+      ]
+    },
+    {
+      "id": "Q018",
+      "kind": "retrieval",
+      "question_type": "calculation",
+      "gold": "data/pdfs/TCS/FY2026_annual_report.pdf#page=172",
+      "rank": 9,
+      "doc_rank": 1,
+      "figures": [
+        "48797",
+        "49454"
+      ],
+      "figures_rank": 9,
+      "top_score": 0.996,
+      "corrected": false,
+      "confidence": "ok",
+      "queries": [
+        "Did TCS's consolidated net profit increase or decrease between FY2025 and FY2026? Calculate the percentage change.",
+        "TCS consolidated net profit change FY2025 to FY2026 percentage",
+        "TCS FY2025 to FY2026 consolidated net profit percentage change",
+        "TCS management FY2025 to FY2026 net profit percentage change"
+      ],
+      "top5": [
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=24",
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=58",
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=36",
+        "data/pdfs/TCS/FY2025_annual_report.pdf#page=88",
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=24"
+      ]
+    },
+    {
+      "id": "Q019",
+      "kind": "retrieval",
+      "question_type": "comparison",
+      "gold": "data/pdfs/INFY/FY2027_Q2_concall_transcript.pdf#page=3",
+      "rank": 1,
+      "doc_rank": 1,
+      "figures": [
+        "1",
+        "2"
+      ],
+      "figures_rank": 1,
+      "top_score": 1.0,
+      "corrected": false,
+      "confidence": "ok",
+      "queries": [
+        "How did Infosys's FY2027 revenue growth guidance compare with its reported performance up to Q2 FY2027?",
+        "Infosys FY2027 revenue growth guidance versus Q2 FY2027 reported performance",
+        "Infosys FY2027 revenue growth guidance against Q2 FY2027 actual results",
+        "Infosys FY2027 revenue growth guidance compared to Q2 FY2027 financial results"
+      ],
+      "top5": [
+        "data/pdfs/INFY/FY2027_Q2_concall_transcript.pdf#page=3",
+        "data/pdfs/INFY/FY2027_Q2_concall_transcript.pdf#page=6",
+        "data/pdfs/INFY/FY2027_Q2_concall_transcript.pdf#page=4",
+        "data/pdfs/INFY/FY2027_Q1_concall_transcript.pdf#page=6",
+        "data/pdfs/INFY/FY2027_Q2_concall_transcript.pdf#page=7"
+      ]
+    },
+    {
+      "id": "Q020",
+      "kind": "retrieval",
+      "question_type": "comparison",
+      "gold": "data/pdfs/TCS/FY2026_annual_report.pdf#page=108",
+      "rank": null,
+      "doc_rank": 5,
+      "figures": [
+        "617437"
+      ],
+      "figures_rank": 0,
+      "top_score": 0.998,
+      "corrected": false,
+      "confidence": "ok",
+      "queries": [
+        "Which company had a larger workforce at the end of FY2026: TCS or HCLTech?",
+        "Which company had larger workforce at end of FY2026 TCS or HCLTech",
+        "Which company had larger workforce as of FY2026 end TCS or HCLTech"
+      ],
+      "top5": [
+        "data/pdfs/TCS/FY2025_annual_report.pdf#page=84",
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=135",
+        "data/pdfs/TCS/FY2026_Q1_concall_transcript.pdf#page=15",
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=8",
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=55"
+      ]
+    },
+    {
+      "id": "Q021",
+      "kind": "retrieval",
+      "question_type": "trend",
+      "gold": "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=16",
+      "rank": 2,
+      "doc_rank": 2,
+      "figures": [
+        "663",
+        "552",
+        "1507",
+        "502"
+      ],
+      "figures_rank": 0,
+      "top_score": 0.996,
+      "corrected": false,
+      "confidence": "ok",
+      "queries": [
+        "How did Paytm's profitability position change between FY2025 and FY2026?",
+        "Paytm profitability position change FY2025 to FY2026",
+        "Paytm profit margin comparison FY2025 FY2026"
+      ],
+      "top5": [
+        "data/pdfs/PAYTM/FY2025_annual_report.pdf#page=18",
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=16",
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=14",
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=6",
+        "data/pdfs/PAYTM/FY2025_annual_report.pdf#page=44"
+      ]
+    },
+    {
+      "id": "Q022",
+      "kind": "retrieval",
+      "question_type": "trend",
+      "gold": "data/pdfs/INFY/FY2025_annual_report.pdf#page=35",
+      "rank": 17,
+      "doc_rank": 1,
+      "figures": [
+        "46",
+        "8",
+        "43"
+      ],
+      "figures_rank": 17,
+      "top_score": 0.999,
+      "corrected": false,
+      "confidence": "ok",
+      "queries": [
+        "Did Infosys increase or decrease its dividend per share between FY2024 and FY2025?",
+        "Infosys dividend per share change FY2024 to FY2025",
+        "Infosys share dividend amount comparison FY2024 FY2025"
+      ],
+      "top5": [
+        "data/pdfs/INFY/FY2025_annual_report.pdf#page=23",
+        "data/pdfs/INFY/FY2025_annual_report.pdf#page=33",
+        "data/pdfs/INFY/FY2025_annual_report.pdf#page=15",
+        "data/pdfs/INFY/FY2025_annual_report.pdf#page=23",
+        "data/pdfs/INFY/FY2025_annual_report.pdf#page=310"
+      ]
+    },
+    {
+      "id": "Q023",
+      "kind": "retrieval",
+      "question_type": "lookup",
+      "gold": "data/pdfs/TCS/FY2026_annual_report.pdf#page=59",
+      "rank": null,
+      "doc_rank": 1,
+      "figures": [
+        "48.6"
+      ],
+      "figures_rank": 0,
+      "top_score": 1.0,
+      "corrected": false,
+      "confidence": "ok",
+      "queries": [
+        "What percentage of TCS's FY2026 revenue came from its largest geographical market?",
+        "TCS FY2026 revenue largest geographical market percentage",
+        "TCS FY2026 revenue largest geographic market share percentage",
+        "TCS FY2026 largest geographical market revenue percentage"
+      ],
+      "top5": [
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=58",
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=56",
+        "data/pdfs/TCS/FY2026_Q2_concall_transcript.pdf#page=36",
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=24",
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=54"
+      ]
+    },
+    {
+      "id": "Q024",
+      "kind": "retrieval",
+      "question_type": "management_commentary",
+      "gold": "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=4",
+      "rank": 11,
+      "doc_rank": 1,
+      "figures": [
+        "620"
+      ],
+      "figures_rank": 1,
+      "top_score": 1.0,
+      "corrected": false,
+      "confidence": "ok",
+      "queries": [
+        "What major factors contributed to HCLTech's revenue growth in FY2026?",
+        "HCLTech revenue growth major contributing factors FY2026",
+        "HCLTech FY2026 revenue growth drivers",
+        "HCLTech management revenue growth factors FY2026"
+      ],
+      "top5": [
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=83",
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=95",
+        "data/pdfs/HCLTECH/FY2026_Q1_concall_transcript.pdf#page=11",
+        "data/pdfs/HCLTECH/FY2026_Q1_concall_transcript.pdf#page=3",
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=8"
+      ]
+    },
+    {
+      "id": "Q025",
+      "kind": "retrieval",
+      "question_type": "trend",
+      "gold": "data/pdfs/INFY/FY2026_annual_report.pdf#page=82",
+      "rank": 4,
+      "doc_rank": 3,
+      "figures": [
+        "21.1",
+        "20.3",
+        "0.8",
+        "0.7"
+      ],
+      "figures_rank": 0,
+      "top_score": 0.995,
+      "corrected": false,
+      "confidence": "ok",
+      "queries": [
+        "How did Infosys's operating margin change between FY2025 and FY2026, and what factors influenced the movement?",
+        "Infosys operating margin change FY2025 to FY2026 factors",
+        "Infosys operating margin variation between fiscal year 2025 and fiscal year 2026 influencing factors"
+      ],
+      "top5": [
+        "data/pdfs/INFY/FY2026_Q4_concall_transcript.pdf#page=4",
+        "data/pdfs/INFY/FY2026_Q2_concall_transcript.pdf#page=4",
+        "data/pdfs/INFY/FY2026_annual_report.pdf#page=80",
+        "data/pdfs/INFY/FY2026_annual_report.pdf#page=82",
+        "data/pdfs/INFY/FY2026_annual_report.pdf#page=318"
+      ]
+    },
+    {
+      "id": "Q027",
+      "kind": "coverage",
+      "pass": true,
+      "status": "no_documents",
+      "reasons": [
+        "FinSight has financial and governance data for Wipro but no annual reports or call transcripts, so it cannot answer document or management-commentary questions about it."
+      ]
+    }
+  ]
+}

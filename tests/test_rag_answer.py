@@ -60,7 +60,8 @@ def wired(monkeypatch):
     state = {"drafts": [], "prompts": [], "res": RagResult(status="ok", config="x")}
     monkeypatch.setattr(an, "run", lambda *a, **k: state["res"])
     monkeypatch.setattr(an, "build_sources", lambda conn, hits: SOURCES)
-    monkeypatch.setattr(an, "holdings", lambda conn, s: "held")
+    monkeypatch.setattr(an, "holdings", lambda conn, s, as_of=None: "held")
+    monkeypatch.setattr(an, "latest_year", lambda conn, s, as_of=None: 2027)
 
     def complete(schema, system, prompt, **k):
         state["prompts"].append(prompt)
@@ -89,6 +90,27 @@ def test_model_refusal_keeps_its_reason(wired):
     wired["drafts"] = [Draft(answerable=False, refusal_reason="future_period", answer="FY2029 has not ended.", calculations=[])]
     a = an.answer(None, "q", ["TCS"])
     assert a.status == "refused" and a.refusal_reason == "future_period"
+
+
+def test_future_period_is_decided_by_code(wired):
+    assert an.asks_future_year("What will revenue be in FY2029?", 2027) and an.asks_future_year("revenue in FY31?", 2027)
+    assert not an.asks_future_year("revenue in FY2020?", 2027)              # past: not in the data
+    assert not an.asks_future_year("guidance for FY2027?", 2027)            # in progress
+    assert not an.asks_future_year("FY2029 against FY2026?", 2027)          # one of them is reported
+    wired["drafts"] = [Draft(answerable=False, refusal_reason="not_in_data", answer="Not there.", calculations=[])]
+    assert an.answer(None, "What will revenue be in FY2029?", ["TCS"]).refusal_reason == "future_period"
+
+
+@pytest.mark.db
+def test_holdings_respect_as_of(conn):
+    from datetime import date
+
+    from sqlalchemy import text
+
+    conn.execute(text("""INSERT INTO documents (symbol, doc_type, fiscal_year, path, sha256, n_pages, known_at, known_at_basis,
+                         chunker_version) VALUES ('TCS', 'annual_report', 2026, 'x/FY2026.pdf', 's', 1, '2026-05-15', 't', 't')"""))
+    assert "FY2026 annual report" in an.holdings(conn, ["TCS"]) and an.latest_year(conn, ["TCS"]) == 2026
+    assert "FY2026" not in an.holdings(conn, ["TCS"], date(2026, 1, 1)) and an.latest_year(conn, ["TCS"], date(2026, 1, 1)) is None
 
 
 def test_source_text_is_quoted_as_data(wired, monkeypatch):

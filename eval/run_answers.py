@@ -63,8 +63,10 @@ class Verdict(BaseModel):
     reason: str
 
 
-def judge(question: str, reference: str, candidate: str) -> Verdict:
-    v, _ = complete(Verdict, _JUDGE, f"Question: {question}\n\n{as_data('reference answer', reference)}\n\n"
+def judge(question: str, reference: str, unit: str, period: str, candidate: str) -> Verdict:
+    """The reference needs its unit: "-663" is INR crore, and 6,632 million is the same figure."""
+    ref = f"{reference}\n(unit: {unit or 'as stated'}; fiscal period: {period})"
+    v, _ = complete(Verdict, _JUDGE, f"Question: {question}\n\n{as_data('reference answer', ref)}\n\n"
                     f"{as_data('answer to grade', candidate)}", provider="groq", max_tokens=700)
     return v
 
@@ -135,7 +137,7 @@ def main() -> int:
                     rec["figures_ok"] = all(any(x.value in s[0] for s in got) for x in refs) if refs else None
                     rec["page_cited"] = rec["gold"] in rec["cited"]
                     rec["doc_cited"] = any(c.startswith(gold_path + "#") for c in rec["cited"])
-                    v = judge(r["question"], r["answer"], a.text)
+                    v = judge(r["question"], r["answer"], r["unit"], r["fiscal_period"], a.text)
                     rec |= {"verdict": v.verdict, "verdict_reason": v.reason}
                     if not args.no_ragas:
                         ctx = [s.text for s in a.sources if s.n in a.cited]

@@ -369,3 +369,98 @@ document label, and section or speakers); the stored `text` stays verbatim.
   that a figure appears on many pages of an annual report (highlights,
   MD&A, board report, statements) while the eval credits only one. This
   is reported as it is, not tuned away.
+
+## ADR-009: Document index v3, exact dates, real BM25, answer stage (Phase 2)
+
+**Date:** 2026-11-29/30. **Status:** accepted. Supersedes parts of ADR-008.
+
+**What ADR-008 got wrong** (found by review, not by tuning on the eval):
+- HCL's "split words" were our bug: the PDF keeps real spaces at the edges of
+  text fragments, and the old code stripped them.
+- Line-end hyphens were always removed ("forward-/looking" became
+  "forwardlooking").
+- 140 chunks were longer than the 512 tokens the embedder and reranker read
+  (one had 8,227), so their tails could not be found.
+- "bm25" was Postgres `ts_rank_cd`, which has no IDF. Those results are
+  renamed `pg_fts` in the README.
+- "30/30 call dates" was wrong. Where a transcript carries a cover letter, the
+  date taken was the letter's, not the call's. And a call date is not the day
+  the transcript became public.
+- "Speaker tagging works for all 5 companies" was never measured. One
+  Persistent transcript was barely split, and roles did not exist.
+
+**Page reading (`layout.py`).** Fragments on one line are joined raw.
+Hyphens at line ends follow the document's own vocabulary. One-character
+ligatures are expanded (the embedder treats a word containing one as
+unknown). Calibri without a ToUnicode map is decoded from the glyph numbering
+of the Calibri fonts shipped with Windows; all five styles agree, and 0
+scrambled characters remain. One report (HCL FY2025) loses the letter t in
+some ligatures: 74 words are repaired from a fixed list, each with a single
+possible spelling that other reports use.
+
+**Tables.** PyMuPDF's `find_tables` took 4.6 s a page (about 5 hours) so rows
+are rebuilt from baselines and numeric columns. 2,720 tables / 32,070 rows are
+stored in `doc_tables` / `doc_table_rows`. Check against Phase 1's verified
+figures: 140 of 140 are in a row, 138 under the expected label (the other 2
+are Persistent's "Profit before exceptional items and tax").
+
+**Content check.** About 0.05% of digits on report pages are missing from the
+chunks (over-long repeated headers).
+
+**Chunks** are sized in tokens (target 300, max 420). Consecutive pages with
+the same running title are one section. Pages inside the financial
+statements are labelled consolidated or standalone. A context header
+(company, document, basis, section or speaker) is searched by every retriever
+and never cited.
+
+**Speakers.** Labels seen: "Name:", "Name, Firm:", a bold name line, a name
+column, and one-word names. A label seen once must be announced, listed,
+titled or bold. Check: 272 of 279 names the moderators announce are found as
+speakers; the rest include two people who asked by chat and words that are
+not names. Roles (management / analyst / moderator) use full names, so the
+CEO Sandeep Kalra is not confused with the analyst Sandeep Shah. A role no
+transcript settles stays unknown.
+
+**Dates.** `config/document_dates.yaml`: 38 of 40 documents carry the time of
+the exchange filing, 1 its cover letter, 1 the PDF creation date. `known_at` is
+the day a document became public; `event_date` is the day of the call. Phase 1
+PDF facts use the same dates; the cross-check is unchanged (258 pairs, 225
+match, 33 explained, 0 open).
+
+**BM25** is Okapi (k1 = 1.2, b = 0.75) over the terms Postgres stems, in SQL.
+Document frequencies come from the whole index, including for `as_of`
+queries.
+
+**Development set.** `eval/dev/`: 150 machine-written questions from random
+pages the eval does not cite (a test checks this). It exists so that
+settings are never chosen on the eval. It is easier than real questions and
+favours BM25, because each question was written from its passage.
+- Reranker scores saturate: 147 of 150 right-company questions score above
+  0.9, but so do 84 of 150 asked of the wrong company. Corrective retrieval
+  therefore searches again below 0.90 and reports low confidence below 0.50,
+  and that score is only a weak abstention signal.
+- Rule fixed before the rewriting rungs were scored: rewriting becomes the
+  default only if recall@5 on the development set rises by at least 0.02 and
+  MRR does not fall.
+
+**Answer stage (`answer.py`).** Sources are pages (a hit plus the rest of its
+table and its neighbours). Code rejects a draft that cites nothing, cites a
+source that does not exist, or contains a figure missing from the sources it
+cites. Arithmetic is requested by the model and done by code. One retry, then
+abstain. Known limits: figures are matched by value, not by unit, sign or
+label, so a real figure attached to the wrong line passes this check. The
+Phase 5 Verifier has to cover that.
+
+**Outcome.** Development set: hybrid+rerank 0.833 recall@5, with rewriting
+0.84; MRR 0.646 and 0.645. Rewriting
+failed the rule, so `hybrid+rerank` is the default, although rewriting scored higher on the eval afterwards.
+
+**Changes prompted by the eval run, not re-scored on it** (re-scoring would
+flatter them; new questions are needed):
+- comparisons search each company separately in every rerank configuration;
+- a refusal about a fiscal year after the latest held document is labelled
+  `future_period` by code;
+- `holdings` respects `as_of`.
+
+**Judge.** It is now given the reference's unit and period. The first grading
+(without them) is kept as `..._judge-v1.json`.
