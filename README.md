@@ -189,6 +189,24 @@ and its "bm25" was Postgres `ts_rank_cd` (here `pg_fts`), not BM25.
   that a number is on a cited page, not that it is the number asked for. That
   is the Verifier's job in Phase 5.
 
+## Phase 3 results: revenue-growth prediction
+
+Task: on the day a company publishes quarter t, predict the YoY revenue growth of quarter t+1.
+All 26 companies. Features are read as known on that day (bitemporal `headline_facts`); prices
+up to the day before. Time-based split: train before 2023-07, calibrate to 2024-10, test after
+(196 predictions, 2024-10 to 2026-08). Settings were fixed before the test run and not tuned.
+
+| Model | MAE (pp of growth) | Direction (speeds up / slows down) |
+|---|---|---|
+| Naive: growth stays the same | **12.3** | n/a |
+| Majority direction from training | n/a | 0.57 |
+| LightGBM | 13.3 | **0.64** |
+
+MAPIE split-conformal 90% intervals: 97% coverage on test, but an average width of 80 pp,
+which is too wide to be useful. **Honest reading: the model does not beat the naive baseline on
+the size of growth.** It calls the direction somewhat better. Errors are dominated by a few
+high-growth or volatile companies. Source: `eval/results/2026-12-05_prediction.json`.
+
 ## Setup (Windows)
 
 ```powershell

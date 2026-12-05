@@ -18,7 +18,9 @@ dependencies = [
     "yfinance>=0.2.50",
     "requests>=2.31",
     "pymupdf>=1.24",
-    "sentence-transformers>=3.0",   # bge embeddings + reranker (needs torch, see note)
+    "sentence-transformers>=3.0",
+    "lightgbm>=4.0",
+    "mapie>=1.0",   # bge embeddings + reranker (needs torch, see note)
 ]
 # NOTE: torch is installed separately from the CUDA wheel index
 # (see CLAUDE.md §2). Do not add it here, or pip may pull the CPU build.
