@@ -85,7 +85,8 @@ def validate(path: Path) -> tuple[list[str], list[str], int]:
             err("answerable must be yes or no")
             continue
         no_docs = [s for s in syms if s in ALL_SYMBOLS and s not in SYMBOLS]
-        if answerable == "yes" and no_docs:
+        from_db = r["source_file"].strip().lower() == "database"     # answered from the fact database (XBRL), any company
+        if answerable == "yes" and no_docs and not from_db:
             err(f"{no_docs} have no PDFs, so an answerable row cannot cite a page for them. Use one of "
                 f"{sorted(SYMBOLS)}, or make it an unanswerable row (tests that FinSight refuses to guess)")
         if answerable == "no":
@@ -101,6 +102,10 @@ def validate(path: Path) -> tuple[list[str], list[str], int]:
             err("answer is empty")
         if r["answer_type"] == "number" and not r["unit"].strip():
             warnings.append(f"{rid}: number answer without a unit")
+        if from_db:
+            if not r["notes"].strip():
+                err("a 'database' answer needs notes saying which figures it uses")
+            continue
         src = r["source_file"].strip().replace("\\", "/")
         pdf = PDFS / src
         if not src or not pdf.exists():
