@@ -153,3 +153,20 @@ def test_dev_set_never_overlaps_the_eval_set():
     assert not [r for r in rows if (r["source_file"], r["page"]) in gold]
     evalq = {r["question"].strip().lower() for r in csv.DictReader(open(ROOT / "eval" / "questions.csv", encoding="utf-8"))}
     assert not [r for r in rows if r["question"].strip().lower() in evalq]
+
+
+def test_sentiment_candidates_never_come_from_eval_pages():
+    """Labelled sentences are training data; they must not share a page with either eval set (rule 5)."""
+    import csv
+
+    todo = ROOT / "data" / "labels" / "sentiment_todo.csv"
+    if not todo.exists():
+        pytest.skip("no sentiment candidates yet")
+    banned = set()
+    for f in ("questions.csv", "questions_new.csv"):
+        p = ROOT / "eval" / f
+        if p.exists():
+            banned |= {(r["source_file"], int(r["page"])) for r in csv.DictReader(open(p, encoding="utf-8"))
+                       if r["page"].strip().isdigit()}
+    rows = list(csv.DictReader(open(todo, encoding="utf-8")))
+    assert rows and not [r for r in rows if (r["source_file"], int(r["page"])) in banned]

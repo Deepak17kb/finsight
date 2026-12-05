@@ -343,5 +343,7 @@ For each phase: short plan → implement → `pytest` → run on real data → u
 - 2026-12-05: Deepak delegated the open decisions ("do whatever you find suitable"):
   - **Ambiguous eval rows: both readings accepted.** Q002 (26,713 or 26,750), Q003/Q020 (2,37,098 or 2,27,181), Q009 (first guidance, with or without its revisions). Recorded in each row's `notes`; the Phase 5 scorer must read "Also accepted" from `notes` (or move it to a column). Not re-scored now.
   - **Phase 2 accepted at the measured quality; next is Phase 3.** First steps that need nothing from Deepak: pick and licence-check a permissive sentiment base model, extract ~300 candidate sentences to `data/labels/sentiment_todo.csv` (Deepak labels later), build point-in-time features for the LightGBM + MAPIE prediction model.
+- 2026-12-05 (Phase 3, step 1): `scripts/extract_sentiment_candidates.py` wrote **300 candidate sentences** to `data/labels/sentiment_todo.csv` (30 per company x document type, seeded, management turns only for transcripts, eval pages excluded and tested). Labelling guide: `data/labels/README.md`. Candidate base model `microsoft/deberta-v3-small` (MIT, to confirm). 159 tests pass.
+  - **Waiting on Deepak:** fill the `label` column (positive / negative / neutral).
 - Ops 2026-11-30: Docker Desktop and Ollama were both down at the start of the session and had to be started by hand.
 - Ollama note: `qwen3:4b` ignores `"think": false` and returns `<think>…</think>` text, so strip it in the LLM client (or use an instruct-only variant).
