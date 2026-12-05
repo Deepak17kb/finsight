@@ -99,8 +99,8 @@ def sync_suspect_flags(conn: Connection, issues: list[dict] | None = None) -> in
             conn.execute(text(
                 "INSERT INTO data_quality_flags (symbol, metric, period_type, fiscal_year, fiscal_quarter, flag_type,"
                 " value_a, source_a, ref_a, details, resolved) VALUES (:symbol, :metric, :period_type, :fiscal_year,"
-                " :fiscal_quarter, :t, :value, 'xbrl', :source_ref, CAST(:d AS jsonb), true)"),
-                {**r, "t": SUSPECT, "d": json.dumps({"prefer": i.get("prefer", "exclude"), "note": " ".join(i["note"].split())})})
+                " :fiscal_quarter, :t, :value, 'xbrl', :source_ref, CAST(:d AS jsonb), :resolved)"),
+                {**r, "t": SUSPECT, "resolved": bool(i.get("resolved", True)), "d": json.dumps({"prefer": i.get("prefer", "exclude"), "note": " ".join(i["note"].split())})})
             n += 1
     return n
 

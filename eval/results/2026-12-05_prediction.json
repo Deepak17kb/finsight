@@ -1,28 +1,28 @@
 {
   "date": "2026-12-05",
-  "commit": "b6700c9",
+  "commit": "7fddcba",
   "task": "next-quarter YoY revenue growth, predicted on the day quarter t is published",
   "n": {
-    "train": 235,
-    "calibration": 87,
-    "test": 196
+    "train": 233,
+    "calibration": 86,
+    "test": 195
   },
   "test_period": [
     "2024-10-10",
     "2026-08-05"
   ],
   "mae_pp": {
-    "lightgbm": 13.285769381986343,
-    "naive_same_growth": 12.303181609465252
+    "lightgbm": 6.799552547223302,
+    "naive_same_growth": 5.952565281607715
   },
   "direction_accuracy": {
-    "lightgbm": 0.6428571428571429,
-    "majority_from_train": 0.5714285714285714
+    "lightgbm": 0.6615384615384615,
+    "majority_from_train": 0.5692307692307692
   },
   "conformal": {
     "target_coverage": 0.9,
-    "coverage": 0.9693877551020408,
-    "mean_width_pp": 79.61219308824506
+    "coverage": 0.9794871794871794,
+    "mean_width_pp": 77.46556662960575
   },
   "params": {
     "n_estimators": 300,

@@ -189,23 +189,37 @@ and its "bm25" was Postgres `ts_rank_cd` (here `pg_fts`), not BM25.
   that a number is on a cited page, not that it is the number asked for. That
   is the Verifier's job in Phase 5.
 
-## Phase 3 results: revenue-growth prediction
+## Phase 3 results
+
+### Revenue-growth prediction
 
 Task: on the day a company publishes quarter t, predict the YoY revenue growth of quarter t+1.
 All 26 companies. Features are read as known on that day (bitemporal `headline_facts`); prices
 up to the day before. Time-based split: train before 2023-07, calibrate to 2024-10, test after
-(196 predictions, 2024-10 to 2026-08). Settings were fixed before the test run and not tuned.
+(195 predictions, 2024-10 to 2026-08). Settings were fixed before the first test run and not tuned.
 
 | Model | MAE (pp of growth) | Direction (speeds up / slows down) |
 |---|---|---|
-| Naive: growth stays the same | **12.3** | n/a |
+| Naive: growth stays the same | **6.0** | n/a |
 | Majority direction from training | n/a | 0.57 |
-| LightGBM | 13.3 | **0.64** |
+| LightGBM | 6.8 | **0.66** |
 
-MAPIE split-conformal 90% intervals: 97% coverage on test, but an average width of 80 pp,
-which is too wide to be useful. **Honest reading: the model does not beat the naive baseline on
-the size of growth.** It calls the direction somewhat better. Errors are dominated by a few
-high-growth or volatile companies. Source: `eval/results/2026-12-05_prediction.json`.
+MAPIE split-conformal 90% intervals cover 98% of test cases but are 77 pp wide on average: too
+wide to be useful. **Honest reading: the model does not beat the naive baseline on the size of
+growth;** it calls the direction somewhat better. Source: `eval/results/2026-12-05_prediction.json`.
+
+The first run gave MAE 13.3 vs 12.3. The difference came from a bad Paytm filing found by the
+anomaly detector below. Excluding that filing is a data fix: the model settings were not changed.
+
+### Anomaly detector
+
+IsolationForest over QoQ/YoY movements of revenue, employee cost, other income, PBT and margin
+(`scripts/find_anomalies.py`; 593 company-quarters, 3% flagged). Its first run found a real data
+error: **Paytm's Q3 FY2023 XBRL is about 10x too small on every line** (revenue 206 cr between
+1,914 and 2,335). The earlier checks missed it because Q1 FY23 is absent, so the quarters-vs-annual
+sum could not run. That quarter is now excluded and recorded as an open flag in
+`config/known_data_issues.yaml` until a results PDF confirms it. The other 18 flagged quarters
+(e.g. LTM's merger quarter, BSE in 2024) have not been checked one by one.
 
 ## Setup (Windows)
 

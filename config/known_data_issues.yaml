@@ -50,6 +50,22 @@ issues:
       excluded from readers. Clean PDF figures (revenue, other income, employee cost, depreciation,
       finance cost) replace their XBRL keys; everything else for Q2 FY24 is left MISSING, not rescaled.
 
+  - symbol: PAYTM
+    scope: xbrl_suspect
+    period_type: quarter
+    fiscal_years: [2023]
+    fiscal_quarters: [3]
+    metric: [revenue, other_income, total_income, employee_cost, total_expenses, finance_cost, depreciation,
+             exceptional_items, profit_before_tax, tax_expense, net_profit, net_profit_owners, eps_basic, eps_diluted]
+    resolved: false              # strong evidence, but not yet confirmed against a results PDF
+    prefer: exclude
+    note: >-
+      Found 2026-12-05 by the Phase 3 anomaly detector. Every rupee line of Paytm's Q3 FY2023 XBRL is about
+      10x smaller than the quarters either side (revenue 206.2 cr vs 1,914.0 in Q2 and 2,334.5 in Q4; employee
+      cost 94.6 vs 944.1 / 976.9; total expenses 252.2 vs 2,561.4 / 2,630.5), the same units slip as Q2 FY24.
+      Q1 FY23 is not in the XBRL data, so the quarters-vs-annual check could not catch it. Excluded from readers
+      (left MISSING, not rescaled). To close: check the Q3 FY23 results PDF or a later comparative column.
+
   - symbol: BSE
     metric: other_income
     resolved: true
