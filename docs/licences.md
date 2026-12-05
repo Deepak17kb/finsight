@@ -41,11 +41,11 @@ These are a reading of the pages, not legal advice.
 | Model | Licence | Decision |
 |---|---|---|
 | `ProsusAI/finbert` | **CC BY-NC-SA 4.0: non-commercial use only**, and share-alike. Parts of its training data carry their own terms. | Do not build the sentiment model on it: the result would inherit the restriction. Use a permissively licensed base (check it first) with Deepak's own labels; FinBERT may only be a comparison baseline. |
-| Candidate: `microsoft/deberta-v3-small` (sentiment base) | MIT, as far as Claude knows; **confirm on the model card before training** | Small enough to fine-tune on the 6 GB GPU. Not yet downloaded. |
+| `microsoft/deberta-v3-small` (sentiment base) | MIT (confirmed from the Hugging Face model metadata, 2026-12-06) | Used for the sentiment classifier. Its training labels were written by Claude (Anthropic); stated in the README. |
 
 ## Still to check
 
 - Groq Services Agreement sections 8 onwards (only a summary was read).
-- Base model for the sentiment classifier and for the text-to-SQL fine-tune (Phase 3).
+- Base model for the text-to-SQL fine-tune (Phase 3).
 - Loughran-McDonald word lists: their terms for non-academic use (Phase 4).
 - BSE's website terms, if BSE is considered as an alternative to NSE.

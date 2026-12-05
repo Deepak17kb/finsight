@@ -221,6 +221,26 @@ sum could not run. That quarter is now excluded and recorded as an open flag in
 `config/known_data_issues.yaml` until a results PDF confirms it. The other 18 flagged quarters
 (e.g. LTM's merger quarter, BSE in 2024) have not been checked one by one.
 
+### Sentiment classifier
+
+DeBERTa-v3-small (MIT) fine-tuned on the 6 GB laptop GPU to label sentences from annual reports
+and management's call remarks as positive / negative / neutral. 300 sentences
+(`data/labels/sentiment_todo.csv`; 101 positive, 28 negative, 171 neutral), none from a page
+used by the eval sets (tested). 5-fold cross-validation grouped by source document; settings
+fixed before the first run.
+
+**Provenance caveat: the labels were written by Claude (an AI), not by a human annotator**
+(the owner waived the human-label rule on 2026-12-06). The scores below measure agreement
+with Claude's labels, not with expert human judgement.
+
+| Model | Accuracy | Macro F1 | F1 negative | F1 positive |
+|---|---|---|---|---|
+| Majority class | 0.57 | 0.24 | 0.00 | 0.00 |
+| TF-IDF + logistic regression | 0.69 | 0.55 | 0.24 | 0.65 |
+| DeBERTa-v3-small | **0.75** | **0.67** | **0.47** | **0.75** |
+
+Negatives are rare (28), so their F1 is the weakest. Source: `eval/results/2026-12-06_sentiment.json`.
+
 ## Setup (Windows)
 
 ```powershell

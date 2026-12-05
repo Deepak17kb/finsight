@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-06",
+  "commit": "56ce24d",
+  "labels": "300 sentences labelled by Claude (AI), not a person; scores = agreement with those labels",
+  "class_counts": {
+    "negative": 28,
+    "neutral": 171,
+    "positive": 101
+  },
+  "cv": "5-fold GroupKFold by source document",
+  "base_model": "microsoft/deberta-v3-small",
+  "hyperparameters": {
+    "epochs": 8,
+    "lr": 3e-05,
+    "batch": 16,
+    "max_len": 128,
+    "weight_decay": 0.01,
+    "seed": 0
+  },
+  "results": {
+    "majority": {
+      "accuracy": 0.57,
+      "macro_f1": 0.24203821656050953,
+      "f1_per_class": {
+        "negative": 0.0,
+        "neutral": 0.7261146496815286,
+        "positive": 0.0
+      }
+    },
+    "tfidf_logreg": {
+      "accuracy": 0.69,
+      "macro_f1": 0.5471689056429884,
+      "f1_per_class": {
+        "negative": 0.23529411764705882,
+        "neutral": 0.7527472527472527,
+        "positive": 0.6534653465346535
+      }
+    },
+    "deberta_v3_small": {
+      "accuracy": 0.75,
+      "macro_f1": 0.6718636897311249,
+      "f1_per_class": {
+        "negative": 0.4727272727272727,
+        "neutral": 0.7953890489913544,
+        "positive": 0.7474747474747475
+      }
+    }
+  }
+}
