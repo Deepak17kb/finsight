@@ -15,7 +15,7 @@ Re-check before publishing a demo or training on any output.
 | PostgreSQL, pgvector | PostgreSQL Licence (permissive) | — |
 | PyTorch | BSD-3-Clause | — |
 | PyMuPDF | AGPL-3.0 (or commercial) | Fine for a personal/open project. A *closed-source hosted* product would need the commercial licence or open-sourcing; relevant before any deployment. |
-| `qwen3:4b` (Ollama) | Apache-2.0 | OK for fine-tuning and commercial use. |
+| `qwen3:4b` (Ollama) | Apache-2.0 | OK for fine-tuning and commercial use. Its outputs (synthetic questions) are used as training data for the embedder fine-tune (Phase 3); Apache-2.0 puts no limit on that. Gemini/Groq outputs are deliberately NOT used for training. |
 | `llama3.2:3b` (Ollama) | Llama 3.2 Community Licence | Attribution required; check the acceptable-use policy before fine-tuning. |
 
 ## Hosted LLM APIs (keys in `.env`, verified working 2026-11-27)

@@ -44,3 +44,17 @@ def test_anomaly_detector_ranks_a_units_slip_first():
         parts.append(g)
     top = score(pd.concat(parts)).iloc[0]
     assert top.symbol == "S3" and top.i in (12, 13)
+
+
+def test_growth_across_a_merger_is_not_comparable():
+    """LTM: Q1-Q2 FY23 are LTI-only, Q3 FY23 on is the merged company; YoY across the break is missing."""
+    from finsight.models.prediction import _yoy, comparable
+
+    q = lambda fy, fq: fy * 4 + fq - 1   # noqa: E731
+    assert not comparable("LTM", q(2023, 3), q(2022, 3))       # merged vs LTI-only
+    assert not comparable("LTM", q(2024, 2), q(2023, 2))
+    assert comparable("LTM", q(2024, 3), q(2023, 3))           # both merged
+    assert comparable("LTM", q(2023, 2), q(2022, 2))           # both LTI-only
+    assert comparable("TCS", q(2024, 2), q(2023, 2))
+    f = {q(2023, 3): {"revenue": 200.0}, q(2022, 3): {"revenue": 100.0}}
+    assert _yoy(f, q(2023, 3), "LTM") is None and _yoy(f, q(2023, 3), "TCS") == 1.0

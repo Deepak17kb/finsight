@@ -2,8 +2,9 @@
 
 Base model: microsoft/deberta-v3-small (MIT). Labels: data/labels/sentiment_todo.csv. These were written by
 Claude, not by a person (Deepak waived rule 1 on 2026-12-06), so scores measure agreement with Claude's labels.
-Evaluation: 5-fold cross-validation grouped by source document (no document in both train and test).
-Baselines: majority class, TF-IDF + logistic regression. Settings fixed before the first run.
+Evaluation: nested cross-validation grouped by source document (no document in both train and test);
+learning rate and epochs are chosen by inner folds only.
+Baselines: majority class, TF-IDF + logistic regression (its C also chosen by inner folds).
 The final model is trained on all 300 and saved to models/sentiment/.
 
 Usage: .venv\\Scripts\\python.exe scripts\\train_sentiment.py [--no-final]
@@ -24,47 +25,67 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, f1_score
 from sklearn.model_selection import GroupKFold
-from transformers import AutoModelForSequenceClassification, AutoTokenizer
+from transformers import AutoModelForSequenceClassification, AutoTokenizer, get_linear_schedule_with_warmup
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "microsoft/deberta-v3-small"
 LABELS = ["negative", "neutral", "positive"]
-HP = dict(epochs=8, lr=3e-5, batch=16, max_len=128, weight_decay=0.01, seed=0)
+HP = dict(batch=16, max_len=128, weight_decay=0.01, warmup=0.1, seed=0)     # fixed recipe
+LRS = [2e-5, 3e-5, 5e-5]          # chosen by inner cross-validation (nested), never on the outer test folds
+EPOCHS = [4, 8, 12]
+TFIDF_C = [0.3, 1.0, 3.0, 10.0]
+_TOK = None
 
 
-def load() -> tuple[list[str], np.ndarray, list[str]]:
+def tok():
+    global _TOK
+    _TOK = _TOK or AutoTokenizer.from_pretrained(BASE)
+    return _TOK
+
+
+def load() -> tuple[list[str], np.ndarray, np.ndarray]:
     rows = list(csv.DictReader(open(ROOT / "data" / "labels" / "sentiment_todo.csv", encoding="utf-8")))
     rows = [r for r in rows if r["label"] in LABELS]
-    return [r["sentence"] for r in rows], np.array([LABELS.index(r["label"]) for r in rows]), [r["source_file"] for r in rows]
+    return ([r["sentence"] for r in rows], np.array([LABELS.index(r["label"]) for r in rows]),
+            np.array([r["source_file"] for r in rows]))
 
 
-def fit(texts: list[str], y: np.ndarray, dev: str = "cuda"):
+def fit(texts: list[str], y: np.ndarray, lr: float, epochs: int, eval_texts: list[str] | None = None,
+        eval_at: tuple[int, ...] = (), dev: str = "cuda"):
+    """Fine-tune; returns (model, {epoch: predictions on eval_texts}) for each epoch in eval_at."""
     torch.manual_seed(HP["seed"])
-    tok = AutoTokenizer.from_pretrained(BASE)
     model = AutoModelForSequenceClassification.from_pretrained(BASE, num_labels=3, dtype=torch.float32).to(dev)
     counts = np.bincount(y, minlength=3)
     weight = torch.tensor(len(y) / (3 * np.maximum(counts, 1)), dtype=torch.float, device=dev)   # class balance
-    opt = torch.optim.AdamW(model.parameters(), lr=HP["lr"], weight_decay=HP["weight_decay"])
+    opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=HP["weight_decay"])
+    steps = epochs * -(-len(y) // HP["batch"])
+    sched = get_linear_schedule_with_warmup(opt, int(HP["warmup"] * steps), steps)
     rng = np.random.default_rng(HP["seed"])
-    model.train()
-    for _ in range(HP["epochs"]):
+    snaps = {}
+    for ep in range(1, epochs + 1):
+        model.train()
         order = rng.permutation(len(y))
         for i in range(0, len(y), HP["batch"]):
             b = order[i:i + HP["batch"]]
-            enc = tok([texts[j] for j in b], truncation=True, max_length=HP["max_len"], padding=True, return_tensors="pt").to(dev)
+            enc = tok()([texts[j] for j in b], truncation=True, max_length=HP["max_len"], padding=True,
+                        return_tensors="pt").to(dev)
             loss = torch.nn.functional.cross_entropy(model(**enc).logits, torch.tensor(y[b], device=dev), weight=weight)
             opt.zero_grad()
             loss.backward()
             opt.step()
+            sched.step()
+        if ep in eval_at and eval_texts is not None:
+            snaps[ep] = predict(model, eval_texts)
     model.eval()
-    return tok, model
+    return model, snaps
 
 
 @torch.no_grad()
-def predict(tok, model, texts: list[str], dev: str = "cuda") -> np.ndarray:
+def predict(model, texts: list[str], dev: str = "cuda") -> np.ndarray:
+    model.eval()
     out = []
     for i in range(0, len(texts), 64):
-        enc = tok(texts[i:i + 64], truncation=True, max_length=HP["max_len"], padding=True, return_tensors="pt").to(dev)
+        enc = tok()(texts[i:i + 64], truncation=True, max_length=HP["max_len"], padding=True, return_tensors="pt").to(dev)
         out.append(model(**enc).logits.argmax(-1).cpu().numpy())
     return np.concatenate(out)
 
@@ -74,39 +95,76 @@ def scores(y, p) -> dict:
             "f1_per_class": dict(zip(LABELS, map(float, f1_score(y, p, average=None, labels=[0, 1, 2]))))}
 
 
+def select_deberta(texts: list[str], y: np.ndarray, groups: np.ndarray, n_splits: int) -> tuple[tuple[float, int], dict]:
+    """Pick (lr, epochs) by pooled macro-F1 over a GroupKFold of the given data only."""
+    pooled = {(lr, ep): np.zeros_like(y) for lr in LRS for ep in EPOCHS}
+    for tr, va in GroupKFold(n_splits=n_splits).split(texts, y, groups):
+        for lr in LRS:
+            model, snaps = fit([texts[i] for i in tr], y[tr], lr, max(EPOCHS), [texts[i] for i in va], tuple(EPOCHS))
+            for ep, p in snaps.items():
+                pooled[(lr, ep)][va] = p
+            del model
+            torch.cuda.empty_cache()
+    table = {f"lr={k[0]:g},epochs={k[1]}": float(f1_score(y, p, average="macro")) for k, p in pooled.items()}
+    best = max(pooled, key=lambda k: f1_score(y, pooled[k], average="macro"))
+    return best, table
+
+
+def select_tfidf(texts: list[str], y: np.ndarray, groups: np.ndarray, n_splits: int = 3) -> float:
+    best, best_f1 = 1.0, -1.0
+    for c in TFIDF_C:
+        p = np.zeros_like(y)
+        for tr, va in GroupKFold(n_splits=n_splits).split(texts, y, groups):
+            vec = TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True)
+            m = LogisticRegression(C=c, max_iter=2000, class_weight="balanced").fit(vec.fit_transform([texts[i] for i in tr]), y[tr])
+            p[va] = m.predict(vec.transform([texts[i] for i in va]))
+        f = f1_score(y, p, average="macro")
+        if f > best_f1:
+            best, best_f1 = c, f
+    return best
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-final", action="store_true")
     a = ap.parse_args()
     texts, y, groups = load()
     preds = {k: np.zeros_like(y) for k in ("majority", "tfidf_logreg", "deberta_v3_small")}
+    chosen = []
     for k, (tr, te) in enumerate(GroupKFold(n_splits=5).split(texts, y, groups)):
         trt, tet = [texts[i] for i in tr], [texts[i] for i in te]
         preds["majority"][te] = np.bincount(y[tr]).argmax()
-        vec = TfidfVectorizer(ngram_range=(1, 2), min_df=1, sublinear_tf=True)
-        lr = LogisticRegression(max_iter=2000, class_weight="balanced").fit(vec.fit_transform(trt), y[tr])
+        c = select_tfidf(trt, y[tr], groups[tr])
+        vec = TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True)
+        lr = LogisticRegression(C=c, max_iter=2000, class_weight="balanced").fit(vec.fit_transform(trt), y[tr])
         preds["tfidf_logreg"][te] = lr.predict(vec.transform(tet))
-        tok, model = fit(trt, y[tr])
-        preds["deberta_v3_small"][te] = predict(tok, model, tet)
+        (blr, bep), _ = select_deberta(trt, y[tr], groups[tr], n_splits=3)       # inner CV on the outer-train part only
+        model, _ = fit(trt, y[tr], blr, bep)
+        preds["deberta_v3_small"][te] = predict(model, tet)
+        chosen.append({"fold": k + 1, "tfidf_C": c, "lr": blr, "epochs": bep})
         del model
         torch.cuda.empty_cache()
-        print(f"fold {k + 1}/5 done")
+        print(f"fold {k + 1}/5 done: {chosen[-1]}", flush=True)
     res = {"date": str(date.today()),
            "commit": subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip(),
            "labels": "300 sentences labelled by Claude (AI), not a person; scores = agreement with those labels",
            "class_counts": dict(zip(LABELS, map(int, np.bincount(y, minlength=3)))),
-           "cv": "5-fold GroupKFold by source document", "base_model": BASE, "hyperparameters": HP,
+           "cv": "nested: outer 5-fold GroupKFold by source document; settings chosen by inner 3-fold GroupKFold",
+           "base_model": BASE, "recipe": HP, "grid": {"lr": LRS, "epochs": EPOCHS, "tfidf_C": TFIDF_C},
+           "chosen_per_outer_fold": chosen,
            "results": {k: scores(y, p) for k, p in preds.items()}}
     print(json.dumps(res["results"], indent=2))
-    (ROOT / "eval" / "results" / f"{date.today()}_sentiment.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
     if not a.no_final:
-        tok, model = fit(texts, y)
+        (blr, bep), table = select_deberta(texts, y, groups, n_splits=5)
+        res["final_model"] = {"lr": blr, "epochs": bep, "selection_macro_f1": table}
+        model, _ = fit(texts, y, blr, bep)
         out = ROOT / "models" / "sentiment"
         model.config.id2label = dict(enumerate(LABELS))
         model.config.label2id = {l: i for i, l in enumerate(LABELS)}
         model.save_pretrained(out)
-        tok.save_pretrained(out)
-        print("saved", out)
+        tok().save_pretrained(out)
+        print("saved", out, res["final_model"]["lr"], res["final_model"]["epochs"])
+    (ROOT / "eval" / "results" / f"{date.today()}_sentiment_nested.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
     return 0
 
 

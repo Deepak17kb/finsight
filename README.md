@@ -196,20 +196,37 @@ and its "bm25" was Postgres `ts_rank_cd` (here `pg_fts`), not BM25.
 Task: on the day a company publishes quarter t, predict the YoY revenue growth of quarter t+1.
 All 26 companies. Features are read as known on that day (bitemporal `headline_facts`); prices
 up to the day before. Time-based split: train before 2023-07, calibrate to 2024-10, test after
-(195 predictions, 2024-10 to 2026-08). Settings were fixed before the first test run and not tuned.
+(195 predictions, 2024-10 to 2026-08).
 
-| Model | MAE (pp of growth) | Direction (speeds up / slows down) |
-|---|---|---|
-| Naive: growth stays the same | **6.0** | n/a |
-| Majority direction from training | n/a | 0.57 |
-| LightGBM | 6.8 | **0.66** |
+| Model | MAE (pp) | Median AE (pp) | Direction (speeds up / slows down) |
+|---|---|---|---|
+| Naive: growth stays the same | 5.95 | 2.90 | n/a |
+| Majority direction from training | n/a | n/a | 0.57 |
+| v1 LightGBM (2026-12-05) | 6.8 | n/a | 0.66 |
+| **v2 LightGBM (2026-12-06)** | **5.53** | **2.81** | **0.66** |
 
-MAPIE split-conformal 90% intervals cover 98% of test cases but are 77 pp wide on average: too
-wide to be useful. **Honest reading: the model does not beat the naive baseline on the size of
-growth;** it calls the direction somewhat better. Source: `eval/results/2026-12-05_prediction.json`.
+v2 beats the naive baseline: MAE difference −0.42 pp, paired-bootstrap 95% CI [−0.69, −0.15].
+Test cases from the same company are not fully independent, so the true uncertainty is somewhat
+larger than this CI suggests.
 
-The first run gave MAE 13.3 vs 12.3. The difference came from a bad Paytm filing found by the
-anomaly detector below. Excluding that filing is a data fix: the model settings were not changed.
+90% intervals: v1 used split conformal (77 pp wide on average, 98% coverage). v2 uses MAPIE
+conformalized quantile regression (CQR), whose width adapts to each case: **44 pp mean width
+(median 41), 97% coverage**. That is still wide. The calibration period (2023-07 to 2024-10)
+includes very volatile quarters (BSE, CDSL, Paytm), so the intervals are wider than needed for
+stable IT names. Sources: `eval/results/2026-12-05_prediction.json` (v1), `2026-12-06_prediction.json` (v2).
+
+**What changed in v2, and how it was chosen.** v1 lost to the naive baseline, and that test
+result is what led to the redesign. Every v2 choice was made on the development period only
+(prediction dates before 2024-10), and the test set was then scored once:
+- **Target:** v2 predicts the *change* in growth (prediction = current YoY growth + model), so the
+  model starts from the naive baseline. It also uses a robust loss and smaller trees. All 24
+  combinations were ranked by walk-forward MAE over three windows (2021-07 to 2024-10). The winner
+  scored 6.71 pp against the naive 6.79: a small gain on the development data.
+- **Intervals:** CQR against split conformal, by Winkler interval score on the last development
+  window (64.8 vs 81.8).
+- **Data fix:** LTM growth across its merger is now treated as missing. Q1–Q2 FY23 are LTI-only
+  figures and Q3 FY23 onward is the merged company, so four quarters showed about 100% fake growth.
+- **New feature:** `growth_vol`, the spread of each company's last five YoY growth rates.
 
 ### Anomaly detector
 
@@ -236,10 +253,17 @@ with Claude's labels, not with expert human judgement.
 | Model | Accuracy | Macro F1 | F1 negative | F1 positive |
 |---|---|---|---|---|
 | Majority class | 0.57 | 0.24 | 0.00 | 0.00 |
-| TF-IDF + logistic regression | 0.69 | 0.55 | 0.24 | 0.65 |
-| DeBERTa-v3-small | **0.75** | **0.67** | **0.47** | **0.75** |
+| TF-IDF + logistic regression (C chosen by inner CV) | 0.68 | 0.57 | 0.33 | 0.62 |
+| DeBERTa-v3-small, fixed settings (lr 3e-5, 8 epochs; v1) | 0.75 | 0.67 | 0.47 | 0.75 |
+| DeBERTa-v3-small, lr and epochs chosen by nested CV (v2) | **0.77** | **0.67** | 0.42 | **0.78** |
 
-Negatives are rare (28), so their F1 is the weakest. Source: `eval/results/2026-12-06_sentiment.json`.
+v2 settings were picked by inner 3-fold cross-validation inside each outer fold, so the outer
+score is an honest estimate for the whole procedure (grid: lr 2e-5/3e-5/5e-5, 4/8/12 epochs,
+linear warm-up and decay). **Tuning did not raise macro F1** (0.667 vs 0.672 for v1). It
+slightly helped accuracy and positives, and hurt negatives. Most chosen settings sat at the edge
+of the grid (12 epochs). The limit is data, not settings: there are only 28 negative examples.
+The saved model (`models/sentiment/`) uses lr 3e-5 and 12 epochs, chosen by 5-fold CV on all
+300 sentences. Sources: `eval/results/2026-12-06_sentiment.json` (v1), `2026-12-06_sentiment_nested.json` (v2).
 
 ## Setup (Windows)
 

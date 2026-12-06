@@ -170,3 +170,21 @@ def test_sentiment_candidates_never_come_from_eval_pages():
                        if r["page"].strip().isdigit()}
     rows = list(csv.DictReader(open(todo, encoding="utf-8")))
     assert rows and not [r for r in rows if (r["source_file"], int(r["page"])) in banned]
+
+
+def test_embedder_training_pairs_avoid_eval_and_dev_pages():
+    """Fine-tuning pairs must not use any eval page (or its neighbours) or any dev-set page (rule 5)."""
+    import json
+
+    pairs_file = ROOT / "data" / "labels" / "embed_pairs.jsonl"
+    if not pairs_file.exists():
+        pytest.skip("no embedder training pairs yet")
+    spec2 = importlib.util.spec_from_file_location("make_embed_train", ROOT / "scripts" / "make_embed_train.py")
+    mod = importlib.util.module_from_spec(spec2)
+    spec2.loader.exec_module(mod)
+    banned = mod.excluded_pages()
+    pairs = [json.loads(x) for x in pairs_file.read_text(encoding="utf-8").splitlines()]
+    assert pairs and not [p for p in pairs if (p["source_file"], p["page"]) in banned]
+    dev = {json.loads(x)["question"].strip().lower()
+           for x in (ROOT / "eval" / "dev" / "synthetic_questions.jsonl").read_text(encoding="utf-8").splitlines()}
+    assert not [p for p in pairs if p["question"].strip().lower() in dev]
