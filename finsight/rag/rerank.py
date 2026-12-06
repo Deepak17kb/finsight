@@ -7,12 +7,14 @@ It therefore reorders the candidates the first stage found.
 
 from __future__ import annotations
 
+import os
 from functools import lru_cache
 
 from finsight.rag.embed import passage_text
 from finsight.rag.retrieval import Hit
 
-RERANK_MODEL = "BAAI/bge-reranker-base"
+BASE_RERANK_MODEL = "BAAI/bge-reranker-base"
+RERANK_MODEL = os.getenv("FINSIGHT_RERANK_MODEL", BASE_RERANK_MODEL)    # a fine-tuned copy can be selected (Phase 3)
 MAX_LENGTH = 512
 
 

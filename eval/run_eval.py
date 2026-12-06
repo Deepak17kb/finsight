@@ -104,6 +104,8 @@ def score(conn, rows: list[dict], config: RagConfig) -> dict:
                 per_q.append({"id": r["id"], "kind": "coverage", "pass": ok, "status": res.status,
                               "reasons": [n.reason for n in res.not_covered]})
             continue
+        if r["source_file"].strip().lower() == "database":
+            continue                    # answered from XBRL facts (Quant Agent, Phase 5): nothing to retrieve
         gold_path, gold_page = "data/pdfs/" + r["source_file"].strip(), int(r["page"])
         figs = checkable_figures(conn, r)
         t = time.perf_counter()
@@ -180,7 +182,9 @@ def main() -> int:
                "questions_file": Path(args.questions).name, **out}
         res_dir = ROOT / "eval" / "results"
         res_dir.mkdir(exist_ok=True)
-        path = res_dir / f"{out['date']}_{re.sub(r'[^A-Za-z0-9_+-]', '_', name)}_chunker{CHUNKER_VERSION}.json"
+        qtag = "" if Path(args.questions).name == "questions.csv" else "_" + Path(args.questions).stem
+        etag = "" if EMBED_MODEL == "BAAI/bge-small-en-v1.5" else "_" + Path(EMBED_MODEL).name
+        path = res_dir / f"{out['date']}_{re.sub(r'[^A-Za-z0-9_+-]', '_', name)}_chunker{CHUNKER_VERSION}{qtag}{etag}.json"
         path.write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8", newline="\n")
         m = out["metrics"]
         print(f"== {name}: " + ", ".join(f"{k}={v}" for k, v in m.items() if k != "recall@5_by_type"))

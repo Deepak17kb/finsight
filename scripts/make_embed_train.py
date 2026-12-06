@@ -2,14 +2,15 @@
 
 Same generator as the development set (scripts/make_dev_set.py): the local qwen3:4b (Apache-2.0,
 so its outputs may be used for training; Gemini/Groq outputs may not, see docs/licences.md) reads
-one passage and writes one question that passage answers. No answer, figure or label is invented:
+one passage and writes one question that passage answers (Qwen3's "/no_think" switch: same prompt,
+no reasoning trace, about 2x faster). No answer, figure or label is invented:
 the "label" is simply the passage the question was written from.
 
 Excluded, so training never touches what is measured (rule 5; checked again by a test):
   - every page cited by eval/questions.csv and eval/questions_new.csv, and the pages either side;
   - every page of the development set (eval/dev/synthetic_questions.jsonl), used to choose epochs.
 
-Usage: .venv\\Scripts\\python.exe scripts\\make_embed_train.py [--n 1200]
+Usage: .venv\\Scripts\\python.exe scripts\\make_embed_train.py [--n 1000]
 Writes data/labels/embed_pairs.jsonl (appends; re-runs skip chunks already used).
 """
 
@@ -56,7 +57,7 @@ def excluded_pages() -> set[tuple[str, int]]:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--n", type=int, default=1200)
+    ap.add_argument("--n", type=int, default=1000)
     args = ap.parse_args()
     banned = excluded_pages()
     done = [json.loads(x) for x in OUT.read_text(encoding="utf-8").splitlines()] if OUT.exists() else []
@@ -89,7 +90,7 @@ def main() -> int:
                 period = (f"FY{r.fiscal_year} annual report" if r.doc_type == "annual_report"
                           else f"Q{r.fiscal_quarter} FY{r.fiscal_year} earnings call")
                 try:
-                    q, _ = complete(DevQuestion, _SYSTEM, f"Company: {r.name}\nDocument: {period}\n{as_data('passage', r.text)}",
+                    q, _ = complete(DevQuestion, _SYSTEM, f"Company: {r.name}\nDocument: {period}\n{as_data('passage', r.text)}\n/no_think",
                                     provider="ollama", max_tokens=300)
                 except (LLMError, OSError) as e:
                     print("skip", r.chunk_id, type(e).__name__)

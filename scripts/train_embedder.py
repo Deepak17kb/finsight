@@ -39,10 +39,15 @@ HP = dict(lr=2e-5, batch=32, warmup=0.1, scale=20.0, max_len=512, seed=0, neg_fr
 
 
 def load_corpus(conn) -> dict:
-    rows = conn.execute(text("SELECT chunk_id, symbol, path, page, context, text FROM rag_chunks ORDER BY chunk_id")).all()
+    """All indexed chunks; 'base_emb' = the index's own base-model vectors (same text, so no need to re-encode)."""
+    rows = conn.execute(text("SELECT chunk_id, symbol, path, page, context, text, embed_model, embedding::text AS e "
+                             "FROM rag_chunks ORDER BY chunk_id")).all()
+    base = None
+    if all(r.embed_model == BASE and r.e for r in rows):
+        base = np.array([np.array(r.e.strip("[]").split(","), dtype=np.float32) for r in rows])
     return {"id": np.array([r.chunk_id for r in rows]), "symbol": np.array([r.symbol for r in rows]),
             "src": np.array([r.path.removeprefix("data/pdfs/") for r in rows]), "page": np.array([r.page for r in rows]),
-            "passage": [passage_text(r.context, r.text) for r in rows]}
+            "passage": [passage_text(r.context, r.text) for r in rows], "base_emb": base}
 
 
 def encode(model, texts: list[str], query: bool = False) -> np.ndarray:
@@ -107,7 +112,7 @@ def train(model, pairs: list[dict], pos: list[str], neg: list[str], epochs: int,
     rng = np.random.default_rng(HP["seed"])
 
     def emb(texts):
-        f = {k: v.to(dev) for k, v in model.tokenize(texts).items()}
+        f = {k: v.to(dev) for k, v in model.tokenize(texts).items() if torch.is_tensor(v)}
         return torch.nn.functional.normalize(model(f)["sentence_embedding"], dim=-1)
 
     for ep in range(1, epochs + 1):
@@ -145,7 +150,7 @@ def main() -> int:
 
     model = SentenceTransformer(BASE, device="cuda")
     model.max_seq_length = HP["max_len"]
-    base_emb = encode(model, corpus["passage"])
+    base_emb = corpus["base_emb"] if corpus["base_emb"] is not None else encode(model, corpus["passage"])
     before = {"dev": summary(ranks(model, corpus, dev_q, base_emb)),
               "heldout_new": summary(ranks(model, corpus, held_q, base_emb))}
     print("base:", before, flush=True)

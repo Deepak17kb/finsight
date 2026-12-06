@@ -1,0 +1,469 @@
+{
+  "config": {
+    "name": "hybrid",
+    "method": "hybrid",
+    "rerank": false,
+    "rewrite": false,
+    "corrective": false,
+    "pool": 50
+  },
+  "date": "2026-12-06",
+  "git_commit": "f36932c",
+  "chunker_version": "3",
+  "embed_model": "BAAI/bge-small-en-v1.5",
+  "routing": "oracle (row symbol)",
+  "questions_file": "questions_new.csv",
+  "metrics": {
+    "recall@1": 0.25,
+    "recall@3": 0.438,
+    "recall@5": 0.562,
+    "recall@10": 0.625,
+    "recall@20": 0.75,
+    "recall@5_ci95": [
+      0.33,
+      0.77
+    ],
+    "mrr@20": 0.381,
+    "figures@5": 0.625,
+    "figures@10": 0.75,
+    "figures@20": 0.812,
+    "n_figures": 16,
+    "doc@5": 0.875,
+    "n_answerable": 16,
+    "coverage_pass": "1/1",
+    "median_latency_ms": 223.6,
+    "recall@5_by_type": {
+      "calculation": "2/3",
+      "comparison": "0/3",
+      "lookup": "1/3",
+      "management_commentary": "4/5",
+      "trend": "2/2"
+    }
+  },
+  "per_question": [
+    {
+      "id": "N001",
+      "kind": "retrieval",
+      "question_type": "lookup",
+      "gold": "data/pdfs/PERSISTENT/FY2027_Q2_concall_transcript.pdf#page=7",
+      "rank": 1,
+      "doc_rank": 1,
+      "figures": [
+        "11.9"
+      ],
+      "figures_rank": 1,
+      "top_score": null,
+      "corrected": false,
+      "confidence": null,
+      "queries": [
+        "What was Persistent Systems' trailing twelve-month (LTM) attrition rate in Q2 FY2027?"
+      ],
+      "top5": [
+        "data/pdfs/PERSISTENT/FY2027_Q2_concall_transcript.pdf#page=7",
+        "data/pdfs/PERSISTENT/FY2026_Q2_concall_transcript.pdf#page=6",
+        "data/pdfs/PERSISTENT/FY2026_Q3_concall_transcript.pdf#page=8",
+        "data/pdfs/PERSISTENT/FY2027_Q1_concall_transcript.pdf#page=10",
+        "data/pdfs/PERSISTENT/FY2026_Q2_concall_transcript.pdf#page=3"
+      ]
+    },
+    {
+      "id": "N002",
+      "kind": "retrieval",
+      "question_type": "lookup",
+      "gold": "data/pdfs/INFY/FY2026_annual_report.pdf#page=288",
+      "rank": 7,
+      "doc_rank": 1,
+      "figures": [
+        "178650"
+      ],
+      "figures_rank": 1,
+      "top_score": null,
+      "corrected": false,
+      "confidence": null,
+      "queries": [
+        "What was Infosys's consolidated revenue from operations in FY2026?"
+      ],
+      "top5": [
+        "data/pdfs/INFY/FY2026_annual_report.pdf#page=334",
+        "data/pdfs/INFY/FY2025_annual_report.pdf#page=321",
+        "data/pdfs/INFY/FY2025_annual_report.pdf#page=242",
+        "data/pdfs/INFY/FY2026_annual_report.pdf#page=255",
+        "data/pdfs/INFY/FY2026_annual_report.pdf#page=36"
+      ]
+    },
+    {
+      "id": "N003",
+      "kind": "retrieval",
+      "question_type": "lookup",
+      "gold": "data/pdfs/HCLTECH/FY2027_Q2_concall_transcript.pdf#page=4",
+      "rank": null,
+      "doc_rank": 1,
+      "figures": [
+        "230339"
+      ],
+      "figures_rank": 0,
+      "top_score": null,
+      "corrected": false,
+      "confidence": null,
+      "queries": [
+        "What was HCLTech's total employee headcount at the end of Q2 FY2027?"
+      ],
+      "top5": [
+        "data/pdfs/HCLTECH/FY2027_Q2_concall_transcript.pdf#page=2",
+        "data/pdfs/HCLTECH/FY2027_Q2_concall_transcript.pdf#page=2",
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=135",
+        "data/pdfs/HCLTECH/FY2026_Q2_concall_transcript.pdf#page=21",
+        "data/pdfs/HCLTECH/FY2027_Q2_concall_transcript.pdf#page=2"
+      ]
+    },
+    {
+      "id": "N005",
+      "kind": "retrieval",
+      "question_type": "management_commentary",
+      "gold": "data/pdfs/INFY/FY2026_Q4_concall_transcript.pdf#page=5",
+      "rank": 1,
+      "doc_rank": 1,
+      "figures": [
+        "15",
+        "55"
+      ],
+      "figures_rank": 1,
+      "top_score": null,
+      "corrected": false,
+      "confidence": null,
+      "queries": [
+        "What did Infosys management communicate about its large deal pipeline and total contract value (TCV) in Q4 FY2026?"
+      ],
+      "top5": [
+        "data/pdfs/INFY/FY2026_Q4_concall_transcript.pdf#page=5",
+        "data/pdfs/INFY/FY2026_Q4_concall_transcript.pdf#page=5",
+        "data/pdfs/INFY/FY2026_Q4_concall_transcript.pdf#page=6",
+        "data/pdfs/INFY/FY2026_Q4_concall_transcript.pdf#page=6",
+        "data/pdfs/INFY/FY2027_Q1_concall_transcript.pdf#page=7"
+      ]
+    },
+    {
+      "id": "N006",
+      "kind": "retrieval",
+      "question_type": "management_commentary",
+      "gold": "data/pdfs/HCLTECH/FY2027_Q1_concall_transcript.pdf#page=3",
+      "rank": 4,
+      "doc_rank": 2,
+      "figures": [
+        "171",
+        "62.1"
+      ],
+      "figures_rank": 4,
+      "top_score": null,
+      "corrected": false,
+      "confidence": null,
+      "queries": [
+        "What did HCLTech's management report about Advanced AI revenue and its growth in Q1 FY2027?"
+      ],
+      "top5": [
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=7",
+        "data/pdfs/HCLTECH/FY2027_Q1_concall_transcript.pdf#page=7",
+        "data/pdfs/HCLTECH/FY2027_Q1_concall_transcript.pdf#page=11",
+        "data/pdfs/HCLTECH/FY2027_Q1_concall_transcript.pdf#page=3",
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=95"
+      ]
+    },
+    {
+      "id": "N007",
+      "kind": "retrieval",
+      "question_type": "management_commentary",
+      "gold": "data/pdfs/INFY/FY2027_Q2_concall_transcript.pdf#page=2",
+      "rank": 2,
+      "doc_rank": 1,
+      "figures": [
+        "10.5",
+        "29",
+        "8.2",
+        "5.2"
+      ],
+      "figures_rank": 2,
+      "top_score": null,
+      "corrected": false,
+      "confidence": null,
+      "queries": [
+        "What did Infosys management report about AI revenue contribution and large deal wins in Q2 FY2027?"
+      ],
+      "top5": [
+        "data/pdfs/INFY/FY2027_Q2_concall_transcript.pdf#page=4",
+        "data/pdfs/INFY/FY2027_Q2_concall_transcript.pdf#page=2",
+        "data/pdfs/INFY/FY2027_Q2_concall_transcript.pdf#page=4",
+        "data/pdfs/INFY/FY2026_Q4_concall_transcript.pdf#page=4",
+        "data/pdfs/INFY/FY2027_Q1_concall_transcript.pdf#page=5"
+      ]
+    },
+    {
+      "id": "N008",
+      "kind": "retrieval",
+      "question_type": "management_commentary",
+      "gold": "data/pdfs/HCLTECH/FY2027_Q2_concall_transcript.pdf#page=4",
+      "rank": null,
+      "doc_rank": 4,
+      "figures": [
+        "18.2",
+        "131",
+        "71"
+      ],
+      "figures_rank": 0,
+      "top_score": null,
+      "corrected": false,
+      "confidence": null,
+      "queries": [
+        "What factors did HCLTech management identify as contributing to its EBIT margin improvement in Q2 FY2027?"
+      ],
+      "top5": [
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=85",
+        "data/pdfs/HCLTECH/FY2026_Q1_concall_transcript.pdf#page=10",
+        "data/pdfs/HCLTECH/FY2025_annual_report.pdf#page=11",
+        "data/pdfs/HCLTECH/FY2027_Q2_concall_transcript.pdf#page=2",
+        "data/pdfs/HCLTECH/FY2027_Q2_concall_transcript.pdf#page=13"
+      ]
+    },
+    {
+      "id": "N009",
+      "kind": "retrieval",
+      "question_type": "comparison",
+      "gold": "data/pdfs/TCS/FY2026_annual_report.pdf#page=55",
+      "rank": 11,
+      "doc_rank": 7,
+      "figures": [
+        "13.7"
+      ],
+      "figures_rank": 7,
+      "top_score": null,
+      "corrected": false,
+      "confidence": null,
+      "queries": [
+        "Between TCS and Infosys, which company reported a lower voluntary IT services attrition rate in FY2026, and what was the percentage-point difference?"
+      ],
+      "top5": [
+        "data/pdfs/INFY/FY2026_Q4_concall_transcript.pdf#page=5",
+        "data/pdfs/INFY/FY2027_Q2_concall_transcript.pdf#page=5",
+        "data/pdfs/INFY/FY2025_annual_report.pdf#page=71",
+        "data/pdfs/INFY/FY2025_annual_report.pdf#page=285",
+        "data/pdfs/INFY/FY2026_annual_report.pdf#page=145"
+      ]
+    },
+    {
+      "id": "N010",
+      "kind": "retrieval",
+      "question_type": "comparison",
+      "gold": "data/pdfs/HCLTECH/FY2027_Q2_concall_transcript.pdf#page=4",
+      "rank": null,
+      "doc_rank": 10,
+      "figures": [
+        "12.8"
+      ],
+      "figures_rank": 0,
+      "top_score": null,
+      "corrected": false,
+      "confidence": null,
+      "queries": [
+        "Compare HCLTech and Persistent Systems' LTM attrition rates in Q2 FY2027. Which company had lower attrition?"
+      ],
+      "top5": [
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=217",
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=135",
+        "data/pdfs/HCLTECH/FY2027_Q1_concall_transcript.pdf#page=5",
+        "data/pdfs/PERSISTENT/FY2026_Q4_concall_transcript.pdf#page=9",
+        "data/pdfs/HCLTECH/FY2025_annual_report.pdf#page=126"
+      ]
+    },
+    {
+      "id": "N011",
+      "kind": "retrieval",
+      "question_type": "comparison",
+      "gold": "data/pdfs/INFY/FY2027_Q2_concall_transcript.pdf#page=2",
+      "rank": 14,
+      "doc_rank": 2,
+      "figures": [
+        "29"
+      ],
+      "figures_rank": 2,
+      "top_score": null,
+      "corrected": false,
+      "confidence": null,
+      "queries": [
+        "In Q2 FY2027, Infosys reported sequential growth in its 'AI revenue' and HCLTech in its 'Advanced AI revenue'. Which grew faster sequentially?"
+      ],
+      "top5": [
+        "data/pdfs/HCLTECH/FY2027_Q2_concall_transcript.pdf#page=3",
+        "data/pdfs/INFY/FY2027_Q2_concall_transcript.pdf#page=4",
+        "data/pdfs/HCLTECH/FY2026_Q3_concall_transcript.pdf#page=4",
+        "data/pdfs/INFY/FY2026_Q2_concall_transcript.pdf#page=4",
+        "data/pdfs/HCLTECH/FY2027_Q1_concall_transcript.pdf#page=3"
+      ]
+    },
+    {
+      "id": "N012",
+      "kind": "retrieval",
+      "question_type": "calculation",
+      "gold": "data/pdfs/HCLTECH/FY2025_annual_report.pdf#page=337",
+      "rank": null,
+      "doc_rank": 3,
+      "figures": [
+        "66755",
+        "117055"
+      ],
+      "figures_rank": 15,
+      "top_score": null,
+      "corrected": false,
+      "confidence": null,
+      "queries": [
+        "Compare HCLTech and Infosys's consolidated employee benefits expenses as a percentage of revenue from operations in FY2025. Which company had the higher proportion?"
+      ],
+      "top5": [
+        "data/pdfs/INFY/FY2025_annual_report.pdf#page=328",
+        "data/pdfs/INFY/FY2025_annual_report.pdf#page=276",
+        "data/pdfs/HCLTECH/FY2025_annual_report.pdf#page=321",
+        "data/pdfs/INFY/FY2026_annual_report.pdf#page=337",
+        "data/pdfs/INFY/FY2026_annual_report.pdf#page=341"
+      ]
+    },
+    {
+      "id": "N013",
+      "kind": "retrieval",
+      "question_type": "trend",
+      "gold": "data/pdfs/PERSISTENT/FY2027_Q2_concall_transcript.pdf#page=7",
+      "rank": 2,
+      "doc_rank": 2,
+      "figures": [
+        "12.3",
+        "11.9"
+      ],
+      "figures_rank": 2,
+      "top_score": null,
+      "corrected": false,
+      "confidence": null,
+      "queries": [
+        "How did Persistent Systems' LTM attrition rate change between Q1 FY2027 and Q2 FY2027?"
+      ],
+      "top5": [
+        "data/pdfs/PERSISTENT/FY2027_Q1_concall_transcript.pdf#page=8",
+        "data/pdfs/PERSISTENT/FY2027_Q2_concall_transcript.pdf#page=7",
+        "data/pdfs/PERSISTENT/FY2026_Q1_concall_transcript.pdf#page=18",
+        "data/pdfs/PERSISTENT/FY2025_annual_report.pdf#page=327",
+        "data/pdfs/PERSISTENT/FY2026_Q2_concall_transcript.pdf#page=6"
+      ]
+    },
+    {
+      "id": "N014",
+      "kind": "retrieval",
+      "question_type": "trend",
+      "gold": "data/pdfs/INFY/FY2027_Q2_concall_transcript.pdf#page=5",
+      "rank": 1,
+      "doc_rank": 1,
+      "figures": [
+        "13",
+        "12.7"
+      ],
+      "figures_rank": 1,
+      "top_score": null,
+      "corrected": false,
+      "confidence": null,
+      "queries": [
+        "How did Infosys's employee attrition rate change between Q1 FY2027 and Q2 FY2027?"
+      ],
+      "top5": [
+        "data/pdfs/INFY/FY2027_Q2_concall_transcript.pdf#page=5",
+        "data/pdfs/INFY/FY2027_Q1_concall_transcript.pdf#page=7",
+        "data/pdfs/INFY/FY2026_Q2_concall_transcript.pdf#page=4",
+        "data/pdfs/INFY/FY2027_Q1_concall_transcript.pdf#page=10",
+        "data/pdfs/INFY/FY2025_annual_report.pdf#page=135"
+      ]
+    },
+    {
+      "id": "N016",
+      "kind": "retrieval",
+      "question_type": "calculation",
+      "gold": "data/pdfs/HCLTECH/FY2025_annual_report.pdf#page=337",
+      "rank": 3,
+      "doc_rank": 2,
+      "figures": [
+        "66755",
+        "117055"
+      ],
+      "figures_rank": 3,
+      "top_score": null,
+      "corrected": false,
+      "confidence": null,
+      "queries": [
+        "What percentage of HCLTech's consolidated FY2025 revenue from operations was spent on employee benefits expenses?"
+      ],
+      "top5": [
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=245",
+        "data/pdfs/HCLTECH/FY2025_annual_report.pdf#page=321",
+        "data/pdfs/HCLTECH/FY2025_annual_report.pdf#page=337",
+        "data/pdfs/HCLTECH/FY2025_annual_report.pdf#page=374",
+        "data/pdfs/HCLTECH/FY2025_annual_report.pdf#page=106"
+      ]
+    },
+    {
+      "id": "N018",
+      "kind": "retrieval",
+      "question_type": "calculation",
+      "gold": "data/pdfs/HCLTECH/FY2025_annual_report.pdf#page=337",
+      "rank": 5,
+      "doc_rank": 1,
+      "figures": [
+        "17399",
+        "117055"
+      ],
+      "figures_rank": 6,
+      "top_score": null,
+      "corrected": false,
+      "confidence": null,
+      "queries": [
+        "What was HCLTech's consolidated profit-after-tax margin in FY2025?"
+      ],
+      "top5": [
+        "data/pdfs/HCLTECH/FY2025_annual_report.pdf#page=11",
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=83",
+        "data/pdfs/HCLTECH/FY2025_annual_report.pdf#page=375",
+        "data/pdfs/HCLTECH/FY2025_annual_report.pdf#page=79",
+        "data/pdfs/HCLTECH/FY2025_annual_report.pdf#page=337"
+      ]
+    },
+    {
+      "id": "N019",
+      "kind": "retrieval",
+      "question_type": "management_commentary",
+      "gold": "data/pdfs/HCLTECH/FY2027_Q2_concall_transcript.pdf#page=4",
+      "rank": 1,
+      "doc_rank": 1,
+      "figures": [
+        "3.3",
+        "27",
+        "35",
+        "18.2"
+      ],
+      "figures_rank": 1,
+      "top_score": null,
+      "corrected": false,
+      "confidence": null,
+      "queries": [
+        "How did HCLTech's deal bookings and EBIT margin perform in Q2 FY2027, and what role did Advanced AI play in management's explanation?"
+      ],
+      "top5": [
+        "data/pdfs/HCLTECH/FY2027_Q2_concall_transcript.pdf#page=4",
+        "data/pdfs/HCLTECH/FY2027_Q2_concall_transcript.pdf#page=8",
+        "data/pdfs/HCLTECH/FY2027_Q2_concall_transcript.pdf#page=3",
+        "data/pdfs/HCLTECH/FY2027_Q2_concall_transcript.pdf#page=11",
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=85"
+      ]
+    },
+    {
+      "id": "N021",
+      "kind": "coverage",
+      "pass": true,
+      "status": "no_documents",
+      "reasons": [
+        "FinSight has financial and governance data for Coforge but no annual reports or call transcripts, so it cannot answer document or management-commentary questions about it."
+      ]
+    }
+  ]
+}

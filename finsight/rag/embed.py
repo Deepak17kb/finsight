@@ -8,12 +8,16 @@ stays verbatim for citation.
 
 from __future__ import annotations
 
+import os
 from functools import lru_cache
 
 import numpy as np
 from sqlalchemy import Connection, text
 
-EMBED_MODEL = "BAAI/bge-small-en-v1.5"
+BASE_EMBED_MODEL = "BAAI/bge-small-en-v1.5"
+# A fine-tuned copy (Phase 3) can be selected with FINSIGHT_EMBED_MODEL=<path>; re-embed the index after switching
+# (scripts/build_doc_index.py re-embeds every chunk whose embed_model differs).
+EMBED_MODEL = os.getenv("FINSIGHT_EMBED_MODEL", BASE_EMBED_MODEL)
 QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
 DIM = 384
 
