@@ -55,12 +55,29 @@ def excluded_pages() -> set[tuple[str, int]]:
     return out
 
 
+def load_done(path: Path = OUT) -> list[dict]:
+    """Pairs already written. A run killed mid-write can leave a half line at the end: drop it (and
+    truncate the file to the last complete line) so the next run resumes cleanly, without duplicates."""
+    if not path.exists():
+        return []
+    raw = path.read_text(encoding="utf-8")
+    lines = raw.splitlines()
+    if lines and not raw.endswith("\n"):          # complete or not, the next append must start on a new line
+        try:
+            json.loads(lines[-1])
+        except json.JSONDecodeError:
+            print("dropping a half-written last line from an interrupted run")
+            lines = lines[:-1]
+        path.write_text("".join(x + "\n" for x in lines), encoding="utf-8", newline="\n")
+    return [json.loads(x) for x in lines]
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=1000)
     args = ap.parse_args()
     banned = excluded_pages()
-    done = [json.loads(x) for x in OUT.read_text(encoding="utf-8").splitlines()] if OUT.exists() else []
+    done = load_done()
     used = {d["chunk_id"] for d in done}
     rng = random.Random(SEED)
     with get_engine().connect() as c:

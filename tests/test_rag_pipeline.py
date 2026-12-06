@@ -188,3 +188,19 @@ def test_embedder_training_pairs_avoid_eval_and_dev_pages():
     dev = {json.loads(x)["question"].strip().lower()
            for x in (ROOT / "eval" / "dev" / "synthetic_questions.jsonl").read_text(encoding="utf-8").splitlines()}
     assert not [p for p in pairs if p["question"].strip().lower() in dev]
+    assert len({p["chunk_id"] for p in pairs}) == len(pairs)          # no chunk used twice (resume safety)
+
+
+def test_embedder_pairs_resume_after_interrupted_write(tmp_path):
+    """A run killed mid-write leaves a half line; the next run drops it and appends on a fresh line."""
+    spec2 = importlib.util.spec_from_file_location("make_embed_train", ROOT / "scripts" / "make_embed_train.py")
+    mod = importlib.util.module_from_spec(spec2)
+    spec2.loader.exec_module(mod)
+    f = tmp_path / "pairs.jsonl"
+    f.write_text('{"chunk_id": 1}\n{"chunk_id": 2}\n{"chunk_', encoding="utf-8")
+    assert [d["chunk_id"] for d in mod.load_done(f)] == [1, 2]
+    assert f.read_text(encoding="utf-8") == '{"chunk_id": 1}\n{"chunk_id": 2}\n'
+    f.write_text('{"chunk_id": 1}', encoding="utf-8")                  # complete line, no newline
+    assert [d["chunk_id"] for d in mod.load_done(f)] == [1]
+    assert f.read_text(encoding="utf-8").endswith("\n")
+    assert mod.load_done(tmp_path / "missing.jsonl") == []

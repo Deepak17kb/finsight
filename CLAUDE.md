@@ -353,5 +353,13 @@ For each phase: short plan → implement → `pytest` → run on real data → u
   - **First held-out score of the current RAG on `questions_new.csv`** (16 page-cited rows; database rows skipped by `run_eval.py` now): hybrid+rerank recall@5 **0.75** (CI 0.51-0.90), figures@5 0.94, doc@5 1.00; hybrid 0.56.
   - **Embedder + reranker fine-tunes in progress:** `scripts/make_embed_train.py` (qwen3:4b `/no_think`, 1,000 synthetic pairs to `data/labels/embed_pairs.jsonl`, eval pages +-1 and dev pages excluded, tested), `scripts/train_embedder.py` (MNRL + hard negative, epoch chosen on dev recall@5), `scripts/train_reranker.py` (LoRA via PEFT, 1.5 GB GPU, epoch chosen on dev nDCG@10). Fine-tuned models are switched in with `FINSIGHT_EMBED_MODEL` / `FINSIGHT_RERANK_MODEL` (embedder needs a re-embed of the index). Adopt only if the dev set improves by >= 0.02 recall@5 through the full pipeline (same rule as Phase 2), then score the held-out set once.
   - Ops: the session scratchpad can be wiped mid-run; long-run logs go to `data/cache/logs/`.
+- 2026-12-07 (paused for a laptop shutdown; **resume here**):
+  - **Pair generation is complete:** 1,000/1,000 pairs in `data/labels/embed_pairs.jsonl` (committed). Split: 400 transcript text, 350 AR text, 250 AR table; 1,000 distinct chunks; 6 question texts repeat across different chunks. The overlap test passes, and **163 tests passed** before the pause.
+  - **Resume-safe:** `make_embed_train.py` skips chunks it has used and fills only the missing per-type quota. A re-run with `--n 1000` adds 0. `load_done()` drops a half-written last line from an interrupted run (tested). For more pairs, run with a larger `--n`.
+  - **Not started yet:** the embedder and reranker training. Next steps, in order:
+    1. `scripts/train_embedder.py` (3 epochs) and `scripts/train_reranker.py` (2 epochs), with logs in `data/cache/logs/`. Start Docker first; Ollama is not needed.
+    2. Apply the adoption rule on the dev set through the full pipeline (≥ +0.02 recall@5). The embedder needs a re-embed with `FINSIGHT_EMBED_MODEL`, and must be re-embedded back to base if it is not adopted.
+    3. Only if a model is adopted: `eval/run_eval.py --questions eval/questions_new.csv --config hybrid+rerank --no-readme`, run **once**.
+    4. Write up README + this status, then commit and push.
 - Ops 2026-11-30: Docker Desktop and Ollama were both down at the start of the session and had to be started by hand.
 - Ollama note: `qwen3:4b` ignores `"think": false` and returns `<think>…</think>` text, so strip it in the LLM client (or use an instruct-only variant).
