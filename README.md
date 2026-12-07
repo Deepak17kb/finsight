@@ -11,6 +11,9 @@ claim can't be verified. The full design is in [CLAUDE.md](CLAUDE.md).
 >   and the cited-answer stage run end to end. Results are in
 >   [Phase 2 results](#phase-2-results): retrieval is still weak, and 12 of 23
 >   answers were judged correct.
+> - **Phase 3 (models + fine-tuning) is in progress.** Prediction, anomaly, sentiment and
+>   retrieval fine-tunes are measured in [Phase 3 results](#phase-3-results). The fine-tuned
+>   reranker is now the default; the text-to-SQL fine-tune (Colab) is still to do.
 
 ## What works today
 
@@ -101,7 +104,7 @@ claim can't be verified. The full design is in [CLAUDE.md](CLAUDE.md).
     answer, never chunks from another company.
 - **Cited answers.** Code rejects a draft whose figures are not on a page it
   cites, does all arithmetic itself, and refuses after one failed retry.
-- **158 tests** on synthetic PDFs and data.
+- **166 tests** on synthetic PDFs and data.
 
 ## Phase 2 results
 
@@ -264,6 +267,64 @@ slightly helped accuracy and positives, and hurt negatives. Most chosen settings
 of the grid (12 epochs). The limit is data, not settings: there are only 28 negative examples.
 The saved model (`models/sentiment/`) uses lr 3e-5 and 12 epochs, chosen by 5-fold CV on all
 300 sentences. Sources: `eval/results/2026-12-06_sentiment.json` (v1), `2026-12-06_sentiment_nested.json` (v2).
+
+### Retrieval fine-tunes: embedder and reranker (2026-12-07)
+
+**Training data.** The local `qwen3:4b` (Apache-2.0) wrote 1,000 synthetic questions, each from one passage
+(`data/labels/embed_pairs.jsonl`; 400 transcript, 350 annual-report text, 250 table passages).
+- Every page cited by either eval set, the pages either side of it, and every development-set page were
+  excluded. A test checks this.
+- A hand-check of 20 random pairs found 13 good, 2 weak and 5 with a wrong premise. For example, a subsidiary
+  table's share of net assets was read as revenue share. All 20 point to the right passage.
+  See `eval/results/2026-12-07_embed_pairs_handcheck.md`.
+
+**Training.** Both models were trained on the 6 GB laptop GPU, and the best epoch was chosen on the development set.
+- **Embedder:** full fine-tune of bge-small with in-batch negatives plus one mined hard negative. 3 epochs, ~1.5 h.
+- **Reranker:** LoRA (r = 16) on bge-reranker-base. Each question is trained against 3 hard negatives from the
+  hybrid search. 2 epochs.
+
+**Adoption rule, fixed before training:** a model is adopted only if recall@5 on the development set rises by at
+least 0.02 through the full `hybrid+rerank` pipeline. The held-out `eval/questions_new.csv` is then scored once.
+
+Development set (150 questions, full pipeline, recall@5). These are **not** eval results: the questions come from
+the same generator as the training data.
+
+| `hybrid+rerank` | base reranker | tuned reranker |
+|---|---|---|
+| base embedder | 0.833 | **0.927** (+0.094) |
+| tuned embedder | 0.840 (+0.007) | 0.940 (+0.013 over the cell above) |
+
+- **Reranker: adopted.** It is now the default when `models/bge-reranker-finsight/` exists; `FINSIGHT_RERANK_MODEL`
+  overrides it. Every result file records which reranker it used.
+- **Embedder: not adopted.** Alone it lifts dense recall@5 on the development set from 0.61 to 0.81. Through the
+  full pipeline, though, it adds less than 0.02, and on the held-out questions it gains nothing (see below).
+
+Held-out `questions_new.csv` (16 page-cited questions written by Deepak, scored once; `run_eval.py`, strict page match):
+
+| `hybrid+rerank` | recall@1 | recall@5 (95% CI) | MRR@20 | figures@5 | doc@5 |
+|---|---|---|---|---|---|
+| base reranker (2026-12-06) | 0.50 | 0.75 (0.51–0.90) | 0.62 | 0.94 | 1.00 |
+| **tuned reranker** | **0.63** | **0.94** (0.72–0.99) | **0.77** | 0.94 | 1.00 |
+
+- **Where the gain comes from.** The three calculation questions moved from ranks 9, 6 and 7 to ranks 1, 2 and 2.
+  Two more questions moved up inside the top 5, and none got worse.
+- **The remaining miss** is a lookup whose page is not among the top 20 candidates at all. That is a first-stage
+  problem the reranker cannot fix.
+- **The sample is small.** With n = 16 the intervals overlap, so this is encouraging rather than conclusive.
+- **Embedder on the same 16 questions** (dense only, measured by the training script): recall@5 0.50 before and
+  after, and recall@1 dropped from 0.31 to 0.25. The development-set gain came mostly from learning the
+  generator's question style.
+
+**Side effect: a better abstention signal.** The development questions were also asked of the wrong company.
+- With the base reranker, 84 of 150 still got a best-passage score above 0.9, so the score was useless for abstention.
+- With the tuned reranker, only 5 of 150 did, and 139 of 150 scored below the existing 0.50 "low confidence"
+  threshold.
+- The cost is 9 of 150 right-company questions also scoring below 0.50 (2 with the base model).
+- The 0.90 / 0.50 thresholds were left unchanged. The corrective rung has not been re-scored with the new reranker.
+
+Sources: `eval/results/2026-12-07_embedder.json`, `2026-12-07_reranker.json`,
+`2026-12-07_hybrid+rerank_chunker3_questions_new_bge-reranker-finsight.json`, `eval/dev/results.json`
+(keys tagged `@bge-…`).
 
 ## Setup (Windows)
 

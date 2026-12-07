@@ -9,13 +9,26 @@ from __future__ import annotations
 
 import os
 from functools import lru_cache
+from pathlib import Path
 
 from finsight.rag.embed import passage_text
 from finsight.rag.retrieval import Hit
 
+ROOT = Path(__file__).resolve().parents[2]
 BASE_RERANK_MODEL = "BAAI/bge-reranker-base"
-RERANK_MODEL = os.getenv("FINSIGHT_RERANK_MODEL", BASE_RERANK_MODEL)    # a fine-tuned copy can be selected (Phase 3)
+# Phase 3: the LoRA fine-tune (scripts/train_reranker.py) passed the dev-set adoption rule (recall@5 0.833 -> 0.927)
+# and is the default when its files exist. models/ is not in git: without them, the base model is used, and every
+# result file records which one (rerank_model). FINSIGHT_RERANK_MODEL overrides both (e.g. =BAAI/bge-reranker-base).
+TUNED_RERANK_MODEL = "models/bge-reranker-finsight"
+RERANK_MODEL = os.getenv("FINSIGHT_RERANK_MODEL") or (
+    TUNED_RERANK_MODEL if (ROOT / TUNED_RERANK_MODEL / "model.safetensors").exists() else BASE_RERANK_MODEL)
 MAX_LENGTH = 512
+
+
+def _location(name: str) -> str:
+    """A path relative to the repo (as stored in results) or a Hugging Face model id."""
+    local = ROOT / name
+    return str(local) if local.exists() else name
 
 
 @lru_cache(maxsize=1)
@@ -24,7 +37,7 @@ def get_reranker():
     from sentence_transformers import CrossEncoder
 
     cuda = torch.cuda.is_available()
-    return CrossEncoder(RERANK_MODEL, max_length=MAX_LENGTH, device="cuda" if cuda else "cpu",
+    return CrossEncoder(_location(RERANK_MODEL), max_length=MAX_LENGTH, device="cuda" if cuda else "cpu",
                         model_kwargs={"dtype": torch.float16} if cuda else {})
 
 

@@ -48,9 +48,10 @@ from sqlalchemy import text as sql  # noqa: E402
 
 from finsight.db import get_engine  # noqa: E402
 from finsight.rag.chunking import CHUNKER_VERSION  # noqa: E402
-from finsight.rag.embed import EMBED_MODEL  # noqa: E402
+from finsight.rag.embed import BASE_EMBED_MODEL, EMBED_MODEL  # noqa: E402
 from finsight.rag.figures import figure_set, figures, found  # noqa: E402
 from finsight.rag.pipeline import CONFIGS, RagConfig, run  # noqa: E402
+from finsight.rag.rerank import BASE_RERANK_MODEL, RERANK_MODEL  # noqa: E402
 
 KS = (1, 3, 5, 10, 20)
 DEPTH = 20
@@ -178,12 +179,13 @@ def main() -> int:
         with get_engine().connect() as conn:
             out = score(conn, rows, CONFIGS[name])
         out = {"config": CONFIGS[name].model_dump(), "date": date.today().isoformat(), "git_commit": commit,
-               "chunker_version": CHUNKER_VERSION, "embed_model": EMBED_MODEL, "routing": "oracle (row symbol)",
+               "chunker_version": CHUNKER_VERSION, "embed_model": EMBED_MODEL, "rerank_model": RERANK_MODEL, "routing": "oracle (row symbol)",
                "questions_file": Path(args.questions).name, **out}
         res_dir = ROOT / "eval" / "results"
         res_dir.mkdir(exist_ok=True)
         qtag = "" if Path(args.questions).name == "questions.csv" else "_" + Path(args.questions).stem
-        etag = "" if EMBED_MODEL == "BAAI/bge-small-en-v1.5" else "_" + Path(EMBED_MODEL).name
+        etag = "" if EMBED_MODEL == BASE_EMBED_MODEL else "_" + Path(EMBED_MODEL).name
+        etag += "" if RERANK_MODEL == BASE_RERANK_MODEL else "_" + Path(RERANK_MODEL).name
         path = res_dir / f"{out['date']}_{re.sub(r'[^A-Za-z0-9_+-]', '_', name)}_chunker{CHUNKER_VERSION}{qtag}{etag}.json"
         path.write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8", newline="\n")
         m = out["metrics"]

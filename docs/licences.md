@@ -42,6 +42,8 @@ These are a reading of the pages, not legal advice.
 |---|---|---|
 | `ProsusAI/finbert` | **CC BY-NC-SA 4.0: non-commercial use only**, and share-alike. Parts of its training data carry their own terms. | Do not build the sentiment model on it: the result would inherit the restriction. Use a permissively licensed base (check it first) with Deepak's own labels; FinBERT may only be a comparison baseline. |
 | `microsoft/deberta-v3-small` (sentiment base) | MIT (confirmed from the Hugging Face model metadata, 2026-12-06) | Used for the sentiment classifier. Its training labels were written by Claude (Anthropic); stated in the README. |
+| `models/bge-reranker-finsight` (LoRA fine-tune of `BAAI/bge-reranker-base`, 2026-12-07) | Derivative of an MIT model, trained on questions written by `qwen3:4b` (Apache-2.0) over the companies' public PDFs. PEFT is Apache-2.0. | **Adopted as the default reranker.** Kept out of git (`models/`) because it is a 1 GB binary. If it is ever published, keep the MIT notice and say it was trained on synthetic questions. |
+| `models/bge-small-finsight` (fine-tune of `BAAI/bge-small-en-v1.5`, 2026-12-07) | Same as above (MIT base, qwen3-written questions). | Not adopted (failed the dev-set rule); kept locally for reference only. |
 
 ## Still to check
 

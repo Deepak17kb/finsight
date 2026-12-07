@@ -340,3 +340,15 @@ def test_retrieval_as_of_hides_documents_not_yet_public(conn, tmp_path):
     for method in ("dense", "bm25", "hybrid"):
         before = retrieve(conn, "widgets", ["TCS"], as_of=date(known.year - 1, 1, 1), method=method, embed=fake_embed)
         assert before.status == "ok" and not before.hits
+
+
+@pytest.mark.db
+def test_dense_search_refuses_an_index_from_another_embedder(conn, tmp_path):
+    """Chunks embedded with model 'test' must not be searched with the real query embedder."""
+    from finsight.rag.retrieval import IndexModelMismatch
+
+    _load(conn, _report(tmp_path / "TCS" / "FY2026_annual_report.pdf", pages=1))
+    for method in ("dense", "hybrid"):
+        with pytest.raises(IndexModelMismatch):
+            retrieve(conn, "widgets", ["TCS"], method=method)
+    assert retrieve(conn, "widgets", ["TCS"], method="bm25").status == "ok"        # BM25 needs no vectors

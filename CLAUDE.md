@@ -356,10 +356,22 @@ For each phase: short plan → implement → `pytest` → run on real data → u
 - 2026-12-07 (paused for a laptop shutdown; **resume here**):
   - **Pair generation is complete:** 1,000/1,000 pairs in `data/labels/embed_pairs.jsonl` (committed). Split: 400 transcript text, 350 AR text, 250 AR table; 1,000 distinct chunks; 6 question texts repeat across different chunks. The overlap test passes, and **163 tests passed** before the pause.
   - **Resume-safe:** `make_embed_train.py` skips chunks it has used and fills only the missing per-type quota. A re-run with `--n 1000` adds 0. `load_done()` drops a half-written last line from an interrupted run (tested). For more pairs, run with a larger `--n`.
-  - **Not started yet:** the embedder and reranker training. Next steps, in order:
-    1. `scripts/train_embedder.py` (3 epochs) and `scripts/train_reranker.py` (2 epochs), with logs in `data/cache/logs/`. Start Docker first; Ollama is not needed.
-    2. Apply the adoption rule on the dev set through the full pipeline (≥ +0.02 recall@5). The embedder needs a re-embed with `FINSIGHT_EMBED_MODEL`, and must be re-embedded back to base if it is not adopted.
-    3. Only if a model is adopted: `eval/run_eval.py --questions eval/questions_new.csv --config hybrid+rerank --no-readme`, run **once**.
-    4. Write up README + this status, then commit and push.
+  - (The training steps listed at this pause were completed in the next entry.)
+- 2026-12-07 (Phase 3, **embedder + reranker fine-tunes done**; ADR-010, README "Retrieval fine-tunes"):
+  - **Reranker (LoRA on bge-reranker-base): ADOPTED.** Full-pipeline dev recall@5 0.833 → 0.927.
+    - Held-out `questions_new`, scored once: recall@5 **0.75 → 0.94** (CI 0.72–0.99), MRR 0.62 → 0.77. The three calculation questions moved into the top 3.
+    - Default whenever `models/bge-reranker-finsight/` exists (1.1 GB, gitignored). Override with `FINSIGHT_RERANK_MODEL`.
+  - **Embedder (bge-small full fine-tune): NOT adopted.** Dense dev recall@5 0.61 → 0.81, but through the pipeline only +0.007 (base reranker) or +0.013 (tuned reranker).
+    - Dense held-out recall@5 unchanged at 0.50, so the gain was the generator's question style.
+    - The index was re-embedded back to base (verified: dense dev 0.607 again). The model stays in `models/bge-small-finsight/` for reference.
+  - **Tuned reranker as an abstention signal:** wrong-company dev questions scoring ≥ 0.9 fell from 84/150 to 5/150, and 139/150 now fall below 0.50 (right-company: 9/150 below 0.50).
+    - The 0.90 / 0.50 thresholds were kept. The corrective rung has **not** been re-scored with the new reranker; re-check before Phase 5 relies on it.
+  - **Pair hand-check (20):** 13 good, 2 weak, 5 wrong premise (e.g. subsidiary net-asset share read as revenue). File: `eval/results/2026-12-07_embed_pairs_handcheck.md`.
+  - **Code changes:**
+    - `IndexModelMismatch` guard in `retrieval.search`;
+    - `run_dev.py` / `run_eval.py` tag results by non-base models (`@bge-…` keys, `_bge-…` file names) and record `rerank_model`;
+    - `scripts/make_embed_train.load_done()` is resume-safe.
+  - **166 tests pass.**
+  - **Phase 3 remaining:** the text-to-SQL QLoRA notebook (Colab; Deepak runs it), and model cards are optional (Phase 7). Optional data: the Paytm Q3 FY23 results PDF (closes the 14 open flags) and the Paytm Q2 FY27 results PDF (restores 3 `questions_new` rows).
 - Ops 2026-11-30: Docker Desktop and Ollama were both down at the start of the session and had to be started by hand.
 - Ollama note: `qwen3:4b` ignores `"think": false` and returns `<think>…</think>` text, so strip it in the LLM client (or use an instruct-only variant).

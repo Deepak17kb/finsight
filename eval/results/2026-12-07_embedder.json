@@ -1,0 +1,77 @@
+{
+  "date": "2026-12-07",
+  "commit": "682b602",
+  "base_model": "BAAI/bge-small-en-v1.5",
+  "train_pairs": 1000,
+  "hyperparameters": {
+    "lr": 2e-05,
+    "batch": 32,
+    "warmup": 0.1,
+    "scale": 20.0,
+    "max_len": 512,
+    "seed": 0,
+    "neg_from": 3,
+    "neg_to": 30
+  },
+  "epochs_run": 3,
+  "selection": "best development-set recall@5 over epochs (0 = keep the base model)",
+  "per_epoch_dev": [
+    {
+      "epoch": 1,
+      "n": 150,
+      "recall@1": 0.533,
+      "recall@5": 0.787,
+      "recall@20": 0.933,
+      "mrr@20": 0.647
+    },
+    {
+      "epoch": 2,
+      "n": 150,
+      "recall@1": 0.567,
+      "recall@5": 0.793,
+      "recall@20": 0.947,
+      "mrr@20": 0.673
+    },
+    {
+      "epoch": 3,
+      "n": 150,
+      "recall@1": 0.593,
+      "recall@5": 0.807,
+      "recall@20": 0.953,
+      "mrr@20": 0.691
+    }
+  ],
+  "chosen_epoch": 3,
+  "before": {
+    "dev": {
+      "n": 150,
+      "recall@1": 0.34,
+      "recall@5": 0.607,
+      "recall@20": 0.787,
+      "mrr@20": 0.451
+    },
+    "heldout_new": {
+      "n": 16,
+      "recall@1": 0.312,
+      "recall@5": 0.5,
+      "recall@20": 0.75,
+      "mrr@20": 0.374
+    }
+  },
+  "after": {
+    "dev": {
+      "n": 150,
+      "recall@1": 0.593,
+      "recall@5": 0.807,
+      "recall@20": 0.953,
+      "mrr@20": 0.691
+    },
+    "heldout_new": {
+      "n": 16,
+      "recall@1": 0.25,
+      "recall@5": 0.5,
+      "recall@20": 0.688,
+      "mrr@20": 0.353
+    }
+  }
+}

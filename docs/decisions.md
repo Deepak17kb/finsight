@@ -464,3 +464,37 @@ flatter them; new questions are needed):
 
 **Judge.** It is now given the reference's unit and period. The first grading
 (without them) is kept as `..._judge-v1.json`.
+
+## ADR-010: Fine-tuned reranker becomes the default; fine-tuned embedder rejected (Phase 3, 2026-12-07)
+
+**Context.** Phase 3 asks for an embedding fine-tune and a reranker fine-tune, each measured before and after.
+The training data is 1,000 questions written by `qwen3:4b`, one per passage. The development set came from the
+same generator, so it favours whatever learns that generator's style.
+
+**Rule, fixed before training.** A model is adopted only if development-set recall@5 rises by at least 0.02
+through the full `hybrid+rerank` pipeline. `eval/questions_new.csv` is then scored once. (This is the rule used
+for the Phase 2 rungs.)
+
+**Decision.**
+- **Reranker (LoRA r = 16 on bge-reranker-base): adopted.**
+  - Development set: recall@5 0.833 → 0.927.
+  - Held-out set: recall@5 0.75 → 0.94 and MRR 0.62 → 0.77.
+  - It is the default when `models/bge-reranker-finsight/` exists. Otherwise the base model is used.
+    `FINSIGHT_RERANK_MODEL` overrides either.
+  - Results record `rerank_model` with a repo-relative name, never a local absolute path.
+- **Embedder (full fine-tune of bge-small): rejected.**
+  - Through the full pipeline it adds +0.007 with the base reranker and +0.013 with the tuned one.
+  - Dense recall@5 on the held-out questions is unchanged (0.50).
+  - The index stays on the base embedder.
+- **Index guard.** Dense and hybrid search now refuse to run when the stored vectors come from a different
+  embedder than the query (`IndexModelMismatch`). Switching `FINSIGHT_EMBED_MODEL` without re-embedding used to
+  return poor results with no error.
+
+**Consequences.**
+- The tuned reranker's scores separate right-company from wrong-company questions far better. On the development
+  set, wrong-company questions scoring ≥ 0.9 fell from 84 to 5 of 150. That makes the score useful for Phase 5
+  abstention.
+- The corrective thresholds (0.90 / 0.50) were kept and that rung has not been re-scored with the new reranker.
+  Re-check both before relying on them.
+- A fresh clone without `models/` silently runs the base reranker. Every result file records which reranker
+  was used.

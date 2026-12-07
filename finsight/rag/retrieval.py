@@ -15,7 +15,7 @@ from typing import Callable, Literal
 from pydantic import BaseModel
 from sqlalchemy import Connection, text
 
-from finsight.rag.embed import embed_query, to_pgvector
+from finsight.rag.embed import EMBED_MODEL, embed_query, to_pgvector
 
 Method = Literal["dense", "bm25", "hybrid"]
 RRF_K = 60          # standard RRF constant (Cormack et al. 2009); not tuned
@@ -139,10 +139,35 @@ def split_coverage(conn: Connection, symbols: list[str] | None) -> tuple[list[st
             [NoDocuments(symbol=s, reason=no_documents_reason(cos[s][0])) for s in symbols if not cos[s][1]])
 
 
+class IndexModelMismatch(RuntimeError):
+    """The stored vectors come from a different embedder than the one embedding the query."""
+
+
+_INDEX_CHECKED: set[tuple[str | None, str]] = set()
+
+
+def check_index_model(conn: Connection, model: str = EMBED_MODEL) -> None:
+    """Dense search is meaningless if the index was embedded with another model (e.g. FINSIGHT_EMBED_MODEL was
+    switched without re-embedding). A passing check is remembered per process, database and model."""
+    key = (conn.engine.url.database, model)
+    if key in _INDEX_CHECKED:
+        return
+    rows = conn.execute(text("SELECT embed_model, count(*) AS n FROM rag_chunks WHERE embedding IS NOT NULL GROUP BY 1")).all()
+    other = [r for r in rows if r.embed_model != model]
+    if other:
+        found = ", ".join(f"{r.embed_model}: {r.n}" for r in other)
+        raise IndexModelMismatch(f"query model is {model}, but chunks were embedded with {found}; "
+                                 "re-embed the index (scripts/build_doc_index.py) or unset FINSIGHT_EMBED_MODEL")
+    if rows:                                  # an empty index proves nothing yet
+        _INDEX_CHECKED.add(key)
+
+
 def search(conn: Connection, query: str, symbols: list[str], *, k: int, method: Method, as_of: date | None = None,
            doc_types: list[str] | None = None, embed: Callable[[str], object] = embed_query) -> list[dict]:
     """Ranked rows for one query over covered ``symbols`` (callers must have checked coverage)."""
     where, params = _filters(symbols, as_of, doc_types)
+    if method in ("dense", "hybrid") and embed is embed_query:
+        check_index_model(conn)
     if method == "dense":
         return _dense(conn, embed(query), where, params, k)
     if method == "bm25":

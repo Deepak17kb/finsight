@@ -17,10 +17,15 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from finsight.db import get_engine  # noqa: E402
+from finsight.rag.embed import BASE_EMBED_MODEL, EMBED_MODEL  # noqa: E402
 from finsight.rag.pipeline import CONFIGS, run  # noqa: E402
+from finsight.rag.rerank import BASE_RERANK_MODEL, RERANK_MODEL  # noqa: E402
 
 DEV = ROOT / "eval" / "dev" / "synthetic_questions.jsonl"
 OUT = ROOT / "eval" / "dev" / "results.json"
+# Results with a fine-tuned embedder/reranker are stored under "<config>@<model dir>", next to the base ones.
+TAG = "".join("@" + Path(m).name for m, b in ((EMBED_MODEL, BASE_EMBED_MODEL), (RERANK_MODEL, BASE_RERANK_MODEL))
+              if m != b)
 
 
 def load() -> list[dict]:
@@ -57,7 +62,8 @@ def main() -> int:
     with get_engine().connect() as conn:
         for name in args.configs:
             m = score(conn, rows, name)
-            saved[name] = m
+            m["embed_model"], m["rerank_model"] = EMBED_MODEL, RERANK_MODEL
+            saved[name + TAG] = m
             print({k: v for k, v in m.items() if k != "per_question"}, flush=True)
             OUT.write_text(json.dumps(saved, indent=1), encoding="utf-8", newline="\n")
         if args.negatives:
@@ -67,9 +73,9 @@ def main() -> int:
                 other = order[(order.index(r["symbol"]) + 2) % 5]
                 res = run(conn, r["question"], [other], CONFIGS["hybrid+rerank"], k=1)
                 neg.append(res.top_score or 0.0)
-            saved["negatives_top_score"] = [round(x, 4) for x in neg]
+            saved["negatives_top_score" + TAG] = [round(x, 4) for x in neg]
             OUT.write_text(json.dumps(saved, indent=1), encoding="utf-8", newline="\n")
-            pos = sorted(x["top"] for x in saved["hybrid+rerank"]["per_question"])
+            pos = sorted(x["top"] for x in saved["hybrid+rerank" + TAG]["per_question"])
             neg.sort()
             q = lambda xs, p: round(xs[min(len(xs) - 1, int(p * len(xs)))], 3)                    # noqa: E731
             print("top score, right company :", {p: q(pos, p) for p in (0.02, 0.05, 0.1, 0.25, 0.5, 0.75)})

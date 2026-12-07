@@ -204,3 +204,16 @@ def test_embedder_pairs_resume_after_interrupted_write(tmp_path):
     assert [d["chunk_id"] for d in mod.load_done(f)] == [1]
     assert f.read_text(encoding="utf-8").endswith("\n")
     assert mod.load_done(tmp_path / "missing.jsonl") == []
+
+
+def test_rerank_model_default_and_override(monkeypatch):
+    """The tuned reranker is the default only when its files exist; FINSIGHT_RERANK_MODEL overrides it."""
+    import finsight.rag.rerank as rr
+
+    monkeypatch.setenv("FINSIGHT_RERANK_MODEL", "BAAI/bge-reranker-base")
+    assert importlib.reload(rr).RERANK_MODEL == "BAAI/bge-reranker-base"
+    monkeypatch.delenv("FINSIGHT_RERANK_MODEL")
+    rr = importlib.reload(rr)
+    tuned = (rr.ROOT / rr.TUNED_RERANK_MODEL / "model.safetensors").exists()
+    assert rr.RERANK_MODEL == (rr.TUNED_RERANK_MODEL if tuned else rr.BASE_RERANK_MODEL)
+    assert not Path(rr.RERANK_MODEL).is_absolute()                 # results store a repo-relative name, not a local path
