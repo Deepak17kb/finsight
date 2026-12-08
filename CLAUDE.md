@@ -393,7 +393,7 @@ For each phase: short plan → implement → `pytest` → run on real data → u
     - 975 train / 146 dev template pairs, all executed, rule-5 company-years banned (tested);
     - `notebooks/text_to_sql_qlora.ipynb` (Qwen3-4B QLoRA, Unsloth) and `notebooks/Modelfile.finsight-sql`;
     - `eval/run_sql_eval.py` scores strict (exact rows) and lenient (`ANSWER_COLS`: the answer columns, set after reading Gemini's failures and before any fine-tune was scored) and has `--rescore`. Same 1,024-token budget for every model.
-    - Baselines, dev strict / lenient: Gemini **0.466 / 0.877**; base qwen3:4b still running at this commit (70/146 done: strict 0.06, lenient 0.26). Deepak's database questions: Gemini 2/4. N015 cannot be answered from the DB, which keeps Coforge's original FY25; N023 had a stray token.
+    - Baselines, dev strict / lenient: Gemini **0.466 / 0.877**; base qwen3:4b **0.11 / 0.30** (only 40% valid SQL: it reasons in prose and often runs out of tokens before any SQL). Deepak's database questions: Gemini 2/4. N015 cannot be answered from the DB, which keeps Coforge's original FY25; N023 had a stray token.
   - **Phase 4 engines** (README "Phase 4 results"):
     - event study;
     - governance red flags: 9 rules, the 9th checks related-party AOC-2 disclosures, and all 10 reports are clean;
@@ -407,3 +407,27 @@ For each phase: short plan → implement → `pytest` → run on real data → u
     - a bash heredoc turned `\b` into a backspace in Python regexes twice: write regex code with the Edit tool, or check with `grep -c $'\x08'`;
     - pandas stores a missing string as NaN, which is truthy.
   - 230 tests pass.
+- **2026-12-09: paused at Deepak's request. Resume here.**
+  - **First, start the services:** Docker Desktop, then Ollama.
+  - **State:**
+    - Phase 3 is done except the Colab run, which needs Deepak.
+    - Phase 4 is done except sizing promoter-group RPTs.
+    - All work is committed and pushed; the base-model SQL baseline is in the README and in `eval/results/`.
+  - **If an LLM eval run is ever interrupted:** re-run the same command. Every reply is cached in `data/cache/llm/`,
+    so finished questions replay instantly.
+  - **Next steps, in order:**
+    1. Phase 4 leftover (optional): size promoter-group RPTs from the related-party note tables.
+    2. **Phase 5, multi-agent system (Core):** LangGraph supervisor, Quant Agent (text-to-SQL on `quant`), Research
+       Agent (RAG), Model Agent (the Phase 3–4 engines as tools), Verifier, Writer, abstention from
+       `companies.doc_coverage`, audit trail. Give the Quant Agent its own non-superuser LOGIN role, because the app
+       connects as a superuser today (`finsight/quant/sql.py` docstring).
+    3. When Deepak has run the Colab notebook: copy the GGUF to `models/finsight-sql/`, run
+       `ollama create finsight-sql -f Modelfile.finsight-sql` from `notebooks/`, then
+       `eval/run_sql_eval.py --set dev --model ollama:finsight-sql` (adopt on the lenient dev score), and score
+       `--set eval` once.
+  - **Waiting on Deepak** (all optional except the Colab run):
+    1. Run `notebooks/text_to_sql_qlora.ipynb` on a free Colab T4 and copy the GGUF back.
+    2. About 20 blind eval questions, including numeric and governance ones: the SQL eval has only 4 database rows.
+    3. The Loughran–McDonald licence: is this project "academic use"? If yes, its lists can add a hedging signal.
+    4. Optionally, review the 450 sentiment labels Claude wrote.
+    5. Back up `models/` (gitignored, about 3 GB; the tuned reranker is the default).

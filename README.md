@@ -299,7 +299,7 @@ of the grid (12 epochs). The limit is data, not settings: there are only 28 nega
 The saved model (`models/sentiment/`) is trained on all 450 sentences, with settings chosen by 5-fold CV
 (lr 3e-5, 12 epochs; the CV score used for that choice, 0.76 macro F1, is optimistic because it chose the settings). Sources: `eval/results/2026-12-06_sentiment.json` (v1),
 `2026-12-06_sentiment_nested.json` (v2), `2026-12-08_sentiment_nested_extra.json` (v3),
-`2026-12-08_sentiment_final_extra.json` (saved model).
+`2026-12-09_sentiment_final_extra.json` (saved model).
 
 ### Retrieval fine-tunes: embedder and reranker (2026-12-07)
 
@@ -403,7 +403,11 @@ the same way. **The baseline numbers are below; the fine-tune itself has not bee
 | Model | Strict | Lenient | Valid SQL | Median seconds |
 |---|---|---|---|---|
 | Gemini (`gemini-flash-lite-latest`, free tier) | 0.47 | **0.88** | 0.99 | 7.7 |
-| Base Qwen3-4B (`qwen3:4b`, thinking off) | run in progress | | | |
+| Base Qwen3-4B (`qwen3:4b`, thinking off; the fine-tune's starting point) | 0.11 | 0.30 | 0.40 | 23 |
+
+- **Why the base model scores low:** it usually reasons in prose despite the instruction, and often runs out of tokens
+  before writing any SQL. 52 replies contained no runnable statement, 5 included SQL comments, and 30 were invalid
+  SQL. This is the gap the fine-tune is meant to close (source: `eval/results/2026-12-09_sql_dev_ollama-qwen3-4b.json`).
 
 - **Gemini's lenient misses:** it returns fractions where the gold returns percentages ("employee costs/revenue"),
   and it gets some promoter-holding changes wrong.
