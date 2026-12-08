@@ -99,14 +99,32 @@ def merge_fragments(tokens: list[tuple[float, float, str]], max_gap: float = 6.0
     return [(o[0], o[1]) for o in out]
 
 
-def page_rows(page: "pymupdf.Page", y_tol: float = 3.0, label_zone: float = 0.45) -> list[Row]:
+def own_space_words(page: "pymupdf.Page") -> list[tuple[float, float, float, float, str]]:
+    """Words split only at the PDF's own space characters (finsight.rag.layout.page_blocks), with x positions
+    interpolated inside each text fragment. PyMuPDF's default word reader splits at visual gaps instead, and
+    in TCS FY2026 that loses a digit ('2,71,423' read as '2,' '1,' '423')."""
+    from finsight.rag.layout import page_blocks
+
+    out = []
+    for b in page_blocks(page):
+        for ln in b.get("lines", []):
+            text = "".join(s["text"] for s in ln["spans"])
+            x0, y0, x1, y1 = ln["bbox"]
+            n = max(len(text), 1)
+            for m in re.finditer(r"\S+", text):
+                out.append((x0 + (x1 - x0) * m.start() / n, y0, x0 + (x1 - x0) * m.end() / n, y1, m.group()))
+    return out
+
+
+def page_rows(page: "pymupdf.Page", y_tol: float = 3.0, label_zone: float = 0.45, own_spaces: bool = False) -> list[Row]:
     """Rebuild table rows. Tokens left of ``label_zone`` x page width are always label text
-    (so a dash in 'share- Basic' is not read as a number)."""
+    (so a dash in 'share- Basic' is not read as a number). ``own_spaces``: split words at the PDF's own
+    spaces rather than at visual gaps (used to re-read figures the gap reader damaged)."""
     x_split = page.rect.width * label_zone
     # Some PDFs fake bold by drawing every word twice, offset by a fraction of a point: keep one.
     kept: dict[str, list[tuple[float, float]]] = {}
     unique = []
-    for w in page.get_text("words"):
+    for w in (own_space_words(page) if own_spaces else page.get_text("words")):
         spots = kept.setdefault(w[4], [])
         if any(abs(w[0] - x) < 2 and abs(w[1] - y) < 2 for x, y in spots):
             continue
@@ -155,9 +173,13 @@ class Extracted:
 _PRE_EXCEPTIONAL = re.compile(rf"^{_PL}beforeexceptionalitems?andtax")
 
 
-def extract_from_page(page: "pymupdf.Page", continuation: "pymupdf.Page | None" = None) -> Extracted | None:
+def extract_from_page(page: "pymupdf.Page", continuation: "pymupdf.Page | None" = None,
+                      own_spaces: bool = False) -> Extracted | None:
     """Extract one statement page. ``continuation`` (the next page) is scanned only for
-    owner-attributable profit and EPS, which some reports print overleaf."""
+    owner-attributable profit and EPS, which some reports print overleaf.
+
+    A figure that comes out malformed is re-read once from the PDF's own spaces; it is used only if
+    that reading is well formed, otherwise it stays absent (never guessed)."""
     unit = detect_unit(page.get_text())
     if unit is None:
         return None
@@ -206,13 +228,21 @@ def extract_from_page(page: "pymupdf.Page", continuation: "pymupdf.Page | None" 
             elif "diluted" in compact and "eps_diluted" not in done:
                 put("eps_diluted", cur, prev)
 
-    scan(page_rows(page), tail_only=False)
+    scan(page_rows(page, own_spaces=own_spaces), tail_only=False)
     if continuation is not None and ("eps_basic" not in ex.current or "net_profit_owners" not in ex.current):
         if detect_unit(continuation.get_text()) in (unit, None):
-            scan(page_rows(continuation)[:40], tail_only=True)
+            scan(page_rows(continuation, own_spaces=own_spaces)[:40], tail_only=True)
     # No "profit before tax" line and no exceptional items: the pre-exceptional line IS the PBT.
     if "profit_before_tax" not in ex.current and pre_exceptional and not has_exceptional_line:
         put("profit_before_tax", *pre_exceptional)
+    if ex.corrupt and not own_spaces:
+        again = extract_from_page(page, continuation, own_spaces=True)
+        for metric in sorted(ex.corrupt):
+            if again and metric in again.current and metric in again.previous and metric not in again.corrupt:
+                ex.current.setdefault(metric, again.current[metric])
+                ex.previous.setdefault(metric, again.previous[metric])
+                if ex.current[metric] == again.current[metric] and ex.previous[metric] == again.previous[metric]:
+                    ex.corrupt.discard(metric)
     return ex
 
 

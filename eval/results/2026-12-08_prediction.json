@@ -1,0 +1,255 @@
+{
+  "date": "2026-12-08",
+  "commit": "817d799",
+  "task": "next-quarter YoY revenue growth, predicted on the day quarter t is published",
+  "selection": {
+    "method": "walk-forward MAE on prediction dates before 2024-10-01",
+    "windows": [
+      [
+        "2021-07-01",
+        "2022-07-01"
+      ],
+      [
+        "2022-07-01",
+        "2023-07-01"
+      ],
+      [
+        "2023-07-01",
+        "2024-10-01"
+      ]
+    ],
+    "naive_wf_mae_pp": 6.788897748568351,
+    "top5": [
+      {
+        "target": "residual",
+        "objective": "l1",
+        "num_leaves": 8,
+        "n_estimators": 100,
+        "wf_mae_pp": 6.712574786688354
+      },
+      {
+        "target": "residual",
+        "objective": "huber",
+        "num_leaves": 4,
+        "n_estimators": 100,
+        "wf_mae_pp": 6.730179969074408
+      },
+      {
+        "target": "residual",
+        "objective": "l1",
+        "num_leaves": 4,
+        "n_estimators": 100,
+        "wf_mae_pp": 6.737606579137408
+      },
+      {
+        "target": "residual",
+        "objective": "huber",
+        "num_leaves": 8,
+        "n_estimators": 100,
+        "wf_mae_pp": 6.761301758603035
+      },
+      {
+        "target": "residual",
+        "objective": "l1",
+        "num_leaves": 8,
+        "n_estimators": 300,
+        "wf_mae_pp": 6.7731276577499475
+      }
+    ]
+  },
+  "chosen": {
+    "target": "residual",
+    "objective": "l1",
+    "num_leaves": 8,
+    "n_estimators": 100
+  },
+  "interval_selection": {
+    "method": "Winkler score: fit < 2022-07-01, calibrate < 2023-07-01, score on the rest of the development period",
+    "scores": {
+      "split": {
+        "winkler_pp": 81.84669708236875,
+        "coverage": 0.7981651376146789,
+        "mean_width_pp": 23.099934345414585,
+        "n_eval": 109,
+        "n_calibration": 52,
+        "by_segment": {
+          "AI & Engineering": {
+            "n": 46,
+            "coverage": 0.8043478260869565,
+            "mean_width_pp": 23.09993434541458
+          },
+          "Fintech": {
+            "n": 28,
+            "coverage": 0.5357142857142857,
+            "mean_width_pp": 23.09993434541458
+          },
+          "IT Services": {
+            "n": 35,
+            "coverage": 1.0,
+            "mean_width_pp": 23.099934345414585
+          }
+        }
+      },
+      "cqr": {
+        "winkler_pp": 64.84755277686915,
+        "coverage": 0.8165137614678899,
+        "mean_width_pp": 22.321727693844494,
+        "n_eval": 109,
+        "n_calibration": 52,
+        "by_segment": {
+          "AI & Engineering": {
+            "n": 46,
+            "coverage": 0.8043478260869565,
+            "mean_width_pp": 21.86209275426804
+          },
+          "Fintech": {
+            "n": 28,
+            "coverage": 0.6428571428571429,
+            "mean_width_pp": 30.37471958925583
+          },
+          "IT Services": {
+            "n": 35,
+            "coverage": 0.9714285714285714,
+            "mean_width_pp": 16.48342581238732
+          }
+        }
+      },
+      "split_by_segment": {
+        "winkler_pp": 82.08108596262616,
+        "coverage": 0.8623853211009175,
+        "mean_width_pp": 37.91423487065168,
+        "n_eval": 109,
+        "n_calibration": 52,
+        "by_segment": {
+          "AI & Engineering": {
+            "n": 46,
+            "coverage": 0.9565217391304348,
+            "mean_width_pp": 55.495388076866156
+          },
+          "Fintech": {
+            "n": 28,
+            "coverage": 0.5357142857142857,
+            "mean_width_pp": 25.077202370876
+          },
+          "IT Services": {
+            "n": 35,
+            "coverage": 1.0,
+            "mean_width_pp": 25.077202370876012
+          }
+        }
+      },
+      "cqr_by_segment": {
+        "winkler_pp": 65.32273393849445,
+        "coverage": 0.8899082568807339,
+        "mean_width_pp": 31.130618773876407,
+        "n_eval": 109,
+        "n_calibration": 52,
+        "by_segment": {
+          "AI & Engineering": {
+            "n": 46,
+            "coverage": 0.9782608695652174,
+            "mean_width_pp": 40.659659921720994
+          },
+          "Fintech": {
+            "n": 28,
+            "coverage": 0.6428571428571429,
+            "mean_width_pp": 31.890291621329546
+          },
+          "IT Services": {
+            "n": 35,
+            "coverage": 0.9714285714285714,
+            "mean_width_pp": 17.998997844461037
+          }
+        }
+      },
+      "normalized": {
+        "winkler_pp": 66.07136046099372,
+        "coverage": 0.926605504587156,
+        "mean_width_pp": 51.59623611327642,
+        "n_eval": 109,
+        "n_calibration": 52,
+        "by_segment": {
+          "AI & Engineering": {
+            "n": 46,
+            "coverage": 0.8913043478260869,
+            "mean_width_pp": 46.95108767034396
+          },
+          "Fintech": {
+            "n": 28,
+            "coverage": 0.8928571428571429,
+            "mean_width_pp": 84.81380295652896
+          },
+          "IT Services": {
+            "n": 35,
+            "coverage": 1.0,
+            "mean_width_pp": 31.127234877957044
+          }
+        }
+      }
+    },
+    "chosen": "cqr"
+  },
+  "n": {
+    "train": 231,
+    "calibration": 84,
+    "test": 195
+  },
+  "test_period": [
+    "2024-10-10",
+    "2026-08-05"
+  ],
+  "mae_pp": {
+    "lightgbm": 5.530071971089648,
+    "naive_same_growth": 5.952565281607715
+  },
+  "mae_diff_vs_naive_pp_95ci": [
+    -0.6929487626093546,
+    -0.14564799293865288
+  ],
+  "median_ae_pp": {
+    "lightgbm": 2.808155973514083,
+    "naive_same_growth": 2.8976515452782126
+  },
+  "direction_accuracy": {
+    "lightgbm": 0.6564102564102564,
+    "majority_from_train": 0.5692307692307692
+  },
+  "conformal": {
+    "method": "cqr",
+    "target_coverage": 0.9,
+    "coverage": 0.9743589743589743,
+    "mean_width_pp": 43.998413941359225,
+    "median_width_pp": 40.543240971837875,
+    "winkler_pp": 52.42014518859583,
+    "by_segment": {
+      "AI & Engineering": {
+        "n": 79,
+        "coverage": 1.0,
+        "mean_width_pp": 42.249227578823145
+      },
+      "Fintech": {
+        "n": 52,
+        "coverage": 0.9038461538461539,
+        "mean_width_pp": 52.626288066116935
+      },
+      "IT Services": {
+        "n": 64,
+        "coverage": 1.0,
+        "mean_width_pp": 39.14741813124909
+      }
+    }
+  },
+  "params": {
+    "learning_rate": 0.03,
+    "min_child_samples": 20,
+    "subsample": 0.8,
+    "subsample_freq": 1,
+    "colsample_bytree": 0.8,
+    "random_state": 0,
+    "verbose": -1,
+    "target": "residual",
+    "objective": "l1",
+    "num_leaves": 8,
+    "n_estimators": 100
+  }
+}

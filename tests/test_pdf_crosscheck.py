@@ -13,7 +13,7 @@ from sqlalchemy import text
 from finsight.crosscheck import power_of_ten_ratio, run_crosscheck, tolerance
 from finsight.facts import Fact, facts_frame, upsert_fact
 from finsight.ingest.pdf_financials import (
-    Corrupt, LABELS, find_consolidated_pl, merge_fragments, parse_number, results_columns,
+    Corrupt, LABELS, find_consolidated_pl, merge_fragments, page_rows, parse_number, results_columns,
 )
 
 
@@ -205,3 +205,38 @@ def test_rounding_between_units_is_not_a_restatement(conn):
     res = upsert_fact(conn, _f(69_000_000_000, "pdf", date(2026, 8, 21), period_type="annual", fiscal_quarter=None,
                                fiscal_year=2025), tolerance=Decimal(5_000_000))
     assert res.value == "unchanged"
+
+
+def test_own_space_reader_matches_gap_reader_on_a_clean_page():
+    doc = pymupdf.open()
+    _statement_page(doc, "Consolidated Statement of Profit and Loss", ROWS)
+    gap = [(r.label, r.numbers) for r in page_rows(doc[0]) if r.numbers]
+    own = [(r.label, r.numbers) for r in page_rows(doc[0], own_spaces=True) if r.numbers]
+    assert own == gap and len(own) == len(ROWS)
+
+
+def test_damaged_figure_is_reread_from_own_spaces_and_never_guessed(monkeypatch):
+    """TCS FY2026: the gap reader lost a digit of total income ('2,1,423'); the PDF's own text has 2,71,423."""
+    import finsight.ingest.pdf_financials as pf
+
+    doc = pymupdf.open()
+    _statement_page(doc, "Consolidated Statement of Profit and Loss", ROWS)
+    real = pf.page_rows
+
+    def fake(page, *a, own_spaces=False, **kw):
+        rows = real(page, *a, own_spaces=own_spaces, **kw)
+        if own_spaces:
+            return rows
+        return [pf.Row(r.label, [pf.Corrupt("NaN"), r.numbers[-1]]) if r.label == "total income" else r for r in rows]
+
+    monkeypatch.setattr(pf, "page_rows", fake)
+    ex = pf.extract_from_page(doc[0])
+    assert ex.current["total_income"] == 1050 and ex.previous["total_income"] == 940 and not ex.corrupt
+
+    def broken_everywhere(page, *a, own_spaces=False, **kw):
+        rows = real(page, *a, own_spaces=own_spaces, **kw)
+        return [pf.Row(r.label, [pf.Corrupt("NaN"), r.numbers[-1]]) if r.label == "total income" else r for r in rows]
+
+    monkeypatch.setattr(pf, "page_rows", broken_everywhere)
+    ex = pf.extract_from_page(doc[0])
+    assert "total_income" not in ex.current and ex.corrupt == {"total_income"}

@@ -85,6 +85,17 @@ def test_conflicting_older_value_is_flagged_not_written(conn):
     assert float(flag.value_a) == 100 and float(flag.value_b) == 90
 
 
+def test_reloading_an_older_document_after_a_restatement_is_unchanged(conn):
+    """Loaders re-run in any order (e.g. after a parser-version bump) must not flag their own history."""
+    assert upsert_fact(conn, fact(100, date(2025, 7, 10))) == UpsertResult.INSERTED
+    assert upsert_fact(conn, fact(105, date(2025, 10, 10))) == UpsertResult.RESTATED
+    assert upsert_fact(conn, fact(100, date(2025, 7, 10))) == UpsertResult.UNCHANGED      # the old document again
+    assert upsert_fact(conn, fact(100, date(2025, 8, 1))) == UpsertResult.UNCHANGED       # seen again, still before 105
+    assert upsert_fact(conn, fact(99, date(2025, 7, 10))) == UpsertResult.CONFLICT        # a genuinely different value
+    assert len(conn.execute(select(data_quality_flags)).all()) == 1
+    assert values_as_of(conn, date(2025, 9, 1)) == [100.0] and values_as_of(conn, date(2026, 1, 1)) == [105.0]
+
+
 def test_sources_are_separate_versions(conn):
     upsert_fact(conn, fact(100, date(2025, 7, 10), source="xbrl"))
     assert upsert_fact(conn, fact(101, date(2025, 7, 10), source="pdf")) == UpsertResult.INSERTED

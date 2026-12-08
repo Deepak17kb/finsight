@@ -15,11 +15,15 @@ from sqlalchemy import Connection
 from finsight.rag.retrieval import Hit, Method, NoDocuments, rrf, search, split_coverage, to_hits
 from finsight.rag.rewrite import company_names, rewrite
 
-# Corrective RAG grades the result by the reranker's probability for the best passage.
-# Both thresholds were set on the synthetic development set, never on eval/questions.csv
-# (see eval/dev/README.md).
-RETRY_BELOW = 0.90
-LOW_CONFIDENCE_BELOW = 0.50
+from finsight.rag.rerank import BASE_RERANK_MODEL, RERANK_MODEL, TUNED_RERANK_MODEL
+
+# Corrective RAG grades the result by the reranker's probability for the best passage. Thresholds depend on the
+# reranker, because the fine-tune changed its score scale. All were set on the synthetic development set, never on
+# an eval set (eval/dev/README.md, ADR-010). Low-confidence rule: the highest threshold that flags at most 5% of
+# development questions asked of the right company. Base: 0.50 (2/150 flagged). Tuned: 0.30 (6/150 right-company,
+# 134/150 wrong-company flagged).
+THRESHOLDS = {BASE_RERANK_MODEL: (0.90, 0.50), TUNED_RERANK_MODEL: (0.90, 0.30)}   # (retry below, low confidence below)
+RETRY_BELOW, LOW_CONFIDENCE_BELOW = THRESHOLDS.get(RERANK_MODEL, THRESHOLDS[BASE_RERANK_MODEL])
 
 
 class RagConfig(BaseModel):

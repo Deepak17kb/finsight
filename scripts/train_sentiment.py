@@ -7,7 +7,11 @@ learning rate and epochs are chosen by inner folds only.
 Baselines: majority class, TF-IDF + logistic regression (its C also chosen by inner folds).
 The final model is trained on all 300 and saved to models/sentiment/.
 
-Usage: .venv\\Scripts\\python.exe scripts\\train_sentiment.py [--no-final]
+--extra adds data/labels/sentiment_extra_todo.csv (150 negative-focused sentences, also labelled by Claude) to TRAINING
+only. Test folds are always the original 300, so scores stay comparable with earlier runs; an extra sentence joins a
+training fold only when its source document is not in that fold's test part (outer and inner folds alike).
+
+Usage: .venv\\Scripts\\python.exe scripts\\train_sentiment.py [--no-final] [--extra]
 """
 
 from __future__ import annotations
@@ -43,8 +47,8 @@ def tok():
     return _TOK
 
 
-def load() -> tuple[list[str], np.ndarray, np.ndarray]:
-    rows = list(csv.DictReader(open(ROOT / "data" / "labels" / "sentiment_todo.csv", encoding="utf-8")))
+def load(name: str = "sentiment_todo.csv") -> tuple[list[str], np.ndarray, np.ndarray]:
+    rows = list(csv.DictReader(open(ROOT / "data" / "labels" / name, encoding="utf-8")))
     rows = [r for r in rows if r["label"] in LABELS]
     return ([r["sentence"] for r in rows], np.array([LABELS.index(r["label"]) for r in rows]),
             np.array([r["source_file"] for r in rows]))
@@ -95,12 +99,30 @@ def scores(y, p) -> dict:
             "f1_per_class": dict(zip(LABELS, map(float, f1_score(y, p, average=None, labels=[0, 1, 2]))))}
 
 
-def select_deberta(texts: list[str], y: np.ndarray, groups: np.ndarray, n_splits: int) -> tuple[tuple[float, int], dict]:
-    """Pick (lr, epochs) by pooled macro-F1 over a GroupKFold of the given data only."""
+Extra = tuple[list[str], np.ndarray, np.ndarray]        # (texts, labels, source documents), training-only sentences
+NO_EXTRA: Extra = ([], np.array([], dtype=int), np.array([], dtype=str))
+
+
+def drop_docs(extra: Extra, docs: np.ndarray) -> Extra:
+    keep = np.array([g not in set(docs) for g in extra[2]], dtype=bool)
+    return [t for t, k in zip(extra[0], keep) if k], extra[1][keep], extra[2][keep]
+
+
+def train_part(texts: list[str], y: np.ndarray, idx: np.ndarray, extra: Extra,
+               held_out: np.ndarray) -> tuple[list[str], np.ndarray]:
+    """Rows idx plus every extra sentence whose document is not among the held-out documents."""
+    ex = drop_docs(extra, held_out)
+    return [texts[i] for i in idx] + ex[0], np.concatenate([y[idx], ex[1]]).astype(int)
+
+
+def select_deberta(texts: list[str], y: np.ndarray, groups: np.ndarray, n_splits: int,
+                   extra: Extra = NO_EXTRA) -> tuple[tuple[float, int], dict]:
+    """Pick (lr, epochs) by pooled macro-F1 over a GroupKFold of the given data only (extras train, never score)."""
     pooled = {(lr, ep): np.zeros_like(y) for lr in LRS for ep in EPOCHS}
     for tr, va in GroupKFold(n_splits=n_splits).split(texts, y, groups):
+        trt, ytr = train_part(texts, y, tr, extra, groups[va])
         for lr in LRS:
-            model, snaps = fit([texts[i] for i in tr], y[tr], lr, max(EPOCHS), [texts[i] for i in va], tuple(EPOCHS))
+            model, snaps = fit(trt, ytr, lr, max(EPOCHS), [texts[i] for i in va], tuple(EPOCHS))
             for ep, p in snaps.items():
                 pooled[(lr, ep)][va] = p
             del model
@@ -110,13 +132,15 @@ def select_deberta(texts: list[str], y: np.ndarray, groups: np.ndarray, n_splits
     return best, table
 
 
-def select_tfidf(texts: list[str], y: np.ndarray, groups: np.ndarray, n_splits: int = 3) -> float:
+def select_tfidf(texts: list[str], y: np.ndarray, groups: np.ndarray, n_splits: int = 3,
+                 extra: Extra = NO_EXTRA) -> float:
     best, best_f1 = 1.0, -1.0
     for c in TFIDF_C:
         p = np.zeros_like(y)
         for tr, va in GroupKFold(n_splits=n_splits).split(texts, y, groups):
             vec = TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True)
-            m = LogisticRegression(C=c, max_iter=2000, class_weight="balanced").fit(vec.fit_transform([texts[i] for i in tr]), y[tr])
+            trt, ytr = train_part(texts, y, tr, extra, groups[va])
+            m = LogisticRegression(C=c, max_iter=2000, class_weight="balanced").fit(vec.fit_transform(trt), ytr)
             p[va] = m.predict(vec.transform([texts[i] for i in va]))
         f = f1_score(y, p, average="macro")
         if f > best_f1:
@@ -127,27 +151,35 @@ def select_tfidf(texts: list[str], y: np.ndarray, groups: np.ndarray, n_splits: 
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-final", action="store_true")
+    ap.add_argument("--extra", action="store_true", help="train with sentiment_extra_todo.csv as well")
     a = ap.parse_args()
     texts, y, groups = load()
+    extra = load("sentiment_extra_todo.csv") if a.extra else NO_EXTRA
+    assert not set(extra[0]) & set(texts), "extra sentences must not repeat the scored 300"
     preds = {k: np.zeros_like(y) for k in ("majority", "tfidf_logreg", "deberta_v3_small")}
     chosen = []
     for k, (tr, te) in enumerate(GroupKFold(n_splits=5).split(texts, y, groups)):
-        trt, tet = [texts[i] for i in tr], [texts[i] for i in te]
+        tet = [texts[i] for i in te]
+        ex = drop_docs(extra, groups[te])                    # extras from outer-test documents are never used
+        trt, ytr = train_part(texts, y, tr, ex, groups[te])
         preds["majority"][te] = np.bincount(y[tr]).argmax()
-        c = select_tfidf(trt, y[tr], groups[tr])
+        c = select_tfidf([texts[i] for i in tr], y[tr], groups[tr], extra=ex)
         vec = TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True)
-        lr = LogisticRegression(C=c, max_iter=2000, class_weight="balanced").fit(vec.fit_transform(trt), y[tr])
+        lr = LogisticRegression(C=c, max_iter=2000, class_weight="balanced").fit(vec.fit_transform(trt), ytr)
         preds["tfidf_logreg"][te] = lr.predict(vec.transform(tet))
-        (blr, bep), _ = select_deberta(trt, y[tr], groups[tr], n_splits=3)       # inner CV on the outer-train part only
-        model, _ = fit(trt, y[tr], blr, bep)
+        (blr, bep), _ = select_deberta([texts[i] for i in tr], y[tr], groups[tr], n_splits=3, extra=ex)   # inner CV, outer-train only
+        model, _ = fit(trt, ytr, blr, bep)
         preds["deberta_v3_small"][te] = predict(model, tet)
-        chosen.append({"fold": k + 1, "tfidf_C": c, "lr": blr, "epochs": bep})
+        chosen.append({"fold": k + 1, "tfidf_C": c, "lr": blr, "epochs": bep, "extra_used": len(ex[0])})
         del model
         torch.cuda.empty_cache()
         print(f"fold {k + 1}/5 done: {chosen[-1]}", flush=True)
     res = {"date": str(date.today()),
            "commit": subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip(),
            "labels": "300 sentences labelled by Claude (AI), not a person; scores = agreement with those labels",
+           "extra_training": (f"{len(extra[0])} negative-focused sentences (sentiment_extra_todo.csv, also Claude-labelled), "
+                              "training folds only, never scored" if a.extra else None),
+           "extra_class_counts": dict(zip(LABELS, map(int, np.bincount(extra[1], minlength=3)))) if a.extra else None,
            "class_counts": dict(zip(LABELS, map(int, np.bincount(y, minlength=3)))),
            "cv": "nested: outer 5-fold GroupKFold by source document; settings chosen by inner 3-fold GroupKFold",
            "base_model": BASE, "recipe": HP, "grid": {"lr": LRS, "epochs": EPOCHS, "tfidf_C": TFIDF_C},
@@ -155,16 +187,16 @@ def main() -> int:
            "results": {k: scores(y, p) for k, p in preds.items()}}
     print(json.dumps(res["results"], indent=2))
     if not a.no_final:
-        (blr, bep), table = select_deberta(texts, y, groups, n_splits=5)
-        res["final_model"] = {"lr": blr, "epochs": bep, "selection_macro_f1": table}
-        model, _ = fit(texts, y, blr, bep)
+        (blr, bep), table = select_deberta(texts, y, groups, n_splits=5, extra=extra)
+        res["final_model"] = {"lr": blr, "epochs": bep, "selection_macro_f1": table, "extra_used": len(extra[0])}
+        model, _ = fit(texts + extra[0], np.concatenate([y, extra[1]]).astype(int), blr, bep)
         out = ROOT / "models" / "sentiment"
         model.config.id2label = dict(enumerate(LABELS))
         model.config.label2id = {l: i for i, l in enumerate(LABELS)}
         model.save_pretrained(out)
         tok().save_pretrained(out)
         print("saved", out, res["final_model"]["lr"], res["final_model"]["epochs"])
-    (ROOT / "eval" / "results" / f"{date.today()}_sentiment_nested.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
+    (ROOT / "eval" / "results" / f"{date.today()}_sentiment_nested{'_extra' if a.extra else ''}.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
     return 0
 
 

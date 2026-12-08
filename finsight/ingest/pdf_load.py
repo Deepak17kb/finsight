@@ -12,7 +12,7 @@ from finsight.facts import Fact, UpsertResult, upsert_fact
 from finsight.ingest.pdf_financials import UNITS, ReportFacts, ResultsFacts
 from finsight.ingest.runs import last_ok_sha, record_run
 
-PARSER_VERSION = "1"
+PARSER_VERSION = "2"   # 2: damaged figures re-read from the PDF's own spaces (TCS FY2026)
 LOADER_AR = "pdf_annual_report"
 LOADER_RES = "pdf_results"
 

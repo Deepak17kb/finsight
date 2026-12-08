@@ -176,6 +176,15 @@ def upsert_fact(conn: Connection, f: Fact, tolerance: Decimal = Decimal(0)) -> U
         conn.execute(insert(financial_facts).values(**_row_values(f)))
         return UpsertResult.RESTATED
 
+    # Re-loading an older document after a later one restated the figure: history already holds this
+    # value as the version that was current on f.known_at, so nothing is new (loaders stay idempotent).
+    then = conn.execute(
+        select(financial_facts.c.value, financial_facts.c.unit).where(
+            _key_clause(f), t.known_at <= f.known_at, t.superseded_at > f.known_at)
+    ).one_or_none()
+    if then is not None and abs(Decimal(then.value) - f.value) <= tolerance and then.unit == f.unit:
+        return UpsertResult.UNCHANGED
+
     _flag_conflict(
         conn, f, current, "different value with a known_at not later than the current version"
     )

@@ -6,6 +6,11 @@ excluded, so labelled training data can never overlap the eval (rule 5). Claude 
 
 Usage: .venv\\Scripts\\python.exe scripts\\extract_sentiment_candidates.py [--per-group 30]
 Writes data/labels/sentiment_todo.csv (refuses to overwrite a file that already has labels).
+
+--negative-focus (2026-12-08): the first 300 had only 28 negatives, which limits the classifier. This mode keeps
+only sentences with a negative cue word (NEG), skips every sentence already in sentiment_todo.csv, and writes
+data/labels/sentiment_extra_todo.csv (15 per group by default). These extra sentences are used for TRAINING
+only; scores are still measured on the original 300, which were drawn without this bias.
 """
 
 from __future__ import annotations
@@ -30,6 +35,10 @@ COLUMNS = ["id", "symbol", "doc_type", "fiscal_year", "fiscal_quarter", "source_
 SIGNAL = re.compile(r"\b(grow|growth|grew|declin|increas|decreas|improv|weak|strong|margin|demand|pressure|headwind|"
                     r"tailwind|outlook|expect|guidance|momentum|slowdown|challeng|risk|robust|soft|ramp|deal|pipeline|"
                     r"attrition|recover|uncertain|optimis|cautious|impact)", re.I)
+NEG = re.compile(r"\b(declin|decreas|weak|pressure|headwind|slowdown|slow|challeng|soft|loss|lower|delay|cancel|"
+                 r"cut|uncertain|cautious|defer|ramp-?down|impair|advers|downturn|furlough|volatil|muted|subdued|drop|"
+                 r"fell|reduc|contraction|deteriorat|concern|disappoint|tough|difficult|lost)", re.I)
+EXTRA_OUT = ROOT / "data" / "labels" / "sentiment_extra_todo.csv"
 SPLIT = re.compile(r"(?<=[.!?])\s+(?=[A-Z])")
 
 
@@ -48,12 +57,13 @@ def rel(path: str) -> str:
     return p.split("data/pdfs/", 1)[-1]
 
 
-def candidates(conn, banned: set[tuple[str, int]]) -> dict[tuple[str, str], list[dict]]:
+def candidates(conn, banned: set[tuple[str, int]], cue: re.Pattern | None = None,
+               skip: set[str] | None = None) -> dict[tuple[str, str], list[dict]]:
     rows = conn.execute(text("""
         SELECT symbol, doc_type, fiscal_year, fiscal_quarter, path, page, roles, text
         FROM rag_chunks WHERE chunk_type = 'text' AND NOT injection_suspect ORDER BY chunk_id""")).mappings()
     groups: dict[tuple[str, str], list[dict]] = {}
-    seen: set[str] = set()
+    seen: set[str] = set(skip or ())
     for r in rows:
         src = rel(r["path"])
         if (src, r["page"]) in banned:
@@ -64,7 +74,7 @@ def candidates(conn, banned: set[tuple[str, int]]) -> dict[tuple[str, str], list
         for s in SPLIT.split(re.sub(r"\s+", " ", r["text"])):
             s = s.strip()
             n = len(s.split())
-            if not 12 <= n <= 60 or not SIGNAL.search(s) or s.lower() in seen:
+            if not 12 <= n <= 60 or not (cue or SIGNAL).search(s) or s.lower() in seen:
                 continue
             if sum(ch.isdigit() for ch in s) > len(s) * 0.25:
                 continue      # mostly figures: a table line, not a statement
@@ -80,25 +90,29 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--per-group", type=int, default=30)
     ap.add_argument("--seed", type=int, default=2026)
+    ap.add_argument("--negative-focus", action="store_true")
     a = ap.parse_args()
-    if OUT.exists() and any(r.get("label", "").strip() for r in csv.DictReader(open(OUT, encoding="utf-8-sig"))):
-        raise SystemExit(f"{OUT} already has labels; not overwriting.")
+    out = EXTRA_OUT if a.negative_focus else OUT
+    if out.exists() and any(r.get("label", "").strip() for r in csv.DictReader(open(out, encoding="utf-8-sig"))):
+        raise SystemExit(f"{out} already has labels; not overwriting.")
+    skip = ({r["sentence"].lower() for r in csv.DictReader(open(OUT, encoding="utf-8-sig"))}
+            if a.negative_focus and OUT.exists() else set())
     with get_engine().connect() as conn:
-        groups = candidates(conn, eval_pages())
+        groups = candidates(conn, eval_pages(), NEG if a.negative_focus else None, skip)
     rng = random.Random(a.seed)
     picked = []
     for key in sorted(groups):
         pool = groups[key]
         picked += rng.sample(pool, min(a.per_group, len(pool)))
         print(f"{key[0]:<11} {key[1]:<16} pool {len(pool):>5}  picked {min(a.per_group, len(pool))}")
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    with open(OUT, "w", encoding="utf-8", newline="") as f:
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with open(out, "w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=COLUMNS, lineterminator="\n")
         w.writeheader()
         for r in picked:
             sid = hashlib.sha256(r["sentence"].encode()).hexdigest()[:12]
             w.writerow(r | {"id": sid, "label": "", "notes": ""})
-    print(f"{len(picked)} sentences -> {OUT}")
+    print(f"{len(picked)} sentences -> {out}")
     return 0
 
 

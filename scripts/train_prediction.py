@@ -9,6 +9,13 @@ Candidates:
     The naive baseline is the special case model = 0, so the model starts from the baseline.
   - LightGBM objective l2 / l1 / huber; small trees; few or more boosting rounds.
 
+Interval candidates (90%), chosen by Winkler score on the development period only:
+  - split / cqr: one conformal quantile for everyone (MAPIE);
+  - split_by_segment / cqr_by_segment: Mondrian conformal, one quantile per segment (IT Services, AI & Engineering,
+    Fintech), so the volatile fintech names stop widening the IT-services intervals; a segment with fewer than
+    MIN_GROUP calibration rows falls back to the pooled quantile;
+  - normalized: split conformal on |error| / growth_vol (the company's recent growth volatility, known on the day).
+
 Usage: .venv\\Scripts\\python.exe scripts\\train_prediction.py
 Writes eval/results/<date>_prediction.json and models/prediction_lgbm.joblib.
 """
@@ -27,6 +34,8 @@ import pandas as pd
 from lightgbm import LGBMRegressor
 from mapie.regression import ConformalizedQuantileRegressor, SplitConformalRegressor
 
+from sqlalchemy import text
+
 from finsight.db import get_engine
 from finsight.models.prediction import FEATURES, Split, build_dataset, split
 
@@ -42,6 +51,27 @@ CONF = 0.90
 # Interval method chosen on the development period only: fit before IV_FIT_END, calibrate until IV_CAL_END,
 # score (Winkler interval score) on the rest of the development period.
 IV_FIT_END, IV_CAL_END = date(2022, 7, 1), date(2023, 7, 1)
+IV_METHODS = ("split", "cqr", "split_by_segment", "cqr_by_segment", "normalized")
+MIN_GROUP = 20          # Mondrian: fewer calibration rows in a segment -> pooled quantile
+
+
+def conformal_q(scores: np.ndarray) -> float:
+    """Finite-sample conformal quantile: the ceil((n+1)*CONF)-th smallest score."""
+    n = len(scores)
+    return float(np.quantile(scores, min(1.0, np.ceil((n + 1) * CONF) / n), method="higher"))
+
+
+def group_q(scores: np.ndarray, g_cal: np.ndarray) -> dict:
+    """Per-group conformal quantiles, plus the pooled one under the key None."""
+    out = {None: conformal_q(scores)}
+    for g in np.unique(g_cal):
+        if (g_cal == g).sum() >= MIN_GROUP:
+            out[g] = conformal_q(scores[g_cal == g])
+    return out
+
+
+def vol_scale(df: pd.DataFrame, fill: float) -> np.ndarray:
+    return df["growth_vol"].fillna(fill).clip(lower=0.01).to_numpy()
 
 
 def quantile_models(cfg: dict, x: pd.DataFrame, y: pd.Series) -> list[LGBMRegressor]:
@@ -52,15 +82,40 @@ def quantile_models(cfg: dict, x: pd.DataFrame, y: pd.Series) -> list[LGBMRegres
 
 
 def intervals(method: str, cfg: dict, fit_df: pd.DataFrame, cal_df: pd.DataFrame, x: pd.DataFrame):
-    """(point model, lower, upper) on the model's target scale for rows x."""
+    """(point model, fitted interval object, lower, upper) on the model's target scale for rows x."""
     point = make(cfg).fit(fit_df[FEATURES], y_of(fit_df, cfg))
-    if method == "split":
-        c = SplitConformalRegressor(point, confidence_level=CONF, prefit=True).conformalize(cal_df[FEATURES], y_of(cal_df, cfg))
-    else:
+    y_cal = y_of(cal_df, cfg).to_numpy()
+    if method in ("split", "cqr"):
+        if method == "split":
+            c = SplitConformalRegressor(point, confidence_level=CONF, prefit=True).conformalize(cal_df[FEATURES], y_cal)
+        else:
+            qs = quantile_models(cfg, fit_df[FEATURES], y_of(fit_df, cfg))
+            c = ConformalizedQuantileRegressor(qs, confidence_level=CONF, prefit=True).conformalize(cal_df[FEATURES], y_cal)
+        _, iv = c.predict_interval(x[FEATURES])
+        return point, c, iv[:, 0, 0], iv[:, 1, 0]
+    if method == "normalized":
+        fill = float(fit_df["growth_vol"].median())
+        q = conformal_q(np.abs(y_cal - point.predict(cal_df[FEATURES])) / vol_scale(cal_df, fill))
+        p, sc = point.predict(x[FEATURES]), vol_scale(x, fill)
+        return point, {"method": method, "q": q, "vol_fill": fill}, p - q * sc, p + q * sc
+    g_cal, g_x = cal_df["segment"].to_numpy(), x["segment"].to_numpy()
+    if method == "split_by_segment":
+        qd = group_q(np.abs(y_cal - point.predict(cal_df[FEATURES])), g_cal)
+        lo = hi = point.predict(x[FEATURES])
+        c = {"method": method, "q": qd}
+    else:                                                       # cqr_by_segment (symmetric CQR score, Romano et al.)
         qs = quantile_models(cfg, fit_df[FEATURES], y_of(fit_df, cfg))
-        c = ConformalizedQuantileRegressor(qs, confidence_level=CONF, prefit=True).conformalize(cal_df[FEATURES], y_of(cal_df, cfg))
-    _, iv = c.predict_interval(x[FEATURES])
-    return point, c, iv[:, 0, 0], iv[:, 1, 0]
+        qd = group_q(np.maximum(qs[0].predict(cal_df[FEATURES]) - y_cal, y_cal - qs[1].predict(cal_df[FEATURES])), g_cal)
+        lo, hi = qs[0].predict(x[FEATURES]), qs[1].predict(x[FEATURES])
+        c = {"method": method, "q": qd, "quantile_models": qs}
+    q = np.array([qd.get(g, qd[None]) for g in g_x])
+    return point, c, lo - q, hi + q
+
+
+def coverage_by_segment(df: pd.DataFrame, y: np.ndarray, lo: np.ndarray, hi: np.ndarray) -> dict:
+    seg = df["segment"].to_numpy()
+    return {g: {"n": int((seg == g).sum()), "coverage": float(np.mean(((y >= lo) & (y <= hi))[seg == g])),
+                "mean_width_pp": float(np.mean((hi - lo)[seg == g]) * 100)} for g in np.unique(seg)}
 
 
 def winkler(y: np.ndarray, lo: np.ndarray, hi: np.ndarray) -> float:
@@ -76,11 +131,12 @@ def choose_interval(dev: pd.DataFrame, cfg: dict) -> tuple[str, dict]:
     ev = d[pdd >= IV_CAL_END]
     y = ev["target"].to_numpy()
     out = {}
-    for m in ("split", "cqr"):
+    for m in IV_METHODS:
         _, _, lo, hi = intervals(m, cfg, fit_df, cal_df, ev)
         lo, hi = to_growth(ev, cfg, lo), to_growth(ev, cfg, hi)
         out[m] = {"winkler_pp": winkler(y, lo, hi), "coverage": float(np.mean((y >= lo) & (y <= hi))),
-                  "mean_width_pp": float(np.mean(hi - lo) * 100), "n_eval": len(ev)}
+                  "mean_width_pp": float(np.mean(hi - lo) * 100), "n_eval": len(ev), "n_calibration": len(cal_df),
+                  "by_segment": coverage_by_segment(ev, y, lo, hi)}
     return min(out, key=lambda m: out[m]["winkler_pp"]), out
 
 
@@ -126,6 +182,8 @@ def paired_bootstrap(a: np.ndarray, b: np.ndarray, n: int = 5000, seed: int = 0)
 def main() -> int:
     with get_engine().connect() as conn:
         df = build_dataset(conn)
+        segment = dict(conn.execute(text("SELECT symbol, segment FROM companies")).all())
+    df["segment"] = df["symbol"].map(segment)
     s = Split()
     dev = df[pd.to_datetime(df["pred_date"]).dt.date < s.calib_end]
     naive_wf = walk_forward(dev, None)
@@ -165,7 +223,8 @@ def main() -> int:
                                "majority_from_train": float(np.mean(true_up == (up_train >= 0.5)))},
         "conformal": {"method": iv_method, "target_coverage": CONF, "coverage": float(np.mean((y >= lo) & (y <= hi))),
                       "mean_width_pp": float(np.mean(hi - lo) * 100),
-                      "median_width_pp": float(np.median(hi - lo) * 100), "winkler_pp": winkler(y, lo, hi)},
+                      "median_width_pp": float(np.median(hi - lo) * 100), "winkler_pp": winkler(y, lo, hi),
+                      "by_segment": coverage_by_segment(test, y, lo, hi)},
         "params": {**BASE, **best},
     }
     print(json.dumps({k: res[k] for k in ("chosen", "n", "mae_pp", "mae_diff_vs_naive_pp_95ci", "median_ae_pp", "direction_accuracy", "conformal")}, indent=2))
