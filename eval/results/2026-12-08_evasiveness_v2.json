@@ -1,0 +1,707 @@
+{
+  "date": "2026-12-08",
+  "rules_version": 2,
+  "commit": "67946ea",
+  "pairs": 693,
+  "transcripts": 30,
+  "low_relevance_cutoff": 0.0001,
+  "declined": 21,
+  "possibly_evasive": 11,
+  "by_company": [
+    {
+      "symbol": "HCLTECH",
+      "pairs": 90,
+      "mean_relevance": 0.281,
+      "declined": 1,
+      "possibly_evasive": 1,
+      "evasive_share": 0.011
+    },
+    {
+      "symbol": "INFY",
+      "pairs": 141,
+      "mean_relevance": 0.253,
+      "declined": 7,
+      "possibly_evasive": 4,
+      "evasive_share": 0.028
+    },
+    {
+      "symbol": "PAYTM",
+      "pairs": 219,
+      "mean_relevance": 0.227,
+      "declined": 3,
+      "possibly_evasive": 3,
+      "evasive_share": 0.014
+    },
+    {
+      "symbol": "PERSISTENT",
+      "pairs": 98,
+      "mean_relevance": 0.322,
+      "declined": 10,
+      "possibly_evasive": 2,
+      "evasive_share": 0.02
+    },
+    {
+      "symbol": "TCS",
+      "pairs": 145,
+      "mean_relevance": 0.278,
+      "declined": 0,
+      "possibly_evasive": 1,
+      "evasive_share": 0.007
+    }
+  ],
+  "flagged": [
+    {
+      "symbol": "HCLTECH",
+      "fiscal_year": 2026,
+      "fiscal_quarter": 1,
+      "path": "data/pdfs/HCLTECH/FY2026_Q1_concall_transcript.pdf",
+      "analyst": "Prashant Kothari",
+      "q_page": 24,
+      "answerers": [
+        "C. Vijayakumar"
+      ],
+      "a_page": 24,
+      "relevance": 4.163019184488803e-05,
+      "answer_words": 13,
+      "deflect_phrase": NaN,
+      "direct_reply": false,
+      "not_an_answer": false,
+      "question": "Hi, sir. I just wanted to understand how the management incentives aligned to this margin volatility that we\u2019re seeing in the business kind of going down this year and hopefully coming back up next year. How are our incentives and management incentives kind of aligned to this? Thank you.",
+      "answer": "Sorry, we didn\u2019t understand the question. There was some noise on the line.",
+      "declined": false,
+      "possibly_evasive": true
+    },
+    {
+      "symbol": "HCLTECH",
+      "fiscal_year": 2026,
+      "fiscal_quarter": 3,
+      "path": "data/pdfs/HCLTECH/FY2026_Q3_concall_transcript.pdf",
+      "analyst": "Ravi Menon",
+      "q_page": 16,
+      "answerers": [
+        "C. Vijayakumar"
+      ],
+      "a_page": 16,
+      "relevance": 0.00012340339890215546,
+      "answer_words": 59,
+      "deflect_phrase": NaN,
+      "direct_reply": false,
+      "not_an_answer": false,
+      "question": "Thank you, CVK. One last one for me. With such strong deal wins over the last nine months, why is the guidance still implying a slight decline in the lower end of the guidance for Q4 for services?",
+      "answer": "So, we have to give a range, right? We can't give such a precise range. So, we took a 0.5% range, which I think is very reasonable. So that's where we landed. We have certain calculations, which leads to the guidance, which is optimistic, pessimistic and all that. And then after that, it gets rounded to some reasonable number.",
+      "declined": true,
+      "possibly_evasive": false
+    },
+    {
+      "symbol": "INFY",
+      "fiscal_year": 2026,
+      "fiscal_quarter": 1,
+      "path": "data/pdfs/INFY/FY2026_Q1_concall_transcript.pdf",
+      "analyst": "Bryan Bergin",
+      "q_page": 13,
+      "answerers": [
+        "Jayesh Sanghrajka"
+      ],
+      "a_page": 13,
+      "relevance": 0.9938122034072876,
+      "answer_words": 95,
+      "deflect_phrase": NaN,
+      "direct_reply": false,
+      "not_an_answer": false,
+      "question": "Okay. And then as it relates to the smaller deals, in the past, you have commented on small deal activity. Can you just give some comments on how that progressed during the quarter?",
+      "answer": "We do not comment on small deals on a regular basis. There was one quarter where we saw a heightened activity in the small deals. That is why we did call that out because we thought it was relevant information from an investor perspective. At this point in time, our overall pipeline continues to remain strong. Within that, the large deal pipeline is also strong. We have delivered $3.8 bn, which is 44% increase on a sequential basis, 55% net new. So, I think all of those are positive aspects of the deals and pipeline.",
+      "declined": true,
+      "possibly_evasive": false
+    },
+    {
+      "symbol": "INFY",
+      "fiscal_year": 2026,
+      "fiscal_quarter": 1,
+      "path": "data/pdfs/INFY/FY2026_Q1_concall_transcript.pdf",
+      "analyst": "Sandeep Shah",
+      "q_page": 17,
+      "answerers": [
+        "Salil Parekh"
+      ],
+      "a_page": 18,
+      "relevance": 0.5863018035888672,
+      "answer_words": 107,
+      "deflect_phrase": NaN,
+      "direct_reply": false,
+      "not_an_answer": false,
+      "question": "Yeah. Thanks for the opportunity and congratulations on a very solid quarter. Salil, wanted to understand the commentary about vendor consolidation deals, it has been bullish, not by just you or others. And it seems that INFY is winning higher share versus some of the peers. So, considering that, and this may continue going forward, one can assume that TCV can continue to remain healthier in the coming quarter as well because vendor consolidation deals are larger in size?",
+      "answer": "Hi. This is Salil. I think typically, we do not give a comment on the large deals value in the future quarters. As Jayesh was sharing earlier, the pipeline for large deals is in a good place. We see that we are benefiting from, as you were describing, on consolidation and then some of the other areas on AI, enterprise AI. So, we do not have like a view on what that value will be for the next three quarters, by quarter. But overall, we feel good in where the pipeline is. We see mega deals in that pipeline. But that is where we would leave it.",
+      "declined": true,
+      "possibly_evasive": false
+    },
+    {
+      "symbol": "INFY",
+      "fiscal_year": 2026,
+      "fiscal_quarter": 2,
+      "path": "data/pdfs/INFY/FY2026_Q2_concall_transcript.pdf",
+      "analyst": "Kumar Rakesh",
+      "q_page": 11,
+      "answerers": [
+        "Salil Parekh"
+      ],
+      "a_page": 12,
+      "relevance": 0.7022275924682617,
+      "answer_words": 119,
+      "deflect_phrase": NaN,
+      "direct_reply": false,
+      "not_an_answer": false,
+      "question": "My second question was more of a near term. So, over the last 2 quarters, we have seen the large deal TCV has picked up and you have been reporting above $3 bn of large deal TCV. And you have also spoken about vendor consolidation being one of the trends which is driving the deal signings. Looking at these large deals which you have won, how comfortable you are of their margin as they ramp up and start contributing into your revenue?",
+      "answer": "Large deals, we don't disclose the margins separately, as you know. But what we are clear on, is that we have a fairly disciplined approach as we take them on. And there, in many ways, what Satish was sharing with you, we have our Chief Delivery Officer, Dinesh, they are both involved actively at the very start of many of all of the large deals to make sure that before we go into it, we understand what the issues are as best as possible and maintain that margin profile at the start and through the program itself. So, we are comfortable. We don't disclose the margin separately, but we don't see some unusual margin impact because of that also.",
+      "declined": true,
+      "possibly_evasive": false
+    },
+    {
+      "symbol": "INFY",
+      "fiscal_year": 2026,
+      "fiscal_quarter": 2,
+      "path": "data/pdfs/INFY/FY2026_Q2_concall_transcript.pdf",
+      "analyst": "Bryan Bergin",
+      "q_page": 12,
+      "answerers": [
+        "Salil Parekh"
+      ],
+      "a_page": 12,
+      "relevance": 0.7554032206535339,
+      "answer_words": 85,
+      "deflect_phrase": NaN,
+      "direct_reply": false,
+      "not_an_answer": false,
+      "question": "I wanted to ask on deal activity and kind of average sizes. Can you comment on what you are seeing in some of the smaller deal activity? Any changes there versus the prior quarter? And then just on the signings, so the TCV has been healthy now for 2 quarters. Can you comment on just how ACV levels in new work that you are booking may be trending?",
+      "answer": "So, on the smaller deals, no real change, it is similar to what we have been seeing so far. On the large deals, the vast majority of them is focused on cost reduction, vendor consolidation, using AI for productivity, lean automation, those sort of areas. On ACV, again, no real comment. We don't see a change that this quarter's large deal had a different type of ACV than last quarter, essentially a similar type of structure. But again, we don't share the ACV numbers separately.",
+      "declined": true,
+      "possibly_evasive": false
+    },
+    {
+      "symbol": "INFY",
+      "fiscal_year": 2026,
+      "fiscal_quarter": 2,
+      "path": "data/pdfs/INFY/FY2026_Q2_concall_transcript.pdf",
+      "analyst": "Nitin Padmanabhan",
+      "q_page": 19,
+      "answerers": [
+        "Jayesh Sanghrajka"
+      ],
+      "a_page": 20,
+      "relevance": 0.05840374901890755,
+      "answer_words": 28,
+      "deflect_phrase": NaN,
+      "direct_reply": false,
+      "not_an_answer": false,
+      "question": "Any color on margins for Versent? And the other one was, other questions were on furloughs versus last year and any pickup in small deals?",
+      "answer": "So, furloughs at this point in time, we do not expect to be significantly different than the last year. And we do not disclose margins of the acquisitions.",
+      "declined": true,
+      "possibly_evasive": false
+    },
+    {
+      "symbol": "INFY",
+      "fiscal_year": 2026,
+      "fiscal_quarter": 3,
+      "path": "data/pdfs/INFY/FY2026_Q3_concall_transcript.pdf",
+      "analyst": "Ashwin Mehta",
+      "q_page": 10,
+      "answerers": [
+        "Jayesh Sanghrajka"
+      ],
+      "a_page": 10,
+      "relevance": 3.735197606147267e-05,
+      "answer_words": 21,
+      "deflect_phrase": NaN,
+      "direct_reply": false,
+      "not_an_answer": false,
+      "question": "And we expect residual contribution as you get into the next quarter or this is kind of scaled up?",
+      "answer": "Ashwin, we do not provide deal by deal revenue estimates per se, right? But yes, healthcare did benefit from the NHS.",
+      "declined": true,
+      "possibly_evasive": true
+    },
+    {
+      "symbol": "INFY",
+      "fiscal_year": 2026,
+      "fiscal_quarter": 4,
+      "path": "data/pdfs/INFY/FY2026_Q4_concall_transcript.pdf",
+      "analyst": "Ankur Rudra",
+      "q_page": 9,
+      "answerers": [
+        "Salil Parekh"
+      ],
+      "a_page": 10,
+      "relevance": 3.933894549845718e-05,
+      "answer_words": 131,
+      "deflect_phrase": "we will see",
+      "direct_reply": false,
+      "not_an_answer": false,
+      "question": "Thank you for the elaboration, Salil. If I could, just a quick follow-up. What would need to happen for you to see an acceleration at the midpoint on an organic basis? Thank you.",
+      "answer": "These are things which are always more difficult to estimate, as you know well. However, the view emerging is that the situation in the Middle East may find some sort of a good resolution. Then the underlying economic trends are pretty good in the markets where we are large, so that could give rise to a more stable macro environment. Our AI traction and partnerships are good. So those things, the first and the second accelerate, then we will see some good outcomes. But it is more of going in. We see the environment today, we have not seen some big change to give us a view that we have to do a 3-point range and so on at this stage. And overall, we see growth which is not a compression.",
+      "declined": false,
+      "possibly_evasive": true
+    },
+    {
+      "symbol": "INFY",
+      "fiscal_year": 2027,
+      "fiscal_quarter": 1,
+      "path": "data/pdfs/INFY/FY2027_Q1_concall_transcript.pdf",
+      "analyst": "Bryan Bergin",
+      "q_page": 19,
+      "answerers": [
+        "Salil Parekh"
+      ],
+      "a_page": 19,
+      "relevance": 3.7312602216843516e-05,
+      "answer_words": 20,
+      "deflect_phrase": "not something we",
+      "direct_reply": false,
+      "not_an_answer": false,
+      "question": "Okay. That is clear. My follow-up on AI productivity, can you just give us a sense of how much of your existing backlog has been re-priced under the higher levels of market productivity? I am trying to understand how long the company may face outsized compression, as you renew the installed base of work where there was not any meaningful GenAI-driven efficiencies before?",
+      "answer": "So, as you can imagine, it is something we look at internally, but it is not something we share externally.",
+      "declined": false,
+      "possibly_evasive": true
+    },
+    {
+      "symbol": "INFY",
+      "fiscal_year": 2027,
+      "fiscal_quarter": 2,
+      "path": "data/pdfs/INFY/FY2027_Q2_concall_transcript.pdf",
+      "analyst": "Ankur Rudra",
+      "q_page": 14,
+      "answerers": [
+        "Jayesh Sanghrajka"
+      ],
+      "a_page": 14,
+      "relevance": 0.00010156521602766588,
+      "answer_words": 48,
+      "deflect_phrase": "difficult to call out",
+      "direct_reply": false,
+      "not_an_answer": false,
+      "question": "So midpoint there is no change in pricing? You basically assume the same pricing continues?",
+      "answer": "I mean it is very difficult to call out each factor that will relate to which point of guidance are good. As I always say, there are multiple models that lead to multiple points of guidance, so directionally, lower end is deterioration and upper end would be improvement.",
+      "declined": false,
+      "possibly_evasive": true
+    },
+    {
+      "symbol": "INFY",
+      "fiscal_year": 2027,
+      "fiscal_quarter": 2,
+      "path": "data/pdfs/INFY/FY2027_Q2_concall_transcript.pdf",
+      "analyst": "Ankur Rudra",
+      "q_page": 14,
+      "answerers": [
+        "Salil Parekh"
+      ],
+      "a_page": 14,
+      "relevance": 0.10566122829914093,
+      "answer_words": 94,
+      "deflect_phrase": NaN,
+      "direct_reply": false,
+      "not_an_answer": false,
+      "question": "And sorry, if you could comment about the AI revenue. Is the margin similar? Higher?",
+      "answer": "On the AI revenue, we do not share externally the margin. Having said that, we are getting good pricing on those deals. We feel confident that the value that we are showing that the clients are seeing it. And also, we are very competitive in the market in terms of building the capacity because that capacity is at a slightly different cost point also. But overall, we do not share externally the margin of that revenue. But as Jayesh shared earlier, the overall company margin, we remain quite comfortable with the guidance on that.",
+      "declined": true,
+      "possibly_evasive": false
+    },
+    {
+      "symbol": "PAYTM",
+      "fiscal_year": 2026,
+      "fiscal_quarter": 2,
+      "path": "data/pdfs/PAYTM/FY2026_Q2_concall_transcript.pdf",
+      "analyst": "Piran Engineer",
+      "q_page": 12,
+      "answerers": [
+        "Madhur Deora"
+      ],
+      "a_page": 12,
+      "relevance": 3.7288835301296785e-05,
+      "answer_words": 19,
+      "deflect_phrase": NaN,
+      "direct_reply": false,
+      "not_an_answer": false,
+      "question": "Understood, and how big is that book today?",
+      "answer": "We haven't shared that number. We believe at this point it's commercially sensitive, but it is growing very nicely.",
+      "declined": false,
+      "possibly_evasive": true
+    },
+    {
+      "symbol": "PAYTM",
+      "fiscal_year": 2026,
+      "fiscal_quarter": 2,
+      "path": "data/pdfs/PAYTM/FY2026_Q2_concall_transcript.pdf",
+      "analyst": "Prateek Poddar",
+      "q_page": 20,
+      "answerers": [
+        "Vijay Shekhar Sharma"
+      ],
+      "a_page": 20,
+      "relevance": 5.136691834195517e-05,
+      "answer_words": 7,
+      "deflect_phrase": NaN,
+      "direct_reply": false,
+      "not_an_answer": false,
+      "question": "Let me ask you the other way. The capital commitment provided by the partner, is it large enough for you to reach the old peaks or get towards there? That's not a constraint?",
+      "answer": "That is the question. Perfectly said, yes.",
+      "declined": false,
+      "possibly_evasive": true
+    },
+    {
+      "symbol": "PAYTM",
+      "fiscal_year": 2026,
+      "fiscal_quarter": 3,
+      "path": "data/pdfs/PAYTM/FY2026_Q3_concall_transcript.pdf",
+      "analyst": "Sachin Dixit",
+      "q_page": 11,
+      "answerers": [
+        "Madhur Deora"
+      ],
+      "a_page": 11,
+      "relevance": 3.7394172977656126e-05,
+      "answer_words": 18,
+      "deflect_phrase": "let's just wait",
+      "direct_reply": false,
+      "not_an_answer": false,
+      "question": "One last question, if I can squeeze in. One of your listed peers talked about watching out for MDR on organized merchants in the budget. Do you have any views on that? If there is any UPI, MDR sort of potential appearing to you?",
+      "answer": "It's two days away. So let's just wait now. Sure. All right. Thank you and all the best.",
+      "declined": false,
+      "possibly_evasive": true
+    },
+    {
+      "symbol": "PAYTM",
+      "fiscal_year": 2026,
+      "fiscal_quarter": 4,
+      "path": "data/pdfs/PAYTM/FY2026_Q4_concall_transcript.pdf",
+      "analyst": "Manish Adukia",
+      "q_page": 3,
+      "answerers": [
+        "Madhur Deora",
+        "Vijay Shekhar Sharma"
+      ],
+      "a_page": 3,
+      "relevance": 0.4933035969734192,
+      "answer_words": 246,
+      "deflect_phrase": NaN,
+      "direct_reply": true,
+      "not_an_answer": false,
+      "question": "Very clear. Thank you, Madhur and Vijay. Maybe the second question on financial services, which you touched upon in the earlier question. And I know you stopped giving out disbursal numbers, but from the Postpaid launch that you made earlier, if you can just talk about the traction this time versus the earlier Postpaid. Is the traction in terms of ramp-up of the product scale or disbursal tracking better or similar versus the last iteration? Any differences in consumer traction? That'd be great.",
+      "answer": "Yeah, Manish, better than last time. Classic internet dissemination or diffusion of services style. It took X number of time. This is taking X by a significantly large number of time. I mean, I'm really happy. We will not give disbursements. I think this mis-pushes us towards as if we are a credit issuing entity, which we are not. So we are a pure technology platform which helps different people disburse. This is the nearest most adjacent product to our payment. And I think it is doing phenomenally well. I'm not really going to say it is doing well. I'm going to use the word phenomenally well. And I'm very happy about it because on the back of it, our personal loan disbursements in the last month; I mean, this will show up in the next quarter, have started showing up. I mean, we have start",
+      "declined": true,
+      "possibly_evasive": false
+    },
+    {
+      "symbol": "PAYTM",
+      "fiscal_year": 2026,
+      "fiscal_quarter": 4,
+      "path": "data/pdfs/PAYTM/FY2026_Q4_concall_transcript.pdf",
+      "analyst": "Manish Adukia",
+      "q_page": 3,
+      "answerers": [
+        "Vijay Shekhar Sharma"
+      ],
+      "a_page": 3,
+      "relevance": 3.7286172300809994e-05,
+      "answer_words": 9,
+      "deflect_phrase": NaN,
+      "direct_reply": true,
+      "not_an_answer": false,
+      "question": "Sure. Just a quick clarification on that one. And I know you don't give disbursals, but I recall last time when you used to give disbursals, the peak of the disbursal for Postpaid was about 9000 crores a quarter. And given that you're saying that the ramp-up is actually faster, there's no reason why you should not get to the number at some point in time in the foreseeable future. I mean, would that be a fair statement?",
+      "answer": "No comments towards any guidance or hint of it.",
+      "declined": true,
+      "possibly_evasive": false
+    },
+    {
+      "symbol": "PAYTM",
+      "fiscal_year": 2027,
+      "fiscal_quarter": 2,
+      "path": "data/pdfs/PAYTM/FY2027_Q2_concall_transcript.pdf",
+      "analyst": "Pranav Gundlapalle",
+      "q_page": 13,
+      "answerers": [
+        "Vijay Shekhar Sharma"
+      ],
+      "a_page": 13,
+      "relevance": 0.25640299916267395,
+      "answer_words": 479,
+      "deflect_phrase": NaN,
+      "direct_reply": false,
+      "not_an_answer": false,
+      "question": "Hey, thanks for taking the question. Two questions. One is on the sales team additions. You've had a punchy addition to the sales strength, but your device additions are largely flattish on a year-on-year basis. So are these sales additions in a different area or is it largely towards the same soundbox additions? That's question one. The second question is on the lending business. Do you have a sweet spot in terms of GMV of the merchants where you would like to lend, either based on EMI to GMV, EDI to GMV, or any other such ratios? And if you have such a range, how many of the merchants, devic",
+      "answer": "Awesome. The first question of sales executives is in the same category. Pranav, they take time to get mature. We sort of train them, and we first give them retention jobs, revisits in the markets, if you will, and then we give them deployment jobs. So it's in sequencing. So, I mean, we've been able to recruit because we've been waiting to recruit for long enough time, and quick commerce has been taking up a large number of people of these kinds. So that's why. You will see, hopefully, that we are adding more Soundbox merchants. And it is also that we are rejuvenating the relationship like you asked for. One thing that we are more bothered about ageing than GMV on our platform, because a lot of the time the shopkeeper may be taking cash, may be taking another way of payment, but the fact t",
+      "declined": true,
+      "possibly_evasive": false
+    },
+    {
+      "symbol": "PERSISTENT",
+      "fiscal_year": 2026,
+      "fiscal_quarter": 1,
+      "path": "data/pdfs/PERSISTENT/FY2026_Q1_concall_transcript.pdf",
+      "analyst": "Bhavik Mehta",
+      "q_page": 13,
+      "answerers": [
+        "Sandeep Kalra"
+      ],
+      "a_page": 13,
+      "relevance": 0.18495072424411774,
+      "answer_words": 166,
+      "deflect_phrase": NaN,
+      "direct_reply": false,
+      "not_an_answer": false,
+      "question": "Hi, thank you. So a couple of questions. Firstly Sandeep, you know we have seen the constant currency sequential growth slow down significantly this time to 3.3 versus an average of 4.5 in the last few quarters. Now obviously there was a mention of delayed ramp up to an extent but how should we think about the trajectory going forward given how the macro is behaving right now? Is 3.5 to 4 the new normal or should we expect to go back to that 4 - 4.5 we used to enjoy a couple of quarters back?",
+      "answer": "So first of all, look, we don't give forward-looking guidance, so I'm not going to give you a number per se. All I can say is, if you look at the overall growth, it was 3.9% in USD terms. The constant currency, the currency movements are not necessarily in our hands. I'll leave it there but if you look at the order book - order book is healthy. If I look at the pipeline - pipeline is healthy. We don't quantify the pipeline for people so I'm not going to give you a number on that. All I can say is, the environment has been cautious. Decision making has been slow. If the environment becomes a little bit better and not just for us, for everyone, I think things will be easier. So, if we can deliver good growth in a tough macro, I'm pretty sure that as things move through the next several quart",
+      "declined": true,
+      "possibly_evasive": false
+    },
+    {
+      "symbol": "PERSISTENT",
+      "fiscal_year": 2026,
+      "fiscal_quarter": 1,
+      "path": "data/pdfs/PERSISTENT/FY2026_Q1_concall_transcript.pdf",
+      "analyst": "Sandeep Shah",
+      "q_page": 15,
+      "answerers": [
+        "Sandeep Kalra"
+      ],
+      "a_page": 15,
+      "relevance": 0.03983031213283539,
+      "answer_words": 157,
+      "deflect_phrase": NaN,
+      "direct_reply": true,
+      "not_an_answer": false,
+      "question": "Yeah, thanks. Thanks for the opportunity. Sandeep, if I just look at book- to-bill, we were consistently at 1.5-1.6 in last many annual years versus last two quarters we are between 1.3-1.4. So, does that give you some amount of discomfort where near-term growth could be slightly lower than our strong history of Q on Q growth? Though the growth is still better but could be relatively lower versus our own history? And how do you see the TCV opportunity in the coming quarters? Can we go back to book-to-bill of 1.5-1.6X?",
+      "answer": "Yeah. So, two parts to it. See, our revenue conversion, when we look at it, revenue conversion is ACV conversion and TCV conversion. What you don't see and what we measure ourselves is the executable order book. And, so, we are reasonably confident of the growth journey. I don't want to put a number to it because we don't give forward-looking guidance. Now, can we do better in terms of the TCV to ACV ratio going ahead? That's the endeavor at any point in time. And I can only tell you this, the pipeline of larger deals is there. Again, we'll let the quarters pan by. And as we announce the results, you should see whatever comes out. But we are confident of growth, we are confident of larger deals in the pipeline and so on. So, overall, relatively confident in the environment that we are. And",
+      "declined": true,
+      "possibly_evasive": false
+    },
+    {
+      "symbol": "PERSISTENT",
+      "fiscal_year": 2026,
+      "fiscal_quarter": 1,
+      "path": "data/pdfs/PERSISTENT/FY2026_Q1_concall_transcript.pdf",
+      "analyst": "Vibhor Singhal",
+      "q_page": 20,
+      "answerers": [
+        "Sandeep Kalra"
+      ],
+      "a_page": 21,
+      "relevance": 0.0065329172648489475,
+      "answer_words": 371,
+      "deflect_phrase": "we will see",
+      "direct_reply": true,
+      "not_an_answer": false,
+      "question": "Yeah, hi. Thanks for taking my question and congrats on a solid quarter again. Sandeep, two questions from my side. The BFSI segment reported a very strong growth in this quarter. We've seen this vertical basically pick up over the past 4 quarters from a single-digit YoY growth to almost 30% growth in this quarter. So, any color on basically what is driving, which sub-segments of BFSI are driving this growth? You mentioned that BFSI will lead the growth, do you expect this kind of momentum to continue in coming quarters as well? Second question is on the healthcare vertical. You mentioned agai",
+      "answer": "Sure. So, let me take the healthcare segment first. If you look at the healthcare segment, there are multiple segments within this or sub-segments within healthcare. So, if you look at scientific instruments, medical devices depending on where the tariff levels settle in, especially with China, because a lot of the supply chains are linked to China. Anyone who is an equipment manufacturer is dependent on China for the equipment manufacturing, for the supply chain components, nine yards. So, if the tariffs hit them badly then obviously the stress on the cost part will become even higher. And that's what we saw in the last 2-3 months. People looking at alternative plans, people looking at even supply chain movements and so on and so forth. So, there is definitely stress because of the tariff",
+      "declined": true,
+      "possibly_evasive": false
+    },
+    {
+      "symbol": "PERSISTENT",
+      "fiscal_year": 2026,
+      "fiscal_quarter": 2,
+      "path": "data/pdfs/PERSISTENT/FY2026_Q2_concall_transcript.pdf",
+      "analyst": "Manik Taneja",
+      "q_page": 16,
+      "answerers": [
+        "Sandeep Kalra",
+        "Vinit Teredesai"
+      ],
+      "a_page": 16,
+      "relevance": 6.136132287792861e-05,
+      "answer_words": 268,
+      "deflect_phrase": "too early to say",
+      "direct_reply": false,
+      "not_an_answer": false,
+      "question": "Vinit, just a clarification on this one. So, we've seen the purchase of software license and support charges go up to almost between 6.5% to 7% of revenues and 6% in the current quarter compared to possibly 2.5% to 3% in the prior years. Do we think this number goes back to those historical numbers?",
+      "answer": "It all depends upon how some of the deals get structured and the commercial construct around it works around. So, I don't want to right now call out that there is any specific trend that we need to focus upon. The current range what you have seen for the last couple of quarters is what you can assume will continue in the next few quarters also. So Manik, let me just add to that. So, if you look at it, this entire tech services industry is moving in a slightly different manner going ahead. So, if you've heard of a concept called \u2018software as a service\u2019, now people are talking of \u2018service as a software\u2019. What it means is if you are to do AI-led transformations, some of the things people will basically have where you will bundle an entire end-to-end solution, which includes a software. Softwa",
+      "declined": false,
+      "possibly_evasive": true
+    },
+    {
+      "symbol": "PERSISTENT",
+      "fiscal_year": 2026,
+      "fiscal_quarter": 2,
+      "path": "data/pdfs/PERSISTENT/FY2026_Q2_concall_transcript.pdf",
+      "analyst": "Shrenik Mehta",
+      "q_page": 18,
+      "answerers": [
+        "Vinit Teredesai"
+      ],
+      "a_page": 18,
+      "relevance": 0.016727980226278305,
+      "answer_words": 84,
+      "deflect_phrase": NaN,
+      "direct_reply": false,
+      "not_an_answer": false,
+      "question": "Yeah. I mean, your margins in the last 3-4 quarters have been improving. So, you see that trajectory in a similar manner in the next few quarters?",
+      "answer": "So, see, we don't give forward-looking guidance. We have mentioned, aspirationally, we wanted to improve our margin by 200 to 300 basis points. We are already running 100 basis points up this year. There's a possibility of another 100 basis point we will try to improve in FY27, which will bring us to that 200-300 basis point improvement range. After that, as Sandeep has called out, growth will be priority. And on the way, if we can improve the margins, we'll focus on that.",
+      "declined": true,
+      "possibly_evasive": false
+    },
+    {
+      "symbol": "PERSISTENT",
+      "fiscal_year": 2026,
+      "fiscal_quarter": 2,
+      "path": "data/pdfs/PERSISTENT/FY2026_Q2_concall_transcript.pdf",
+      "analyst": "Bhavik Mehta",
+      "q_page": 19,
+      "answerers": [
+        "Sandeep Kalra"
+      ],
+      "a_page": 19,
+      "relevance": 5.417811553343199e-05,
+      "answer_words": 25,
+      "deflect_phrase": NaN,
+      "direct_reply": false,
+      "not_an_answer": false,
+      "question": "Hi, thank you. So, a couple of questions. Firstly, we had very strong deal wins this time. So, do you expect that the growth momentum could accelerate in the second half because of that? Or do you think the normal season will be played out and hence we shouldn't expect much acceleration?",
+      "answer": "Bhavik, you know, we don't give forward-looking guidance. So, I won't kind of comment on that. Facts and figures are there in front of you.",
+      "declined": true,
+      "possibly_evasive": false
+    },
+    {
+      "symbol": "PERSISTENT",
+      "fiscal_year": 2026,
+      "fiscal_quarter": 3,
+      "path": "data/pdfs/PERSISTENT/FY2026_Q3_concall_transcript.pdf",
+      "analyst": "Bhavik Mehta",
+      "q_page": 16,
+      "answerers": [
+        "Sandeep Kalra"
+      ],
+      "a_page": 16,
+      "relevance": 0.9280723929405212,
+      "answer_words": 282,
+      "deflect_phrase": NaN,
+      "direct_reply": true,
+      "not_an_answer": false,
+      "question": "Hi, thank you. So, a couple of questions. Firstly, Sandeep, can you talk about how the demand environment has changed in the last three months across different verticals? And the second question is on margins. It's good to see the combination of using AI tools and people, is helping the margins to an extent. How much do you see from here in terms of margin tailwinds over the next 18 to 24 months?",
+      "answer": "Yeah, we're going to look at your first part of it, the demand side of it. So, if we were to go vertical by vertical, the good part is that we saw in the last three to four months a significant amount of discussions on application and data modernization when it came to Healthcare Life Sciences or BFSI. We also saw in Healthcare Life Sciences a good amount of discussions on transformation programs in mid to large firms. In hi-tech, we saw adoption of AI in terms of doing product development, related productivity. In terms of private equity, we saw further inroads into using AI to get end-to-end programs. And that's where when Vinit talked about it, we were able to showcase our technology. Right from doing an assessment and going to the private equity firms as well as their portfolio firms t",
+      "declined": true,
+      "possibly_evasive": false
+    },
+    {
+      "symbol": "PERSISTENT",
+      "fiscal_year": 2026,
+      "fiscal_quarter": 4,
+      "path": "data/pdfs/PERSISTENT/FY2026_Q4_concall_transcript.pdf",
+      "analyst": "Nitin Padmanabhan",
+      "q_page": 24,
+      "answerers": [
+        "Sandeep Kalra"
+      ],
+      "a_page": 24,
+      "relevance": 0.8826045989990234,
+      "answer_words": 254,
+      "deflect_phrase": NaN,
+      "direct_reply": false,
+      "not_an_answer": false,
+      "question": "Yeah, yeah. Good evening. Thank you for the opportunity. Two questions. So one is, I think last year, as we entered the year, we basically called out that growth will be led by BFSI, followed by hi-tech, followed by healthcare. How are you seeing the shape of growth as we get into the next year? The second is, when we look at the OPD business overall, considering SDLC has come down, the life cycles have come down, how should we think about cannibalization rates there and what are the nuances and how are you thinking about that?",
+      "answer": "So as far as the next year is concerned, the pecking order would be between healthcare life sciences and BFSI at the top. One of these two, they are very close neck to neck from what we see today and things can change. But the other one will be\u2026. so, between one and two will be healthcare life sciences, BFSI followed by tech. And again, this is what we see today. This is no guidance, etc. Please don't read too much into it. We don't give forward looking guidance. This is just directionally what we are seeing. Now, the OPD part, it's an interesting play. The best part here is we are pretty strong in tech and tech is the one which is adopting these technologies because they are also creators of these technologies. And they are not regulated, so they are more amenable to taking these into pro",
+      "declined": true,
+      "possibly_evasive": false
+    },
+    {
+      "symbol": "PERSISTENT",
+      "fiscal_year": 2026,
+      "fiscal_quarter": 4,
+      "path": "data/pdfs/PERSISTENT/FY2026_Q4_concall_transcript.pdf",
+      "analyst": "Nitin Padmanabhan",
+      "q_page": 24,
+      "answerers": [
+        "Sandeep Kalra"
+      ],
+      "a_page": 24,
+      "relevance": 3.73128495994024e-05,
+      "answer_words": 15,
+      "deflect_phrase": NaN,
+      "direct_reply": false,
+      "not_an_answer": false,
+      "question": "So just quickly. So, in your experience, while these are very early adopters, despite the fact that there's a cannibalization on the SDLC side, you're still seeing a higher net. Is that your experience?",
+      "answer": "So, look, I don't want to give you forward-looking guidance. All I can say is\u2026",
+      "declined": false,
+      "possibly_evasive": true
+    },
+    {
+      "symbol": "PERSISTENT",
+      "fiscal_year": 2027,
+      "fiscal_quarter": 1,
+      "path": "data/pdfs/PERSISTENT/FY2027_Q1_concall_transcript.pdf",
+      "analyst": "Sandeep Shah",
+      "q_page": 18,
+      "answerers": [
+        "Vinit Teredesai"
+      ],
+      "a_page": 18,
+      "relevance": 0.14711520075798035,
+      "answer_words": 36,
+      "deflect_phrase": NaN,
+      "direct_reply": false,
+      "not_an_answer": false,
+      "question": "Okay, okay. And just can you walk us through in terms of how the margin will look like in the coming quarters with the target of 16-17% with a priority on growth and investment? And that's it. All the best and congratulations on consistent execution.",
+      "answer": "We don't give any forward-looking guidance. We always said that for coming year we aspire ourselves to be in the 16-17% operating range and we are pretty confident we'll be able to maintain and manage that.",
+      "declined": true,
+      "possibly_evasive": false
+    },
+    {
+      "symbol": "PERSISTENT",
+      "fiscal_year": 2027,
+      "fiscal_quarter": 2,
+      "path": "data/pdfs/PERSISTENT/FY2027_Q2_concall_transcript.pdf",
+      "analyst": "Vibhor Singhal",
+      "q_page": 14,
+      "answerers": [
+        "Sandeep Kalra"
+      ],
+      "a_page": 14,
+      "relevance": 0.009668093174695969,
+      "answer_words": 345,
+      "deflect_phrase": NaN,
+      "direct_reply": true,
+      "not_an_answer": false,
+      "question": "Yeah. Hi, thanks for taking my question and congrats to the management team for a very strong performance, yet again quarter after quarter. So, Sandeep one question from my side to you and one I'll have for Vinit. We saw a very strong growth performance this time both in Hitech and BFSI vertical. Hitech vertical of course we know was driven by the large deal that we had won last quarter. In the BFSI segment what is the kind of basically traction that we are seeing, specifically in terms of the pockets that we are seeing in growth, the AI adoption which Nitish talked about and what is the outlo",
+      "answer": "Yeah so, Vibhor the growth that we saw in the quarter, I'll first talk about that and then come to the BFSI part. So, it was underpinned by two large things that happened. One was a large deal that we did with one of the largest tech customers we have. The second one is basically a vendor consolidation exercise that happened in one of the largest financial services customers that we have. So, both of the things combined were large wins that we had over the last few quarters. Now if you look at the themes that we are seeing in the financial services, vendor consolidation in pockets is still a big thing. Second is the modernization side of it, whether it is the data modernization play, getting the financial services institutions ready for the AI part, that is one big set of themes that we ar",
+      "declined": true,
+      "possibly_evasive": false
+    },
+    {
+      "symbol": "PERSISTENT",
+      "fiscal_year": 2027,
+      "fiscal_quarter": 2,
+      "path": "data/pdfs/PERSISTENT/FY2027_Q2_concall_transcript.pdf",
+      "analyst": "Kumar Rakesh",
+      "q_page": 18,
+      "answerers": [
+        "Sandeep Kalra"
+      ],
+      "a_page": 18,
+      "relevance": 0.0007548324065282941,
+      "answer_words": 84,
+      "deflect_phrase": NaN,
+      "direct_reply": true,
+      "not_an_answer": false,
+      "question": "Absolutely. Great. And my second question was around margins. So, with wage hike now behind us and amortization as Vinit was saying should start, at least the optimization should start kicking in, so is it fair to expect the margin should start recovering from here. And any year end margin target you would want to share?",
+      "answer": "Yeah, so from our perspective we have said we want to be in the 16 to 17 % range, that is our aspiration. That will be our endeavour but we'll let the quarters pan by. We don't give forward looking guidance. Please take this as an aspirational goal. We want to be in that bracket. And we want to make sure that we continuously grow. Growth comes, we win deals, we can always optimize deals and increase profitability. So that is where it is.",
+      "declined": true,
+      "possibly_evasive": false
+    },
+    {
+      "symbol": "TCS",
+      "fiscal_year": 2026,
+      "fiscal_quarter": 4,
+      "path": "data/pdfs/TCS/FY2026_Q4_concall_transcript.pdf",
+      "analyst": "Kumar Rakesh",
+      "q_page": 23,
+      "answerers": [
+        "Samir Seksaria"
+      ],
+      "a_page": 23,
+      "relevance": 4.271446232451126e-05,
+      "answer_words": 19,
+      "deflect_phrase": NaN,
+      "direct_reply": false,
+      "not_an_answer": false,
+      "question": "Got that. And just for a clarification, our restructuring is done or there's more cost associated to that which has to come through?",
+      "answer": "So if you look at Q4, we have not called out any one-offs, so it is business as usual.",
+      "declined": false,
+      "possibly_evasive": true
+    }
+  ]
+}

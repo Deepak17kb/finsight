@@ -102,16 +102,41 @@ def _wait(provider: str) -> None:
     _last_call[provider] = time.time()
 
 
+QWEN3_RAW = ("qwen3", "finsight-sql")     # Ollama models sent the non-thinking prompt below (plain text only)
+
+
+def qwen3_nothink_prompt(system: str, prompt: str) -> str:
+    """Qwen3 chat prompt with thinking off: what apply_chat_template(enable_thinking=False) renders.
+
+    The text-to-SQL fine-tune is trained on exactly this format. Ollama renders qwen3:4b's own
+    template and ignores "think": false (and custom TEMPLATEs), so plain-text calls send this
+    prompt in raw mode instead.
+    """
+    return (f"<|im_start|>system\n{system}<|im_end|>\n<|im_start|>user\n{prompt}<|im_end|>\n"
+            "<|im_start|>assistant\n<think>\n\n</think>\n\n")
+
+
+def _raw_nothink(provider: str, model: str, schema: type[BaseModel] | None) -> bool:
+    return provider == "ollama" and schema is None and model.startswith(QWEN3_RAW)
+
+
 def _call(provider: Provider, model: str, system: str, prompt: str, schema: type[BaseModel] | None,
           max_tokens: int) -> str:
     """One raw reply. schema=None asks for plain text (no JSON constraint)."""
     get_settings()                                   # loads .env
+    opts = {"temperature": 0, "seed": 7, "num_ctx": 8192, "num_predict": max_tokens}
+    if _raw_nothink(provider, model, schema):
+        r = requests.post(f"{get_settings().ollama_host}/api/generate", timeout=300, json={
+            "model": model, "stream": False, "raw": True, "prompt": qwen3_nothink_prompt(system, prompt),
+            "options": {**opts, "stop": ["<|im_end|>", "<|im_start|>"]}})
+        r.raise_for_status()
+        return r.json()["response"]
     if provider == "ollama":
         fmt = {"format": _schema(schema, False)} if schema else {}
         r = requests.post(f"{get_settings().ollama_host}/api/chat", timeout=300, json={
             "model": model, "stream": False, **fmt, "think": False,
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}],
-            "options": {"temperature": 0, "seed": 7, "num_ctx": 8192, "num_predict": max_tokens}})
+            "options": opts})
         r.raise_for_status()
         return r.json()["message"]["content"]
     key = os.getenv("GEMINI_API_KEY" if provider == "gemini" else "GROQ_API_KEY")
@@ -181,7 +206,8 @@ def complete_text(system: str, prompt: str, *, provider: Provider = "ollama", mo
                   max_tokens: int = 512, use_cache: bool = True) -> tuple[str, Reply]:
     """One plain-text reply (thinking blocks removed), cached like complete()."""
     model = model or {"ollama": get_settings().ollama_model, "gemini": GEMINI_MODEL, "groq": GROQ_MODEL}[provider]
-    key = hashlib.sha256(json.dumps([provider, model, system, prompt, "text", max_tokens], sort_keys=True).encode()).hexdigest()
+    mode = "text-raw-nothink" if _raw_nothink(provider, model, None) else "text"
+    key = hashlib.sha256(json.dumps([provider, model, system, prompt, mode, max_tokens], sort_keys=True).encode()).hexdigest()
     path = CACHE / f"{key}.json"
     if use_cache and path.exists():
         d = json.loads(path.read_text(encoding="utf-8"))

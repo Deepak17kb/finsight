@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-08",
+  "commit": "67946ea",
+  "set": "eval",
+  "model": "gemini",
+  "max_tokens": 1024,
+  "n": 4,
+  "execution_accuracy": 0.5,
+  "execution_accuracy_lenient": 0.5,
+  "valid_sql_rate": 0.75,
+  "errors": {
+    "error": 1
+  },
+  "median_seconds": 9.23,
+  "by_family": {
+    "eval": 0.5
+  },
+  "per_question": [
+    {
+      "id": "N004",
+      "family": "eval",
+      "question": "What was Coforge's consolidated revenue from operations in FY2026?",
+      "sql": "SELECT value, unit\nFROM quant.financials\nWHERE symbol = 'COFORGE'\n  AND metric = 'revenue'\n  AND period_type = 'annual'\n  And fiscal_year = 2026",
+      "status": "ok",
+      "correct": true,
+      "correct_lenient": true,
+      "seconds": 4.41
+    },
+    {
+      "id": "N015",
+      "family": "eval",
+      "question": "How much did Coforge's consolidated revenue from operations grow between FY2025 (as restated) and FY2026, in absolute and percentage terms?",
+      "sql": "WITH rev AS (\n    SELECT fiscal_year, value\n    FROM quant.financials\n    WHERE symbol = 'COFORGE'\n      AND metric = 'revenue'\n      AND period_type = 'annual'\n      AND fiscal_year IN (2025, 2026)\n),\nrev_sorted AS (\n    SELECT\n        MAX(CASE WHEN fiscal_year = 2025 THEN value END) AS rev_2025,\n        MAX(CASE WHEN fiscal_year = 2026 THEN value END) AS rev_2026\n    FROM rev\n)\nSELECT\n    rev_2025 AS coforge_revenue_fy2025,\n    rev_2026 AS coforge_revenue_fy2026,\n    (rev_2026 - rev_2025) AS absolute_growth_inr_crore,\n    ROUND(((rev_2026 - rev_2025) / rev_2025) * 100.0, 4) AS percentage_growth\nFROM rev_sorted",
+      "status": "ok",
+      "correct": false,
+      "correct_lenient": false,
+      "seconds": 9.23
+    },
+    {
+      "id": "N017",
+      "family": "eval",
+      "question": "What was Coforge's consolidated profit attributable to owners as a percentage of revenue from operations in FY2026?",
+      "sql": "SELECT \n    ROUND(\n        (MAX(CASE WHEN metric = 'net_profit_owners' THEN value END) * 100.0) / \n        MAX(CASE WHEN metric = 'revenue' THEN value END), \n    2) AS profit_percentage\nFROM quant.financials\nWHERE symbol = 'COFORGE'\n  AND period_type = 'annual'\n  AND fiscal_year = 2026",
+      "status": "ok",
+      "correct": true,
+      "correct_lenient": true,
+      "seconds": 1.97
+    },
+    {
+      "id": "N023",
+      "family": "eval",
+      "question": "What was Paytm's profit after tax (PAT) in Q2 FY2027?",
+      "sql": "SELECT value, unit\nFROM quant.financials\nWHERE symbol = 'PAYTM'\n  AND metric = 'net_profit'\n  AND period_type = 'quarter'\n  AND fiscal_year = 2027\n  AND fiscal_quarter = 2 Schl",
+      "status": "error: ProgrammingError: (psycopg.errors.SyntaxError) syntax error at or near \"Schl\"",
+      "correct": false,
+      "correct_lenient": false,
+      "seconds": 12.52
+    }
+  ]
+}

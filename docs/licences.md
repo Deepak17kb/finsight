@@ -49,5 +49,14 @@ These are a reading of the pages, not legal advice.
 ## Still to check
 
 - Groq Services Agreement sections 8 onwards (only a summary was read).
-- Loughran-McDonald word lists: their terms for non-academic use (Phase 4).
 - BSE's website terms, if BSE is considered as an alternative to NSE.
+
+## Checked 2026-12-08: Loughran–McDonald word lists
+
+The Notre Dame SRAF page that distributes the Loughran–McDonald master dictionary and sentiment word lists says
+they are **free for academic research only; any commercial use needs a licence** from the authors. FinSight is a
+portfolio project, but it may be shown to employers and deployed as a public demo, so the lists are **not
+downloaded or used**. The Q&A evasiveness detector (`finsight/analysis/evasiveness.py`) uses a short phrase list
+written for this project instead (decline phrases such as "we don't give forward-looking guidance" and deflection
+phrases such as "too early to say"). Decision for Deepak: if he is content that the project counts as academic
+use, the LM uncertainty and weak-modal lists could be added as an extra hedging signal.

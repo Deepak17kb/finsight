@@ -1,0 +1,109 @@
+{
+  "date": "2026-12-08",
+  "commit": "67946ea",
+  "labels": "300 sentences labelled by Claude (AI), not a person; scores = agreement with those labels",
+  "extra_training": "150 negative-focused sentences (sentiment_extra_todo.csv, also Claude-labelled), training folds only, never scored",
+  "extra_class_counts": {
+    "negative": 29,
+    "neutral": 99,
+    "positive": 22
+  },
+  "class_counts": {
+    "negative": 28,
+    "neutral": 171,
+    "positive": 101
+  },
+  "cv": "nested: outer 5-fold GroupKFold by source document; settings chosen by inner 3-fold GroupKFold",
+  "base_model": "microsoft/deberta-v3-small",
+  "recipe": {
+    "batch": 16,
+    "max_len": 128,
+    "weight_decay": 0.01,
+    "warmup": 0.1,
+    "seed": 0
+  },
+  "grid": {
+    "lr": [
+      2e-05,
+      3e-05,
+      5e-05
+    ],
+    "epochs": [
+      4,
+      8,
+      12
+    ],
+    "tfidf_C": [
+      0.3,
+      1.0,
+      3.0,
+      10.0
+    ]
+  },
+  "chosen_per_outer_fold": [
+    {
+      "fold": 1,
+      "tfidf_C": 0.3,
+      "lr": 2e-05,
+      "epochs": 12,
+      "extra_used": 118
+    },
+    {
+      "fold": 2,
+      "tfidf_C": 0.3,
+      "lr": 5e-05,
+      "epochs": 12,
+      "extra_used": 119
+    },
+    {
+      "fold": 3,
+      "tfidf_C": 0.3,
+      "lr": 3e-05,
+      "epochs": 12,
+      "extra_used": 125
+    },
+    {
+      "fold": 4,
+      "tfidf_C": 0.3,
+      "lr": 2e-05,
+      "epochs": 12,
+      "extra_used": 119
+    },
+    {
+      "fold": 5,
+      "tfidf_C": 0.3,
+      "lr": 2e-05,
+      "epochs": 12,
+      "extra_used": 119
+    }
+  ],
+  "results": {
+    "majority": {
+      "accuracy": 0.57,
+      "macro_f1": 0.24203821656050953,
+      "f1_per_class": {
+        "negative": 0.0,
+        "neutral": 0.7261146496815286,
+        "positive": 0.0
+      }
+    },
+    "tfidf_logreg": {
+      "accuracy": 0.6866666666666666,
+      "macro_f1": 0.5830795054450175,
+      "f1_per_class": {
+        "negative": 0.34782608695652173,
+        "neutral": 0.751412429378531,
+        "positive": 0.65
+      }
+    },
+    "deberta_v3_small": {
+      "accuracy": 0.81,
+      "macro_f1": 0.7504147828903819,
+      "f1_per_class": {
+        "negative": 0.6,
+        "neutral": 0.8396501457725948,
+        "positive": 0.8115942028985508
+      }
+    }
+  }
+}

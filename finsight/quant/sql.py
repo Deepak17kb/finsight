@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from itertools import combinations
 
 from sqlalchemy import text
 from sqlalchemy.engine import Connection
@@ -114,6 +115,26 @@ def same_result(a: SQLResult, b: SQLResult, tol: float = 0.005) -> bool:
     ra = sorted((tuple(sorted(map(norm, r), key=repr)) for r in a.rows), key=repr)
     rb = sorted((tuple(sorted(map(norm, r), key=repr)) for r in b.rows), key=repr)
     return all(all(eq(x, y) for x, y in zip(p, q)) for p, q in zip(ra, rb))
+
+
+def contains_result(gold: SQLResult, pred: SQLResult, tol: float = 0.005, max_width: int = 8) -> bool:
+    """Lenient execution match: `unit` columns are ignored in both, and the prediction may carry extra columns
+    (more information is not wrong); some choice of its columns must give exactly the gold rows (same_result).
+    A prediction that leaves out a gold column (e.g. the value, or the company in a "which company" question) fails."""
+    def drop_unit(r: SQLResult) -> SQLResult:
+        keep = [i for i, c in enumerate(r.columns) if c.lower() != "unit"]
+        return SQLResult([r.columns[i] for i in keep], [tuple(row[i] for i in keep) for row in r.rows], r.truncated)
+
+    g, p = drop_unit(gold), drop_unit(pred)
+    if len(g.rows) != len(p.rows) or len(p.columns) < len(g.columns):
+        return False
+    if len(p.columns) > max_width:
+        return same_result(g, p, tol)
+    for cols in combinations(range(len(p.columns)), len(g.columns)):
+        sub = SQLResult([p.columns[i] for i in cols], [tuple(row[i] for i in cols) for row in p.rows], p.truncated)
+        if same_result(g, sub, tol):
+            return True
+    return False
 
 
 def schema_prompt() -> str:

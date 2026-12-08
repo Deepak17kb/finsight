@@ -11,7 +11,7 @@ The final model is trained on all 300 and saved to models/sentiment/.
 only. Test folds are always the original 300, so scores stay comparable with earlier runs; an extra sentence joins a
 training fold only when its source document is not in that fold's test part (outer and inner folds alike).
 
-Usage: .venv\\Scripts\\python.exe scripts\\train_sentiment.py [--no-final] [--extra]
+Usage: .venv\\Scripts\\python.exe scripts\\train_sentiment.py [--no-final | --final-only] [--extra]
 """
 
 from __future__ import annotations
@@ -148,14 +148,34 @@ def select_tfidf(texts: list[str], y: np.ndarray, groups: np.ndarray, n_splits: 
     return best
 
 
+def train_final(texts: list[str], y: np.ndarray, groups: np.ndarray, extra: Extra) -> dict:
+    """Pick lr/epochs by 5-fold grouped CV on all labelled sentences, then train on everything and save."""
+    (blr, bep), table = select_deberta(texts, y, groups, n_splits=5, extra=extra)
+    model, _ = fit(texts + extra[0], np.concatenate([y, extra[1]]).astype(int), blr, bep)
+    out = ROOT / "models" / "sentiment"
+    model.config.id2label = dict(enumerate(LABELS))
+    model.config.label2id = {l: i for i, l in enumerate(LABELS)}
+    model.save_pretrained(out)
+    tok().save_pretrained(out)
+    print("saved", out, blr, bep)
+    return {"lr": blr, "epochs": bep, "selection_macro_f1": table, "extra_used": len(extra[0]),
+            "trained_on": len(texts) + len(extra[0])}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-final", action="store_true")
+    ap.add_argument("--final-only", action="store_true", help="skip the cross-validation; only train the saved model")
     ap.add_argument("--extra", action="store_true", help="train with sentiment_extra_todo.csv as well")
     a = ap.parse_args()
     texts, y, groups = load()
     extra = load("sentiment_extra_todo.csv") if a.extra else NO_EXTRA
     assert not set(extra[0]) & set(texts), "extra sentences must not repeat the scored 300"
+    if a.final_only:
+        res = {"date": str(date.today()), "final_model": train_final(texts, y, groups, extra)}
+        (ROOT / "eval" / "results" / f"{date.today()}_sentiment_final{'_extra' if a.extra else ''}.json").write_text(
+            json.dumps(res, indent=2), encoding="utf-8")
+        return 0
     preds = {k: np.zeros_like(y) for k in ("majority", "tfidf_logreg", "deberta_v3_small")}
     chosen = []
     for k, (tr, te) in enumerate(GroupKFold(n_splits=5).split(texts, y, groups)):
@@ -187,15 +207,7 @@ def main() -> int:
            "results": {k: scores(y, p) for k, p in preds.items()}}
     print(json.dumps(res["results"], indent=2))
     if not a.no_final:
-        (blr, bep), table = select_deberta(texts, y, groups, n_splits=5, extra=extra)
-        res["final_model"] = {"lr": blr, "epochs": bep, "selection_macro_f1": table, "extra_used": len(extra[0])}
-        model, _ = fit(texts + extra[0], np.concatenate([y, extra[1]]).astype(int), blr, bep)
-        out = ROOT / "models" / "sentiment"
-        model.config.id2label = dict(enumerate(LABELS))
-        model.config.label2id = {l: i for i, l in enumerate(LABELS)}
-        model.save_pretrained(out)
-        tok().save_pretrained(out)
-        print("saved", out, res["final_model"]["lr"], res["final_model"]["epochs"])
+        res["final_model"] = train_final(texts, y, groups, extra)
     (ROOT / "eval" / "results" / f"{date.today()}_sentiment_nested{'_extra' if a.extra else ''}.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
     return 0
 

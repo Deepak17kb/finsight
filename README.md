@@ -15,9 +15,10 @@ claim can't be verified. The full design is in [CLAUDE.md](CLAUDE.md).
 >   Prediction, anomaly, sentiment and the retrieval fine-tunes are in
 >   [Phase 3 results](#phase-3-results); the fine-tuned reranker is the default. The text-to-SQL
 >   training data and Colab notebook are ready, but the model has not been trained yet.
-> - **Phase 4 (analysis engines) is in progress.** The event study, governance red flags and
->   annual-report change detector run on real data ([Phase 4 results](#phase-4-results)).
->   Management credibility, Q&A evasiveness and related-party transactions are still to do.
+> - **Phase 4 (analysis engines) is in progress.** The event study, governance red flags,
+>   annual-report change detector and Q&A evasiveness detector run on real data
+>   ([Phase 4 results](#phase-4-results)). Management credibility and related-party transactions
+>   are still to do.
 
 ## What works today
 
@@ -112,7 +113,7 @@ claim can't be verified. The full design is in [CLAUDE.md](CLAUDE.md).
     answer, never chunks from another company.
 - **Cited answers.** Code rejects a draft whose figures are not on a page it
   cites, does all arithmetic itself, and refuses after one failed retry.
-- **195 tests** on synthetic PDFs and data.
+- **216 tests** on synthetic PDFs and data.
 
 ## Phase 2 results
 
@@ -447,6 +448,37 @@ is not found in any report, because it sits inside the notes.
 **Returns: no conclusion.** With 5 companies and one report pair each, no test is possible. The rank correlation
 between similarity and the later return (ρ = −0.6, p = 0.29) is shown for description only. The paper's effect
 cannot be tested on this sample.
+
+### Q&A evasiveness (`finsight/analysis/evasiveness.py`)
+
+**Method.**
+- **Pairs:** speaker turns are rebuilt for all 30 call transcripts. Each analyst question is paired with the
+  management turns that follow it. This gives 693 pairs, every one with page numbers.
+- **Relevance:** the `bge-reranker-base` cross-encoder scores how well each answer addresses its question.
+- **Language:** a short hand-written list of decline phrases ("we don't give forward-looking guidance") and
+  deflection phrases ("too early to say"). The Loughran–McDonald word lists are not used: their free licence
+  covers academic research only ([docs/licences.md](docs/licences.md)).
+- **Two flags:**
+  - *declined*: management explicitly declines;
+  - *possibly evasive*: relevance in the bottom 10%, plus either deflection language or a short reply that is not
+    a direct yes/no.
+- Source: `eval/results/2026-12-08_evasiveness_v2.json`.
+
+**Hand check.** There are no human labels, so precision was estimated by reading the flagged pairs
+(`eval/results/2026-12-08_evasiveness_review.md`). The check was done by Claude.
+
+| Rules | Flagged as possibly evasive | Precision |
+|---|---|---|
+| v1: low relevance + short or deflecting reply | 27 | 3 of 15 sampled (0.20) |
+| v2: direct yes/no replies and interruptions excluded | 11 | **4 of the 7 not seen while changing the rules (≈ 0.57; 95% CI ≈ 0.25–0.84)**; 6 of all 11 |
+
+- **Why v1 failed:** the cross-encoder gives near-zero relevance to short confirmations ("Yes, that's correct."),
+  because they share no words with the question. Most v1 flags were therefore direct answers to yes/no questions.
+- **Declines:** 21 explicit declines (Persistent 10, Infosys 7). 15 of the 16 checked in context were real
+  non-disclosures. Several Persistent declines are followed by an "aspirational" number, so a decline is often a
+  partial answer.
+- **Limits:** recall is unmeasured. An answer that talks around the question in on-topic words scores as relevant
+  and is never flagged. Hedged but substantive answers still trip the deflection list.
 
 ## Setup (Windows)
 
