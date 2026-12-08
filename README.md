@@ -16,9 +16,8 @@ claim can't be verified. The full design is in [CLAUDE.md](CLAUDE.md).
 >   [Phase 3 results](#phase-3-results); the fine-tuned reranker is the default. The text-to-SQL
 >   training data and Colab notebook are ready, but the model has not been trained yet.
 > - **Phase 4 (analysis engines) is in progress.** The event study, governance red flags,
->   annual-report change detector and Q&A evasiveness detector run on real data
->   ([Phase 4 results](#phase-4-results)). Management credibility and related-party transactions
->   are still to do.
+>   annual-report change detector, Q&A evasiveness detector and management credibility score run on
+>   real data ([Phase 4 results](#phase-4-results)). Related-party transactions are still to do.
 
 ## What works today
 
@@ -113,7 +112,7 @@ claim can't be verified. The full design is in [CLAUDE.md](CLAUDE.md).
     answer, never chunks from another company.
 - **Cited answers.** Code rejects a draft whose figures are not on a page it
   cites, does all arithmetic itself, and refuses after one failed retry.
-- **216 tests** on synthetic PDFs and data.
+- **228 tests** on synthetic PDFs and data.
 
 ## Phase 2 results
 
@@ -479,6 +478,43 @@ cannot be tested on this sample.
   partial answer.
 - **Limits:** recall is unmeasured. An answer that talks around the question in on-topic words scores as relevant
   and is never flagged. Hedged but substantive answers still trip the deflection list.
+
+### Management credibility (`finsight/analysis/credibility.py`)
+
+**Method.**
+- **Candidates:** sentences from the 30 call transcripts that contain a percentage, a metric word, and a guidance
+  or full-year cue.
+- **Structuring:** an LLM (Groq `gpt-oss-20b`) returns each figure as structured data: kind (guidance, actual or
+  aspiration), metric, basis (reported or adjusted), fiscal year and range.
+- **Mechanical checks:** an item is stored only if all of these hold:
+  - every number appears in the quoted sentence;
+  - the sentence was said by management;
+  - the metric is named in the sentence itself;
+  - guidance is a range for a year that has not ended;
+  - an actual is for a year that has ended.
+- **Storage:** items go to the `guidance_items` table with page and quote (migration 011).
+- **Scoring, point in time:** each guidance statement is compared with the first full-year actual reported later
+  on the same basis. Ranges are inclusive.
+- Sources: `eval/results/2026-12-08_credibility.json` and `2026-12-08_credibility_review.md`.
+
+**Extraction quality.** The first run stored 74 items, and reading them showed many LLM labelling errors: net
+margin read as operating margin, vertical growth read as company growth, analysts' questions read as guidance.
+Checks were added for each kind of error. The second run stored 44 items, and **all 44 were correct** on a full
+hand check by Claude. Four known misses are listed in the review file.
+
+| Company | FY26 guidance statements scored | Hits | Misses | Mean (actual − range midpoint) |
+|---|---|---|---|---|
+| HCLTech | 6 (revenue growth cc ×3, EBIT margin ×3) | 5 | 1 below: the range raised to 4–4.5% in Q3, actual 3.9% | −0.24 pp |
+| Infosys | 6 (revenue growth cc ×3, operating margin ×3) | 4 | 2 above: early ranges of 1–3% and 2–3%, actual 3.1% | +0.26 pp |
+| Persistent | 3 (effective tax rate) | 3 | 0 | −0.07 pp |
+
+**Reading.**
+- Infosys's misses were beats: its early ranges were conservative.
+- HCLTech's one miss was the reverse: actual growth fell short of the range it had raised in Q3.
+- TCS and Paytm give no period-bound guidance in these transcripts, so they have no score.
+- 15 FY27 statements are pending until the FY27 results. Three FY26 statements have no matching actual in the
+  documents (HCLTech services growth ×2, Infosys tax rate), so they are not scored.
+- With 3–6 statements per company, these are descriptions, not statistics.
 
 ## Setup (Windows)
 
