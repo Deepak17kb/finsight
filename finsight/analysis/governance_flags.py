@@ -2,7 +2,8 @@
 
 Every flag carries its evidence (date, source table, filing reference), so the Writer can cite it and the Verifier
 can check it. Rules only, no ML: with 26 companies and no labelled governance failures, a trained model would
-have nothing to learn from (stated in the README). Related-party transactions are not covered yet (Phase 4 TODO).
+have nothing to learn from (stated in the README). Related-party transactions: AOC-2 arm's-length disclosures
+for the 5 companies with annual reports (related_party.py); the size of promoter-group RPTs is not covered yet.
 
 as_of(d): only rows public on or before d are used (known_at / event_date <= d), so a panel can be rebuilt
 exactly as it would have looked on any past day.
@@ -183,8 +184,23 @@ def filing_errors(conn, symbol, d):
                               f"{sum(r['n'] for r in rows)} affected figures")])]
 
 
+def related_party(conn, symbol, d):
+    """AOC-2 disclosures of related-party contracts NOT at arm's length, in the latest annual report public by d
+    (only the 5 companies with documents; finsight/analysis/related_party.py)."""
+    from finsight.analysis.related_party import rpt_checks
+
+    checks = rpt_checks(conn, [symbol], as_of=d)
+    if not checks or checks[-1].status != "disclosed":
+        return []
+    c = checks[-1]
+    return [RedFlag(symbol, "rpt_not_at_arms_length", "high",
+                    f"Related-party contract(s) not at arm's length disclosed in the FY{c.fiscal_year} annual report",
+                    [Evidence(c.known_at, "annual report (AOC-2)", f"{c.path} p.{q.page}", q.text)
+                     for q in c.non_arms_length])]
+
+
 RULES = [auditor_exits, modified_opinion, auditor_firm_change, promoter_encumbrance, promoter_stake_drop,
-         exchange_queries, board_compliance, filing_errors]
+         exchange_queries, board_compliance, filing_errors, related_party]
 
 
 def red_flags(conn: Connection, symbol: str, as_of: date | None = None) -> list[RedFlag]:

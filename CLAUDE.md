@@ -148,8 +148,8 @@ Tiers: **Core** = must ship. **Strong** = build after Core works. **Stretch** = 
 - **Event study engine:** market model vs NIFTY IT, cumulative abnormal returns around results dates (statsmodels).
 - Each engine is exposed as a tool for the Model Agent.
 - **Carry-over TODOs from Phase 1** (Deepak's decision, 2026-11-26):
-  - [ ] **Related-party transactions.** NSE has no API for them. Parse the RPT notes in the annual reports (and, if needed, the half-yearly RPT disclosure PDFs) for the 5 PDF companies, then feed them to the governance red-flag engine.
-  - [ ] **Verify the CAMS FY24 audit qualification against the PDF.** The results XBRL (filed 2024-05-09) declares a "Statement on impact of audit qualification" and is recorded as a `modified_audit_opinion` event. Check the auditor's report in the FY24 results / annual report: confirm it, or record it as an XBRL filing error in `config/known_data_issues.yaml`.
+  - [~] **Related-party transactions.** NSE has no API for them. Parse the RPT notes in the annual reports (and, if needed, the half-yearly RPT disclosure PDFs) for the 5 PDF companies, then feed them to the governance red-flag engine. *2026-12-08: AOC-2 arm's-length disclosures done (`related_party.py`, governance rule 9; all 10 reports clean). Still open: sizing promoter-group RPTs from the note tables (layouts differ by company).*
+  - [x] **Verify the CAMS FY24 audit qualification against the PDF.** *Done 2026-12-08: an XBRL filing error. The FY24 results PDF declares unmodified opinions; recorded in `config/known_data_issues.yaml`, opinion corrected.* The results XBRL (filed 2024-05-09) declares a "Statement on impact of audit qualification" and was recorded as a `modified_audit_opinion` event.
 
 ### Phase 5 — Multi-agent system (Core)
 - LangGraph supervisor with: Planner/Router, Quant Agent (read-only text-to-SQL restricted to approved tables/views + ratio engine), Research Agent (RAG), Model Agent (Phase 3–4 tools), Verifier Agent, Writer Agent.
@@ -374,4 +374,36 @@ For each phase: short plan → implement → `pytest` → run on real data → u
   - **166 tests pass.**
   - **Phase 3 remaining:** the text-to-SQL QLoRA notebook (Colab; Deepak runs it), and model cards are optional (Phase 7). Optional data: the Paytm Q3 FY23 results PDF (closes the 14 open flags) and the Paytm Q2 FY27 results PDF (restores 3 `questions_new` rows).
 - Ops 2026-11-30: Docker Desktop and Ollama were both down at the start of the session and had to be started by hand.
-- Ollama note: `qwen3:4b` ignores `"think": false` and returns `<think>…</think>` text, so strip it in the LLM client (or use an instruct-only variant).
+- Ollama note: `qwen3:4b` ignores `"think": false` and returns `<think>…</think>` text, so strip it in the LLM client (or use an instruct-only variant). **Since 2026-12-08, plain-text qwen3 calls (`complete_text`) are sent raw** (`/api/generate`, `raw: true`) in the exact Qwen3 non-thinking chat format (`finsight.llm.qwen3_nothink_prompt`, verified byte-identical to `apply_chat_template(enable_thinking=False)`). Ollama 0.40 also ignores a custom TEMPLATE for qwen3:4b. Structured calls (`complete`) are unchanged.
+- 2026-12-08/09 (Deepak: "fix every problem, optimise, continue to the next stage; all permissions"; questions only at the end). Commits 817d799, 0275daf, 67946ea, 0d9fa15, d1d759e and this one:
+  - **Data gaps closed:**
+    - Paytm Q3 FY23 confirmed as a 10× XBRL slip: 0 open flags.
+    - CAMS FY24 "qualification" is an XBRL filing error (the PDF says unmodified).
+    - The 3 held-back Paytm `questions_new` rows were added, plus an `also_accepted` column.
+    - TCS damaged PDF figures are re-read from the PDF's own spaces (`PARSER_VERSION` 2).
+    - `upsert_fact` no longer flags a false conflict when reloading an older document after a restatement.
+    - Cross-check: 330 pairs, 296 match, 34 explained, 0 open.
+  - **Re-checks, nothing adopted:**
+    - corrective and rewrite rungs with the tuned reranker;
+    - per-segment and normalised conformal intervals (CQR kept);
+    - anomaly review: 1 of 19 was a data error.
+  - **Sentiment v3:** 150 extra negative-rich sentences, also labelled by Claude under the rule-1 waiver for sentiment labels only. Nested CV macro F1 0.667 → **0.750** (negative F1 0.42 → 0.60). Final model on all 450 saved to `models/sentiment/` (lr 3e-5, 12 epochs, chosen by 5-fold CV).
+  - **Text-to-SQL (end of Phase 3 except the Colab run):**
+    - migration 010: `quant` views, NOLOGIN role `finsight_quant`, four safety layers;
+    - 975 train / 146 dev template pairs, all executed, rule-5 company-years banned (tested);
+    - `notebooks/text_to_sql_qlora.ipynb` (Qwen3-4B QLoRA, Unsloth) and `notebooks/Modelfile.finsight-sql`;
+    - `eval/run_sql_eval.py` scores strict (exact rows) and lenient (`ANSWER_COLS`: the answer columns, set after reading Gemini's failures and before any fine-tune was scored) and has `--rescore`. Same 1,024-token budget for every model.
+    - Baselines, dev strict / lenient: Gemini **0.466 / 0.877**; base qwen3:4b still running at this commit (70/146 done: strict 0.06, lenient 0.26). Deepak's database questions: Gemini 2/4. N015 cannot be answered from the DB, which keeps Coforge's original FY25; N023 had a stray token.
+  - **Phase 4 engines** (README "Phase 4 results"):
+    - event study;
+    - governance red flags: 9 rules, the 9th checks related-party AOC-2 disclosures, and all 10 reports are clean;
+    - Lazy Prices report diff;
+    - **Q&A evasiveness:** v1 precision 3/15, v2 4/7 on pairs not seen while changing the rules;
+    - **management credibility** (migration 011 `guidance_items`, Groq extraction plus mechanical checks): 44/44 stored items correct on a full hand check. FY26 hits: HCLTech 5/6, Infosys 4/6 (both misses were beats), Persistent 3/3. 15 FY27 statements pending.
+  - **Phase 4 remaining:**
+    - sizing promoter-group RPTs from the note tables;
+    - exposing the engines as Model Agent tools (Phase 5 work).
+  - **Pitfalls hit this session:**
+    - a bash heredoc turned `\b` into a backspace in Python regexes twice: write regex code with the Edit tool, or check with `grep -c $'\x08'`;
+    - pandas stores a missing string as NaN, which is truthy.
+  - 230 tests pass.

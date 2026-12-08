@@ -17,7 +17,8 @@ claim can't be verified. The full design is in [CLAUDE.md](CLAUDE.md).
 >   training data and Colab notebook are ready, but the model has not been trained yet.
 > - **Phase 4 (analysis engines) is in progress.** The event study, governance red flags,
 >   annual-report change detector, Q&A evasiveness detector and management credibility score run on
->   real data ([Phase 4 results](#phase-4-results)). Related-party transactions are still to do.
+>   real data ([Phase 4 results](#phase-4-results)). Related-party transactions are checked for
+>   arm's-length disclosures; sizing promoter-group transactions from the note tables is still to do.
 
 ## What works today
 
@@ -86,8 +87,8 @@ claim can't be verified. The full design is in [CLAUDE.md](CLAUDE.md).
   - 95 auditor-related events (resignations, changes, exchange
     clarifications).
 
-  Related-party transactions are not covered yet, because NSE has no API
-  for them.
+  NSE has no API for related-party transactions. They are checked from the
+  annual reports in Phase 4 (see Governance red flags).
 - **Reader rules in SQL.** `headline_facts(date)` returns exactly what
   the Python readers return (verified on all data), so analysts and the
   future Quant Agent see the same numbers.
@@ -112,7 +113,7 @@ claim can't be verified. The full design is in [CLAUDE.md](CLAUDE.md).
     answer, never chunks from another company.
 - **Cited answers.** Code rejects a draft whose figures are not on a page it
   cites, does all arithmetic itself, and refuses after one failed retry.
-- **228 tests** on synthetic PDFs and data.
+- **230 tests** on synthetic PDFs and data.
 
 ## Phase 2 results
 
@@ -276,15 +277,29 @@ with Claude's labels, not with expert human judgement.
 | Majority class | 0.57 | 0.24 | 0.00 | 0.00 |
 | TF-IDF + logistic regression (C chosen by inner CV) | 0.68 | 0.57 | 0.33 | 0.62 |
 | DeBERTa-v3-small, fixed settings (lr 3e-5, 8 epochs; v1) | 0.75 | 0.67 | 0.47 | 0.75 |
-| DeBERTa-v3-small, lr and epochs chosen by nested CV (v2) | **0.77** | **0.67** | 0.42 | **0.78** |
+| DeBERTa-v3-small, lr and epochs chosen by nested CV (v2) | 0.77 | 0.67 | 0.42 | 0.78 |
+| TF-IDF + LR, + 150 extra training sentences (v3) | 0.69 | 0.58 | 0.35 | 0.65 |
+| DeBERTa-v3-small, nested CV, + 150 extra training sentences (v3) | **0.81** | **0.75** | **0.60** | **0.81** |
 
 v2 settings were picked by inner 3-fold cross-validation inside each outer fold, so the outer
 score is an honest estimate for the whole procedure (grid: lr 2e-5/3e-5/5e-5, 4/8/12 epochs,
 linear warm-up and decay). **Tuning did not raise macro F1** (0.667 vs 0.672 for v1). It
 slightly helped accuracy and positives, and hurt negatives. Most chosen settings sat at the edge
 of the grid (12 epochs). The limit is data, not settings: there are only 28 negative examples.
-The saved model (`models/sentiment/`) uses lr 3e-5 and 12 epochs, chosen by 5-fold CV on all
-300 sentences. Sources: `eval/results/2026-12-06_sentiment.json` (v1), `2026-12-06_sentiment_nested.json` (v2).
+
+**v3: more negative examples (2026-12-08).**
+- **Data:** 150 more sentences (`data/labels/sentiment_extra_todo.csv`), chosen to be rich in negatives and also
+  labelled by Claude: 29 negative, 22 positive, 99 neutral.
+- **Training only:** they are used in the training folds only, and only when their source document is not in the
+  test fold. The scored set is still the original 300, so v3 is directly comparable with v1 and v2.
+- **Result:** macro F1 rose from 0.67 to **0.75**, and negative F1 from 0.42 to **0.60**. TF-IDF gained nothing from
+  the same data.
+- **Caveat:** the extra labels came from the same AI labeller, so this measures agreement with Claude's labels.
+
+The saved model (`models/sentiment/`) is trained on all 450 sentences, with settings chosen by 5-fold CV
+(lr 3e-5, 12 epochs; the CV score used for that choice, 0.76 macro F1, is optimistic because it chose the settings). Sources: `eval/results/2026-12-06_sentiment.json` (v1),
+`2026-12-06_sentiment_nested.json` (v2), `2026-12-08_sentiment_nested_extra.json` (v3),
+`2026-12-08_sentiment_final_extra.json` (saved model).
 
 ### Retrieval fine-tunes: embedder and reranker (2026-12-07)
 
@@ -377,6 +392,29 @@ exported to GGUF for Ollama with a non-thinking chat template that matches train
 Deepak's database questions it must contain the reference figure. Base model, fine-tune and Gemini are compared
 the same way. **The baseline numbers are below; the fine-tune itself has not been trained yet.**
 
+**Baselines on the dev set (146 questions; 2026-12-08).**
+- **Same input for every model:** the same prompt (schema, company list and "one SELECT, nothing else") and the
+  same 1,024-token budget. Local Qwen3 models get the exact training format with thinking switched off.
+- **Strict score:** the result equals the gold SQL's result.
+- **Lenient score:** the result contains the gold rows' answer columns, so a model may leave out context such as
+  `unit`, the trading date or the audit opinion. The answer columns for each family (`ANSWER_COLS`) were written
+  after reading Gemini's failures and before any fine-tuned model was scored. They apply to every model alike.
+
+| Model | Strict | Lenient | Valid SQL | Median seconds |
+|---|---|---|---|---|
+| Gemini (`gemini-flash-lite-latest`, free tier) | 0.47 | **0.88** | 0.99 | 7.7 |
+| Base Qwen3-4B (`qwen3:4b`, thinking off) | run in progress | | | |
+
+- **Gemini's lenient misses:** it returns fractions where the gold returns percentages ("employee costs/revenue"),
+  and it gets some promoter-holding changes wrong.
+- **Why the strict score is low:** Gemini rarely copies the gold's output columns, such as `value, unit` or the date
+  alongside a closing price. The fine-tune learns those conventions from training, so compare it with the
+  baselines on the **lenient** score.
+- **Deepak's database questions (4, held out):** Gemini gets 2.
+  - N023: correct SQL plus one stray token, which made it invalid.
+  - N015: asks for growth against Coforge's FY2025 *as restated*. The database deliberately keeps the original
+    figures (the never-mix-versions rule), so no SQL over it can return that answer.
+
 ## Phase 4 results
 
 ### Event study around quarterly results (`finsight/analysis/event_study.py`)
@@ -405,7 +443,17 @@ filings. Every flag carries its evidence: date, source and filing link.
 before an event and confirms the flag is absent.
 
 **No machine learning.** With 26 companies and no labelled governance failures, a trained model would have nothing
-to learn from. Related-party transactions are not covered yet.
+to learn from.
+
+**Related-party transactions** (`finsight/analysis/related_party.py`, 5 companies with annual reports). A ninth
+rule reads the AOC-2 form in each annual report. Any contract disclosed as *not* at arm's length raises a high
+flag. The check also quotes the "all RPTs were at arm's length and in the ordinary course" declaration, and lists
+the pages that mention shareholder approval of material RPTs.
+- **Result:** all 10 reports (FY2025 and FY2026) are clean. Each has a nil AOC-2 answer or an explicit arm's-length
+  declaration, cited by page, so the panel is unchanged.
+- **Not covered yet:** the size of transactions with the promoter group, from the related-party note tables. Their
+  layout differs by company, so they are not parsed. This rule therefore cannot catch large but arm's-length
+  promoter-group dealings.
 
 Panel today (score: high = 3, medium = 2, low = 1):
 
