@@ -16,7 +16,7 @@ import pymupdf
 
 ROOT = Path(__file__).resolve().parent.parent
 PDFS = ROOT / "data" / "pdfs"
-COLUMNS = ["id", "question", "answer", "answer_type", "unit", "symbol", "fiscal_period", "source_file", "page",
+COLUMNS = ["id", "question", "answer", "also_accepted", "answer_type", "unit", "symbol", "fiscal_period", "source_file", "page",
            "source_quote", "question_type", "answerable", "refusal_reason", "notes"]
 ANSWER_TYPES = {"number", "text", "list", "yes_no"}
 QUESTION_TYPES = {"lookup", "calculation", "comparison", "trend", "management_commentary", "unanswerable"}

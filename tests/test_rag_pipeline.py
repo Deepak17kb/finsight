@@ -217,3 +217,15 @@ def test_rerank_model_default_and_override(monkeypatch):
     tuned = (rr.ROOT / rr.TUNED_RERANK_MODEL / "model.safetensors").exists()
     assert rr.RERANK_MODEL == (rr.TUNED_RERANK_MODEL if tuned else rr.BASE_RERANK_MODEL)
     assert not Path(rr.RERANK_MODEL).is_absolute()                 # results store a repo-relative name, not a local path
+
+
+def test_answer_scorer_accepts_the_alternative_reading():
+    """A figure listed in also_accepted counts as correct; an unrelated figure does not."""
+    spec2 = importlib.util.spec_from_file_location("run_answers", ROOT / "eval" / "run_answers.py")
+    ra = importlib.util.module_from_spec(spec2)
+    spec2.loader.exec_module(ra)
+    row = {"answer": "₹26,713 crore", "also_accepted": "26,750", "answer_type": "number"}
+    assert ra.figures_match(row, [figure_set("Profit for the year was ₹26,750 crore [1].")]) is True
+    assert ra.figures_match(row, [figure_set("Profit was ₹26,713 crore [1].")]) is True
+    assert ra.figures_match(row, [figure_set("Profit was ₹25,000 crore [1].")]) is False
+    assert ra.figures_match({"answer": "AI-led growth", "also_accepted": "", "answer_type": "text"}, [figure_set("x")]) is None

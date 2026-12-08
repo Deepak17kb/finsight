@@ -63,9 +63,12 @@ class Verdict(BaseModel):
     reason: str
 
 
-def judge(question: str, reference: str, unit: str, period: str, candidate: str) -> Verdict:
-    """The reference needs its unit: "-663" is INR crore, and 6,632 million is the same figure."""
+def judge(question: str, reference: str, unit: str, period: str, candidate: str, also: str = "") -> Verdict:
+    """The reference needs its unit: "-663" is INR crore, and 6,632 million is the same figure.
+    ``also``: another reading the eval accepts as correct (column also_accepted)."""
     ref = f"{reference}\n(unit: {unit or 'as stated'}; fiscal period: {period})"
+    if also.strip():
+        ref += f"\nAlso accepted as correct: {also.strip()}"
     v, _ = complete(Verdict, _JUDGE, f"Question: {question}\n\n{as_data('reference answer', ref)}\n\n"
                     f"{as_data('answer to grade', candidate)}", provider="groq", max_tokens=700)
     return v
@@ -101,9 +104,17 @@ def ragas_faithfulness(question: str, response: str, contexts: list[str]) -> flo
     return value
 
 
-def reference_figures(row: dict) -> list:
+def reference_figures(row: dict, field: str = "answer") -> list:
     number = row["answer_type"].strip() == "number"
-    return [f for f in dict.fromkeys(figures(row["answer"])) if f.strong or number]
+    return [f for f in dict.fromkeys(figures(row.get(field) or "")) if f.strong or number]
+
+
+def figures_match(row: dict, got: list) -> bool | None:
+    """All figures of the reference answer are in the answer, or all figures of the accepted alternative."""
+    options = [x for x in (reference_figures(row), reference_figures(row, "also_accepted")) if x]
+    if not options:
+        return None
+    return any(all(any(f.value in s[0] for s in got) for f in refs) for refs in options)
 
 
 def main() -> int:
@@ -112,9 +123,12 @@ def main() -> int:
     ap.add_argument("--provider", choices=["gemini", "ollama"], default="gemini")
     ap.add_argument("--no-ragas", action="store_true")
     ap.add_argument("--no-readme", action="store_true")
+    ap.add_argument("--questions", default=str(ROOT / "eval" / "questions.csv"))
     args = ap.parse_args()
-    with open(ROOT / "eval" / "questions.csv", encoding="utf-8-sig", newline="") as f:
-        rows = list(csv.DictReader(f))
+    with open(args.questions, encoding="utf-8-sig", newline="") as f:
+        # Database answers need the Quant Agent (Phase 5); results-folder files are not in the RAG index.
+        rows = [r for r in csv.DictReader(f) if r["source_file"].strip().lower() != "database"
+                and "/results/" not in r["source_file"]]
     per: list[dict] = []
     with get_engine().connect() as conn:
         for r in rows:
@@ -134,10 +148,10 @@ def main() -> int:
                     refs = reference_figures(r)
                     got = [figure_set(a.text)]
                     rec["figures"] = [str(x.value) for x in refs]
-                    rec["figures_ok"] = all(any(x.value in s[0] for s in got) for x in refs) if refs else None
+                    rec["figures_ok"] = figures_match(r, got)
                     rec["page_cited"] = rec["gold"] in rec["cited"]
                     rec["doc_cited"] = any(c.startswith(gold_path + "#") for c in rec["cited"])
-                    v = judge(r["question"], r["answer"], r["unit"], r["fiscal_period"], a.text)
+                    v = judge(r["question"], r["answer"], r["unit"], r["fiscal_period"], a.text, r.get("also_accepted", ""))
                     rec |= {"verdict": v.verdict, "verdict_reason": v.reason}
                     if not args.no_ragas:
                         ctx = [s.text for s in a.sources if s.n in a.cited]
@@ -166,11 +180,16 @@ def main() -> int:
     out = {"kind": "answers", "config": CONFIGS[args.config].model_dump(), "writer": next((x["model"] for x in per if x["model"]), ""),
            "judge": f"groq/{GROQ_MODEL}", "prompt_version": PROMPT_VERSION, "chunker_version": CHUNKER_VERSION,
            "date": date.today().isoformat(), "git_commit": commit, "metrics": m, "per_question": per}
-    path = ROOT / "eval" / "results" / f"{out['date']}_answers_{args.provider}_{re.sub(r'[^A-Za-z0-9_+-]', '_', args.config)}.json"
+    qfile = Path(args.questions).name
+    out["questions_file"] = qfile
+    from finsight.rag.rerank import BASE_RERANK_MODEL, RERANK_MODEL
+    out["rerank_model"] = RERANK_MODEL
+    tag = ("" if qfile == "questions.csv" else "_" + Path(qfile).stem) +           ("" if RERANK_MODEL == BASE_RERANK_MODEL else "_" + Path(RERANK_MODEL).name)
+    path = ROOT / "eval" / "results" / f"{out['date']}_answers_{args.provider}_{re.sub(r'[^A-Za-z0-9_+-]', '_', args.config)}{tag}.json"
     path.write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8", newline="\n")
     print(json.dumps(m, indent=2))
     print("wrote", path.relative_to(ROOT))
-    if not args.no_readme:
+    if not args.no_readme and qfile == "questions.csv":       # the README table is for the main eval set only
         text = README.read_text(encoding="utf-8")
         if START in text:
             table = ("| Measure | Result |\n|---|---|\n"

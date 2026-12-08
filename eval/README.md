@@ -14,6 +14,7 @@ Start with 15 rows and grow towards ~100 over time.
 | `id` | yes | unique id | `Q001`, `Q002`, … |
 | `question` | yes | the question as a user would ask it | free text |
 | `answer` | if answerable | the correct answer, **as written in the document** | e.g. `2,67,021` or a short phrase |
+| `also_accepted` | no | another reading that also counts as correct, when the question allows two (decided 2026-12-05 for Q002, Q003, Q009, Q020). The answer scorer accepts either. | text |
 | `answer_type` | yes | kind of answer | `number`, `text`, `list`, `yes_no` |
 | `unit` | for numbers | the unit the document uses | e.g. `INR crore`, `INR million`, `%`, `INR per share`, `people` |
 | `symbol` | yes | company (several: separate with `;`) | answerable rows: `TCS`, `INFY`, `HCLTECH`, `PERSISTENT`, `PAYTM` (the companies with PDFs); unanswerable rows: any of the 26 |
@@ -25,6 +26,8 @@ Start with 15 rows and grow towards ~100 over time.
 | `answerable` | yes | can the documents answer it? | `yes` / `no` |
 | `refusal_reason` | if `answerable=no` | **why** FinSight must refuse (the eval checks the reason, not just the refusal) | `future_period` (hasn't happened yet), `no_documents` (company has no PDFs, see CLAUDE.md §4), `not_in_data` (period outside FinSight's data), `speculative` (forecasts / investment advice) |
 | `notes` | no | anything useful (e.g. "answer needs two pages") | free text |
+
+`source_file` may also be `database` (answer comes from the XBRL fact database; the notes must say which figures) or a file under `<SYMBOL>/results/` (results filings and earnings releases). Neither is in the RAG index, so `run_eval.py` and `run_answers.py` skip those rows until the Phase 5 agents (Quant Agent, Research Agent) can use them.
 
 ### Tips
 

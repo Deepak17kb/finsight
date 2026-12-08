@@ -19,6 +19,7 @@ from pathlib import Path
 from sqlalchemy import text
 
 from finsight.config import DATA_DIR, load_universe
+from finsight.crosscheck import load_known_issues
 from finsight.db import get_engine
 from finsight.ingest import governance as g
 from finsight.ingest.companies import load_companies
@@ -106,7 +107,11 @@ def load_audit_reports(engine) -> Counter:
             continue
         reports.append({**info, "symbol": f["symbol"], "period_end": f["period_end"], "consolidated": f["consolidated"],
                         "known_at": f["known_at"], "source_ref": f["url"]})
+    c["opinion_corrected"] = g.apply_opinion_corrections(reports, load_known_issues())
     with engine.begin() as conn:
+        # Derived events are rebuilt from the reports every run, so a correction also removes a stale event.
+        conn.execute(text("DELETE FROM governance_events WHERE source = 'derived:audit_reports'"
+                          " AND event_type = 'modified_audit_opinion'"))
         for r in reports:
             c["audit_reports"] += g.upsert_audit_report(conn, r)
         for r in reports:

@@ -57,14 +57,19 @@ issues:
     fiscal_quarters: [3]
     metric: [revenue, other_income, total_income, employee_cost, total_expenses, finance_cost, depreciation,
              exceptional_items, profit_before_tax, tax_expense, net_profit, net_profit_owners, eps_basic, eps_diluted]
-    resolved: false              # strong evidence, but not yet confirmed against a results PDF
+    resolved: true               # confirmed 2026-12-08 from the company's own filing (see note)
     prefer: exclude
     note: >-
       Found 2026-12-05 by the Phase 3 anomaly detector. Every rupee line of Paytm's Q3 FY2023 XBRL is about
       10x smaller than the quarters either side (revenue 206.2 cr vs 1,914.0 in Q2 and 2,334.5 in Q4; employee
       cost 94.6 vs 944.1 / 976.9; total expenses 252.2 vs 2,561.4 / 2,630.5), the same units slip as Q2 FY24.
       Q1 FY23 is not in the XBRL data, so the quarters-vs-annual check could not catch it. Excluded from readers
-      (left MISSING, not rescaled). To close: check the Q3 FY23 results PDF or a later comparative column.
+      (left MISSING, not rescaled).
+      CONFIRMED 2026-12-08 from the results filing itself (NSE, 2023-02-03; data/pdfs/PAYTM/results/FY2023_Q3_results.pdf):
+      its earnings release reports Revenue from Operations 2,062 cr (p.13) and Loss for the period (392) cr (p.15),
+      exactly 10x the XBRL values 206.22 and -39.21. The statement pages in that filing and in the Q3 FY24
+      comparative (FY2024_Q3_results.pdf) are scans whose OCR is unreadable, so no PDF figures are loaded
+      for this quarter: it stays missing.
 
   - symbol: BSE
     metric: other_income
@@ -119,3 +124,17 @@ issues:
     note: >-
       Paytm's FY2024 XBRL reports EPS as -22.00 (rounded to the rupee); the annual
       report shows -22.33. XBRL precision error.
+
+  - symbol: CAMS
+    scope: audit_opinion          # corrects audit_reports.opinion; not a financial-figure pairing
+    metric: audit_opinion
+    period_end: 2024-03-31
+    correct_opinion: unmodified
+    resolved: true
+    note: >-
+      XBRL filing error. CAMS's FY2024 results XBRL (INDAS_105512_1118753_09052024015719.xml, filed 2024-05-09)
+      fills DeclarationOfUnmodifiedOpinionOrStatementOnImpactOfAuditQualification with "Statement on impact of
+      audit qualification", but the results filing itself (data/pdfs/CAMS/results/FY2024_Q4_results.pdf, p.1)
+      declares that the statutory auditors issued the standalone and consolidated audit reports "with unmodified
+      opinion", and the auditor's reports in the same filing contain no qualification. Checked 2026-12-08
+      (Phase 4 carry-over TODO).

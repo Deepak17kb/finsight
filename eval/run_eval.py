@@ -107,6 +107,8 @@ def score(conn, rows: list[dict], config: RagConfig) -> dict:
             continue
         if r["source_file"].strip().lower() == "database":
             continue                    # answered from XBRL facts (Quant Agent, Phase 5): nothing to retrieve
+        if "/results/" in r["source_file"].replace("\\", "/"):
+            continue                    # results filings / earnings releases are not in the RAG index (chunking.py)
         gold_path, gold_page = "data/pdfs/" + r["source_file"].strip(), int(r["page"])
         figs = checkable_figures(conn, r)
         t = time.perf_counter()

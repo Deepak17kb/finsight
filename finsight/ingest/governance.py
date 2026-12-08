@@ -293,6 +293,20 @@ def classify_announcement(symbol: str, a: dict) -> Event | None:
                  {"summary": (a.get("attchmntText") or "")[:500]})
 
 
+def apply_opinion_corrections(reports: list[dict], issues: list[dict]) -> int:
+    """Overwrite audit opinions that a reviewed `scope: audit_opinion` entry in config/known_data_issues.yaml
+    shows to be XBRL filing errors. Returns the number of reports changed."""
+    fixes = {(i["symbol"], str(i["period_end"])): i for i in issues if i.get("scope") == "audit_opinion"}
+    n = 0
+    for r in reports:
+        i = fixes.get((r["symbol"], str(r["period_end"])))
+        if i and r.get("opinion") != i["correct_opinion"]:
+            r["opinion_text"] = f"{r.get('opinion_text')} [corrected to {i['correct_opinion']}: known_data_issues.yaml]"
+            r["opinion"] = i["correct_opinion"]
+            n += 1
+    return n
+
+
 def derive_auditor_changes(reports: list[dict]) -> list[Event]:
     """auditor_firm_changed events from consecutive *audited annual* reports with different firms."""
     annual = sorted((r for r in reports if r.get("audited") and r.get("auditor_key") and r["period_end"].month == 3),
@@ -349,7 +363,12 @@ def upsert_audit_report(conn: Connection, r: dict) -> int:
                                    opinion, opinion_text, source_ref)
         VALUES (:symbol, :period_end, :consolidated, :known_at, :audited, :auditor_firm, :auditor_key,
                 :opinion, :opinion_text, :source_ref)
-        ON CONFLICT DO NOTHING"""), r).rowcount
+        ON CONFLICT (symbol, period_end, consolidated, known_at) DO UPDATE
+        SET audited = EXCLUDED.audited, auditor_firm = EXCLUDED.auditor_firm, auditor_key = EXCLUDED.auditor_key,
+            opinion = EXCLUDED.opinion, opinion_text = EXCLUDED.opinion_text, source_ref = EXCLUDED.source_ref
+        WHERE (audit_reports.audited, audit_reports.auditor_firm, audit_reports.opinion, audit_reports.opinion_text)
+              IS DISTINCT FROM (EXCLUDED.audited, EXCLUDED.auditor_firm, EXCLUDED.opinion, EXCLUDED.opinion_text)"""),
+        r).rowcount
 
 
 def upsert_board(conn: Connection, b: dict) -> int:

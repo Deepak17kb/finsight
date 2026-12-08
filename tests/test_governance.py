@@ -116,3 +116,16 @@ def test_parse_governance_counts_directors_once():
     assert b["n_directors"] == 2 and b["n_independent"] == 1          # committee context does not double count
     assert b["max_independent_tenure_years"] == Decimal("6.5")
     assert b["board_composition_compliant"] is True and b["complaints_received"] == 3 and b["complaints_pending"] == 0
+
+
+def test_audit_opinion_corrections_from_known_issues():
+    """A reviewed `scope: audit_opinion` entry overrides an XBRL filing error (CAMS FY2024)."""
+    from finsight.crosscheck import load_known_issues
+
+    reports = [{"symbol": "CAMS", "period_end": date(2024, 3, 31), "opinion": "modified",
+                "opinion_text": "Statement on impact of audit qualification"},
+               {"symbol": "CAMS", "period_end": date(2023, 3, 31), "opinion": "unmodified", "opinion_text": "x"}]
+    assert g.apply_opinion_corrections(reports, load_known_issues()) == 1
+    assert reports[0]["opinion"] == "unmodified" and "corrected" in reports[0]["opinion_text"]
+    assert reports[1]["opinion_text"] == "x"
+    assert g.apply_opinion_corrections(reports, load_known_issues()) == 0          # idempotent
