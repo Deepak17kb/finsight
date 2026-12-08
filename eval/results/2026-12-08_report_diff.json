@@ -1,0 +1,647 @@
+{
+  "date": "2026-12-08",
+  "commit": "0275daf",
+  "pair": "FY2025 -> FY2026 annual reports",
+  "companies": [
+    {
+      "symbol": "HCLTECH",
+      "from": "FY2025",
+      "to": "FY2026",
+      "documents": {
+        "2025": "data/pdfs/HCLTECH/FY2025_annual_report.pdf",
+        "2026": "data/pdfs/HCLTECH/FY2026_annual_report.pdf"
+      },
+      "published": {
+        "2025": "2025-08-02",
+        "2026": "2026-07-20"
+      },
+      "whole_report": {
+        "cosine_tf": 0.9949,
+        "jaccard": 0.6278
+      },
+      "sections": {
+        "risk": {
+          "coverage": "23 / 27 chunks",
+          "cosine_tf": 0.9874,
+          "jaccard": 0.7326,
+          "new_or_rewritten": 0,
+          "examples": []
+        },
+        "legal": {
+          "coverage": "0 / 0 chunks: too few to compare"
+        },
+        "mdna": {
+          "coverage": "8 / 9 chunks",
+          "cosine_tf": 0.8492,
+          "jaccard": 0.2203,
+          "new_or_rewritten": 1,
+          "examples": [
+            {
+              "page": 116,
+              "section": "Financial Performance",
+              "best_match_similarity": 0.829,
+              "nearest_old_page": 107,
+              "text": "Geography wise breakup of Revenue The Group also reviews its business on a geographic basis. The following table classifies total revenue by geographic areas:"
+            }
+          ]
+        }
+      },
+      "passages": {
+        "new_or_rewritten": 131,
+        "removed": 95,
+        "share_new": 0.111,
+        "threshold": 0.85
+      },
+      "most_changed": [
+        {
+          "page": 286,
+          "section": "Sharma, Anjana",
+          "kind": NaN,
+          "best_match_similarity": 0.715,
+          "text": "(per one million-person hours worked)"
+        },
+        {
+          "page": 286,
+          "section": "Sharma, Anjana",
+          "kind": NaN,
+          "best_match_similarity": 0.749,
+          "text": "Waste generated) % Total waste disposed by nature of disposal method (i) Incineration"
+        },
+        {
+          "page": 252,
+          "section": "Section C : Principle Wise Performance Disclosures",
+          "kind": NaN,
+          "best_match_similarity": 0.757,
+          "text": "\u25cf Based on the findings: Manpower deployment for PTW issuance was optimized; PTW issuance was relocated to a specific entrance gate to improve accessibility and turnaround time. Impact / Outcome \u25cf Improved vendor experience and ease of access \u25cf Reduced permit processing time \u25cf Enhanced operational e"
+        },
+        {
+          "page": 269,
+          "section": "Section C : Principle Wise Performance Disclosures",
+          "kind": NaN,
+          "best_match_similarity": 0.762,
+          "text": "\u25cf Retrofit Emission Control Device (RECD) Implementation for DG Sets Diesel Generator (DG) sets are used at the SDC to ensure uninterrupted power supply. However, these DG sets emit pollutants that can affect air quality and make it challenging to meet regulatory standards. To address this, a Retrof"
+        },
+        {
+          "page": 163,
+          "section": "Appendix \u2013 A of Annexure 3 Executive Summary \u2013 Impact Assessment Carried Out During the Year",
+          "kind": NaN,
+          "best_match_similarity": 0.762,
+          "text": "\u25cf Strengthened early detection for breast/cervical/oral cancers. \u25cf Enabled tobacco cessation through Community-Based Tobacco Cessation (\u201cCBTC\u201d) counselling. \u25cf Ensured uninterrupted cancer & COVID-19 care with dedicated wards and oxygen systems. \u25cf Provided wigs, prostheses, voice aids for survivors. "
+        }
+      ],
+      "removed_examples": [
+        {
+          "page": 249,
+          "section": "ANNEXURE I",
+          "best_match_similarity": 0.756,
+          "text": "female employees/workers Complaints on PoSH upheld"
+        },
+        {
+          "page": 59,
+          "section": "Stitching her way to success",
+          "best_match_similarity": 0.769,
+          "text": "Stitching her way to success Seema, a skilled Chikankari artisan from Lucknow, struggled to turn her craft into a stable livelihood. A chance meeting with the HCLFoundation team in 2020 transformed her life. She joined HCLFoundation-supported Artisans Self-Help Group (SHG), where she received valuab"
+        },
+        {
+          "page": 56,
+          "section": "Clearing the Water: Fisherfolk\u2019s fight against invasive weeds",
+          "best_match_similarity": 0.77,
+          "text": "Clearing the Water: Fisherfolk\u2019s fight against invasive weeds For the 800 inland fishing families of Vembanad Lake at Ernakulam, Kerala, invasive water hyacinth threatens their livelihood, clogging waters, damaging nets and entangling boat propellers. Project Vembanad\u2019s Macro Fight (VMF), funded by "
+        },
+        {
+          "page": 250,
+          "section": "ANNEXURE I",
+          "best_match_similarity": 0.771,
+          "text": "goods/services procured 9 Open-ness of business Concentration of purchases & sales done with trading houses, dealers, and related parties Loans and advances & investments with"
+        },
+        {
+          "page": 51,
+          "section": "Powering STIHL migration with HCL Workload Automation",
+          "best_match_similarity": 0.774,
+          "text": "Powering STIHL migration with HCL Workload Automation Andreas Stihl AG & Co. KG (STIHL), a German manufacturer of chainsaws and other power tools, is setting new standards in optimizing its mission-critical processes. STIHL sought to merge its IT systems into a consistent enterprise scheduler to sig"
+        }
+      ],
+      "market_adjusted_return_63d_after_publication": 0.059184173379913885
+    },
+    {
+      "symbol": "INFY",
+      "from": "FY2025",
+      "to": "FY2026",
+      "documents": {
+        "2025": "data/pdfs/INFY/FY2025_annual_report.pdf",
+        "2026": "data/pdfs/INFY/FY2026_annual_report.pdf"
+      },
+      "published": {
+        "2025": "2025-06-02",
+        "2026": "2026-05-29"
+      },
+      "whole_report": {
+        "cosine_tf": 0.9988,
+        "jaccard": 0.7544
+      },
+      "sections": {
+        "risk": {
+          "coverage": "19 / 22 chunks",
+          "cosine_tf": 0.9914,
+          "jaccard": 0.8067,
+          "new_or_rewritten": 1,
+          "examples": [
+            {
+              "page": 135,
+              "section": "Risk management report Statutory reports",
+              "best_match_similarity": 0.833,
+              "nearest_old_page": 140,
+              "text": "\u2022 ESG 2030 ambitions and execution roadmap with dedicated owners for each of the ambitions \u2022 Board-level governance and oversight through dedicated ESG Committee of the Board \u2022 Periodic risk assessments to identify, assess, and mitigate the risks to ESG ambitions \u2022 ESG ambitions aligned with the strategy \u2022 Regular monitoring of regulatory landscape \u2022 Opportunity \u2013 Climate change-related solutions "
+            }
+          ]
+        },
+        "legal": {
+          "coverage": "0 / 0 chunks: too few to compare"
+        },
+        "mdna": {
+          "coverage": "29 / 29 chunks",
+          "cosine_tf": 0.991,
+          "jaccard": 0.6486,
+          "new_or_rewritten": 2,
+          "examples": [
+            {
+              "page": 84,
+              "section": "Management\u2019s discussion and analysis Statutory reports",
+              "best_match_similarity": 0.783,
+              "nearest_old_page": 77,
+              "text": "Behavior Matters The Behavior Matters campaign aims to draw attention to the attributes that contribute to a positive work culture, while ensuring that every employee feels valued and respected. Behavior at the workplace matters as it has a direct impact on the work environment. Good behavior from every employee contributes to the overall culture, well-being of teams, and the work environment. Pos"
+            },
+            {
+              "page": 80,
+              "section": "Management\u2019s discussion and analysis Statutory reports",
+              "best_match_similarity": 0.818,
+              "nearest_old_page": 317,
+              "text": "4. Exceptional items On November 21, 2025, the Government of India notified provisions of the Code on Wages, 2019, the Industrial Relations Code, 2020, the Code on Social Security, 2020 and the Occupational Safety, Health and Working Conditions Code, 2020, (\u2018Labour Codes\u2019) which consolidate 29 existing labour laws into a unified framework governing employee benefits during employment and post-empl"
+            }
+          ]
+        }
+      },
+      "passages": {
+        "new_or_rewritten": 69,
+        "removed": 76,
+        "share_new": 0.07,
+        "threshold": 0.85
+      },
+      "most_changed": [
+        {
+          "page": 6,
+          "section": "Mondel\u0113z Mondel\u0113z International establishes an end- to-end traceability reporting capability with EdgeVerve AI Next.",
+          "kind": NaN,
+          "best_match_similarity": 0.734,
+          "text": "Sanjay Gurbuxani, Global Vice President, Digital Supply Chain and Shared Services, Mondelez The platform has been implemented in the North America region, with Europe planned to begin rollout in second half of 2026. The platform delivers enterprise wide traceability at scale and connects more than 5"
+        },
+        {
+          "page": 337,
+          "section": "Overview and notes to the Consolidated Financial Statements",
+          "kind": NaN,
+          "best_match_similarity": 0.772,
+          "text": "2.20.1 Impact of labour codes On November 21, 2025, the Government of India notified provisions of the Code on Wages, 2019, the Industrial Relations Code, 2020, the Code on Social Security, 2020 and the Occupational Safety, Health and Working Conditions Code, 2020, (\u2018Labour Codes\u2019) which consolidate"
+        },
+        {
+          "page": 273,
+          "section": "Overview and Notes to the Standalone Financial Statements",
+          "kind": NaN,
+          "best_match_similarity": 0.772,
+          "text": "Blue Acorn iCi Inc. \u2013 The Missing Link Network Integration Pty"
+        },
+        {
+          "page": 5,
+          "section": "Hertz Hertz modernized critical workflows 60% faster with AI-first code engineering.",
+          "kind": NaN,
+          "best_match_similarity": 0.777,
+          "text": "\u201cOur modernization journey required not just cutting-edge technology, but a partner who understood COBOL and helped us transition with confidence. Infosys brought exactly that. Their vast experience in legacy modernization, AI-powered engineering, and cloud expertise allowed us to accelerate deliver"
+        },
+        {
+          "page": 28,
+          "section": "UN SDG mapping",
+          "kind": NaN,
+          "best_match_similarity": 0.779,
+          "text": "UN SDG mapping We bring our Employee Value Proposition (EVP) to life through the experiences we design and deliver every day \u2013 anchored in meaningful work, continuous growth, protected well-being, and a genuine sense of belonging. This focus enables our workforce to perform at its best while staying"
+        }
+      ],
+      "removed_examples": [
+        {
+          "page": 191,
+          "section": "Annexure \u2018B\u2019 to the Independent Auditor\u2019s Report",
+          "best_match_similarity": 0.761,
+          "text": "Customs Excise and Service Tax Appellate Tribunal FY(1) 2015-16 -(4) Goods and Service Tax Act, 2017 Sales Tax Act and VAT Laws Goods and Services Tax. Joint Commissioner (Appeals) FY(1) 2017-18 to FY(1) 2019-20, FY(1) 2021-22 92 High Court of Karnataka FY(1) 2017-18 and FY(1) 2020-21 3 Assessing Of"
+        },
+        {
+          "page": 26,
+          "section": "2. Renewable energy",
+          "best_match_similarity": 0.768,
+          "text": "We have installed over 60 MW of solar photovoltaic capacity through rooftop and ground-mounted systems. In addition to generating clean energy onsite, we procure renewable power through third-party power purchase agreements and green tariff mechanisms from utility providers. This comprehensive appro"
+        },
+        {
+          "page": 192,
+          "section": "Annexure \u2018B\u2019 to the Independent Auditor\u2019s Report",
+          "best_match_similarity": 0.769,
+          "text": "Nature of the statute Nature of dues Forum where Dispute is Pending Period to which the Amount Relates Amount \u20b9 crore Sales Tax Joint Commissioner (Appeals)(3) FY(1) 2006-07 to"
+        },
+        {
+          "page": 21,
+          "section": "Energize the core",
+          "best_match_similarity": 0.778,
+          "text": "Energize the core In fiscal 2025, we won a total contract value of over US$11.6 billion in large deals, continuing to demonstrate our capabilities and competitiveness in executing complex transformations. Our capabilities support our clients in their growth areas related to AI, cloud, and digital an"
+        },
+        {
+          "page": 15,
+          "section": "Highest ever free cash flow of \u20b934,549 cr for fiscal 2025",
+          "best_match_similarity": 0.784,
+          "text": "2,72,000+ Rural families continue to benefit 11 Lake rejuvenation projects over the last two years, achieving an increase of 4.3 bn liters in water holding capacity. 60 MW Solar captive power plants installed"
+        }
+      ],
+      "market_adjusted_return_63d_after_publication": -0.06168693283531834
+    },
+    {
+      "symbol": "PAYTM",
+      "from": "FY2025",
+      "to": "FY2026",
+      "documents": {
+        "2025": "data/pdfs/PAYTM/FY2025_annual_report.pdf",
+        "2026": "data/pdfs/PAYTM/FY2026_annual_report.pdf"
+      },
+      "published": {
+        "2025": "2025-08-05",
+        "2026": "2026-08-21"
+      },
+      "whole_report": {
+        "cosine_tf": 0.998,
+        "jaccard": 0.6777
+      },
+      "sections": {
+        "risk": {
+          "coverage": "0 / 0 chunks: too few to compare"
+        },
+        "legal": {
+          "coverage": "0 / 0 chunks: too few to compare"
+        },
+        "mdna": {
+          "coverage": "26 / 29 chunks",
+          "cosine_tf": 0.9714,
+          "jaccard": 0.5301,
+          "new_or_rewritten": 0,
+          "examples": []
+        }
+      },
+      "passages": {
+        "new_or_rewritten": 32,
+        "removed": 47,
+        "share_new": 0.035,
+        "threshold": 0.85
+      },
+      "most_changed": [
+        {
+          "page": 150,
+          "section": "SECTION C: PRINCIPLE WISE PERFORMANCE DISCLOSURE",
+          "kind": NaN,
+          "best_match_similarity": 0.784,
+          "text": "Important Note If a complaint is escalated to Level 2 or Level 3, it must have first been raised at the preceding level(s). Escalations should only be initiated after the resolution timelines at the previous level have elapsed. 2. Turnover of products and/ services as a percentage of turnover from a"
+        },
+        {
+          "page": 154,
+          "section": "Independent Reasonable and Limited Assurance Statement",
+          "kind": NaN,
+          "best_match_similarity": 0.794,
+          "text": "The assurance team was assembled based on their knowledge, experience, and qualifications for this assignment, and comprised auditors registered with ISO 26000, ISO 20121, ISO 50001, SA8000, RBA, QMS, EMS, SMS, GPMS, CFP, WFP, GHG Verification, and GHG Validation Lead Auditors, and experience on the"
+        },
+        {
+          "page": 255,
+          "section": "Independent Auditor\u2019s Report",
+          "kind": NaN,
+          "best_match_similarity": 0.809,
+          "text": "We assessed adequacy of relevant disclosures as per applicable accounting standards. 2. Information Technology ('IT') Systems and Controls impacting Financial Reporting The IT environment of the group is complex and involves a large number of independent and interdependent IT systems used in the ope"
+        },
+        {
+          "page": 220,
+          "section": "Notes to the Standalone Financial Statements",
+          "kind": NaN,
+          "best_match_similarity": 0.809,
+          "text": "(b) Entities over which KMPs exercise control Ultraviolet Tech Private Limited (formerly known as PAI Platforms Private Limited) (w.e.f. June 11, 2025) VSS Holdings Private Limited VSS Investco Private Limited Notes to the Standalone Financial Statements for the year ended March 31, 2026 (Amounts in"
+        },
+        {
+          "page": 148,
+          "section": "SECTION C: PRINCIPLE WISE PERFORMANCE DISCLOSURE",
+          "kind": NaN,
+          "best_match_similarity": 0.81,
+          "text": "PPSL Redressal Mechanism for Merchants and Customers Level 1: Complaint Registration Service Categories a. Offline Payments Applicable for queries related to: Soundbox Device, Paytm All-in-one QR Code, Point Of Sale Machine, Payments & Settlement, Subscription, Merchant Profile & General Queries. b."
+        }
+      ],
+      "removed_examples": [
+        {
+          "page": 7,
+          "section": "Notice of 25th Annual General Meeting One 97 Communications Limited",
+          "best_match_similarity": 0.749,
+          "text": "holding shares in demat mode with CDSL 1. Users who have opted for CDSL Easi / Easiest facility, can login through their existing user id and password. Option will be made available to reach e-Voting page without any further authentication. The users to login Easi /Easiest are requested to visit CDS"
+        },
+        {
+          "page": 9,
+          "section": "Notice of 25th Annual General Meeting One 97 Communications Limited",
+          "best_match_similarity": 0.77,
+          "text": "email sent to you from NSDL from your mailbox. Open the email and open the attachment i.e. a .pdf file. Open the .pdf file. The password to open the .pdf file is your 8 digit client ID for NSDL account, last 8 digits of client ID for CDSL account or folio number for shares held in physical form. The"
+        },
+        {
+          "page": 8,
+          "section": "Notice of 25th Annual General Meeting One 97 Communications Limited",
+          "best_match_similarity": 0.772,
+          "text": "B) Login Method for e-Voting for Members other than Individual Members holding shares in demat mode and Members holding shares in physical mode. How to Log-in to NSDL e-Voting website? 1. Visit the e-Voting website of NSDL. Open web browser by typing the following URL: https:// www.evoting.nsdl.com/"
+        },
+        {
+          "page": 7,
+          "section": "Notice of 25th Annual General Meeting One 97 Communications Limited",
+          "best_match_similarity": 0.78,
+          "text": "Type of shareholders Login Method Individual Members holding shares in demat mode with NSDL 1. For OTP based login you can click on https://eservices.nsdl.com/SecureWeb/evoting/ evotinglogin.jsp. You will have to enter your 8-digit DP ID,8-digit Client Id, PAN No., Verification code and generate OTP"
+        },
+        {
+          "page": 160,
+          "section": "Business Responsibility & Sustainability Reporting",
+          "best_match_similarity": 0.79,
+          "text": "instruments like tenders, PO\u2019s, strengthening the waste disposal process. Conflict of Interest In the context of BRSR requirements set by SEBI, addressing conflict of interest is crucial to maintain high integrity and independence of assurance engagements. As per SEBI guidelines, assurance providers"
+        }
+      ],
+      "market_adjusted_return_63d_after_publication": -0.0015610534039955937
+    },
+    {
+      "symbol": "PERSISTENT",
+      "from": "FY2025",
+      "to": "FY2026",
+      "documents": {
+        "2025": "data/pdfs/PERSISTENT/FY2025_annual_report.pdf",
+        "2026": "data/pdfs/PERSISTENT/FY2026_annual_report.pdf"
+      },
+      "published": {
+        "2025": "2025-06-23",
+        "2026": "2026-07-11"
+      },
+      "whole_report": {
+        "cosine_tf": 0.9968,
+        "jaccard": 0.6575
+      },
+      "sections": {
+        "risk": {
+          "coverage": "7 / 11 chunks",
+          "cosine_tf": 0.9343,
+          "jaccard": 0.3631,
+          "new_or_rewritten": 2,
+          "examples": [
+            {
+              "page": 278,
+              "section": "Report on Risk Management",
+              "best_match_similarity": 0.844,
+              "nearest_old_page": 243,
+              "text": "enabling focused management attention on key risks \u2022 Risk Response: Appropriate risk response strategies are defined to avoid, mitigate, or manage key enterprise-level risks. Mitigation plans are aligned to identified risk drivers, control effectiveness, and defined tolerance thresholds \u2022 Monitor and Review: Mitigation actions are integrated into day-to-day operations and monitored through defined"
+            },
+            {
+              "page": 41,
+              "section": "Risk & Governance",
+              "best_match_similarity": 0.85,
+              "nearest_old_page": 91,
+              "text": "language for deciding where AI investment should go next. For enterprises ready to move from AI ambition to measurable outcomes, the AI Value Compass provides a sharper starting point and a more disciplined path to scale. Execution Prioritisation Matrix Based on Persistent Systems' analysis of approximately 100 enterprises across banking, financial services, insurance, healthcare, life sciences, s"
+            }
+          ]
+        },
+        "legal": {
+          "coverage": "0 / 0 chunks: too few to compare"
+        },
+        "mdna": {
+          "coverage": "42 / 18 chunks",
+          "cosine_tf": 0.9103,
+          "jaccard": 0.316,
+          "new_or_rewritten": 0,
+          "examples": []
+        }
+      },
+      "passages": {
+        "new_or_rewritten": 111,
+        "removed": 65,
+        "share_new": 0.1,
+        "threshold": 0.85
+      },
+      "most_changed": [
+        {
+          "page": 44,
+          "section": "AI does not replace expertise. It amplifies it. BFSI The Claim That Took a Week to Read Reduction in claims review cycle time",
+          "kind": NaN,
+          "best_match_similarity": 0.726,
+          "text": "AI does not replace expertise. It amplifies it. BFSI The Claim That Took a Week to Read Reduction in claims review cycle time 95% Previous review time With Agentic AI Productivity gain Accuracy improvement Throughput increase 5\u20137 days <10 min 70%+ 60%+ 40%"
+        },
+        {
+          "page": 43,
+          "section": "BFSI Real-time rates for customers, backed by a real-time platform.",
+          "kind": NaN,
+          "best_match_similarity": 0.73,
+          "text": "BFSI Real-time rates for customers, backed by a real-time platform. Lower delivery costs vs internal estimates Faster release cycles Developer onboarding, down from 6\u20138 weeks 45% 50% <2 weeks Pricing change turnaround, from engineering release cycles to real-time admin configuration 6\u20138 Weeks \u2192 Minu"
+        },
+        {
+          "page": 41,
+          "section": "Five Vectors. One Decisive Path.",
+          "kind": NaN,
+          "best_match_similarity": 0.742,
+          "text": "Five Vectors. One Decisive Path. The AI Value Compass evaluates enterprise AI initiatives across five critical vectors: From Scoring to Decisive Action The output of the AI Value Compass is not just a score. It is a decision. The framework helps leaders move from evaluation to action by combining st"
+        },
+        {
+          "page": 55,
+          "section": "Weeks to Days: How AI Accelerated Clinical Trial Protocol Development for a Global Life Sciences Leader HEALTHCARE",
+          "kind": NaN,
+          "best_match_similarity": 0.762,
+          "text": "Weeks to Days: How AI Accelerated Clinical Trial Protocol Development for a Global Life Sciences Leader HEALTHCARE Citation quality 40% better Cost per protocol Junior writers enabled by AI guidance 50% lower Expanded capacity Protocol authoring \u2014 weeks compressed to days 60% Faster The right AI pla"
+        },
+        {
+          "page": 53,
+          "section": "SOFTWARE & HI-TECH Making Engineering Design Reviews Faster, More Consistent and Explainable",
+          "kind": NaN,
+          "best_match_similarity": 0.766,
+          "text": "SOFTWARE & HI-TECH Making Engineering Design Reviews Faster, More Consistent and Explainable Automated compliance coverage against defined industry standards 85\u201390% Reduction in manual review effort Reusable validation framework expanding across engineering review use cases ~30% Scalable Faster engi"
+        }
+      ],
+      "removed_examples": [
+        {
+          "page": 212,
+          "section": "This space is intentionally kept blank.",
+          "best_match_similarity": 0.738,
+          "text": "The above data is applicable to India Locations. Classification is based on the RBI Guidelines and Census 2011. As per the latest census all urban would be classified as Metropolitan based on the population index."
+        },
+        {
+          "page": 33,
+          "section": "AI-POWERED TESTING ENHANCES DIGITAL THERAPY AND TREATMENT",
+          "best_match_similarity": 0.751,
+          "text": "AI-POWERED TESTING ENHANCES DIGITAL THERAPY AND TREATMENT A US-based pharmaceutical innovator known for its prescription digital therapeutics found itself facing a major testing challenge. Its video game-based therapy, designed to improve attention and decision-making for patients with ADHD, relied "
+        },
+        {
+          "page": 229,
+          "section": "This space is intentionally kept blank.",
+          "best_match_similarity": 0.772,
+          "text": "Management Discussion and Analysis Management Discussion and Analysis Report Global Macroeconomic and Industry Landscape The global IT services market is projected to reach USD 1.73 trillion in 2025, up 9% from USD 1.59 trillion in 2024, according to Gartner, making IT services the largest segment o"
+        },
+        {
+          "page": 56,
+          "section": "UiPath Partner Level Gold",
+          "best_match_similarity": 0.776,
+          "text": "UiPath Partner Level Gold Capability Summary 7+ 10+ 5 Successful Enterprise Applications 150+ 100+ RPA Certified Consultants Domain & Technical Solutions Accelerators Years of Partnership Centres of Excellence in Atlanta, Dublin, Ohio, and Pune, India UiPATH As a Gold partner for the past eight year"
+        },
+        {
+          "page": 29,
+          "section": "TRANSFORMING PATIENT CARE WITH CLOUD, DATA, AND AI",
+          "best_match_similarity": 0.784,
+          "text": "personalised updates without gaps or confusion. MuleSoft powered the integrations behind the scenes, helping everything function as a single system. In the end, the changes were deeply felt. Referral processing dropped from four days to same-day, appointment clicks fell by 60 percent, and the entire"
+        }
+      ],
+      "market_adjusted_return_63d_after_publication": 0.14134603149386282
+    },
+    {
+      "symbol": "TCS",
+      "from": "FY2025",
+      "to": "FY2026",
+      "documents": {
+        "2025": "data/pdfs/TCS/FY2025_annual_report.pdf",
+        "2026": "data/pdfs/TCS/FY2026_annual_report.pdf"
+      },
+      "published": {
+        "2025": "2025-05-27",
+        "2026": "2026-05-15"
+      },
+      "whole_report": {
+        "cosine_tf": 0.9978,
+        "jaccard": 0.645
+      },
+      "sections": {
+        "risk": {
+          "coverage": "0 / 5 chunks: too few to compare"
+        },
+        "legal": {
+          "coverage": "0 / 0 chunks: too few to compare"
+        },
+        "mdna": {
+          "coverage": "45 / 39 chunks",
+          "cosine_tf": 0.9755,
+          "jaccard": 0.5108,
+          "new_or_rewritten": 5,
+          "examples": [
+            {
+              "page": 58,
+              "section": "Management Discussion and Analysis",
+              "best_match_similarity": 0.802,
+              "nearest_old_page": 290,
+              "text": "Pursuant to the Government of India notifying the four Labour Codes (consolidating 29 existing labour laws), the Company has assessed and disclosed the incremental impact of these changes amounting to \u20b9 2,128 crore consisting of gratuity of \u20b9 1,816 crore and long-term compensated absences of \u20b9 312 crore, primarily arising due to change in definition of wages that is applied while computing the res"
+            },
+            {
+              "page": 56,
+              "section": "Management Discussion and Analysis",
+              "best_match_similarity": 0.817,
+              "nearest_old_page": 86,
+              "text": "New Ventures During the year, TCS made selective investments aimed at strengthening its position across the AI value chain, spanning \u2018Infrastructure to Intelligence\u2019. In November 2025, TCS announced a strategic partnership with TPG for the establishment of a dedicated entity, HyperVault AI Data Center Limited (HyperVault), to develop a 1 GW AI data center aimed at addressing anticipated demand for"
+            },
+            {
+              "page": 65,
+              "section": "Management Discussion and Analysis",
+              "best_match_similarity": 0.835,
+              "nearest_old_page": 93,
+              "text": "Using AI without the right guardrails additionally presents risks, including the potential for copyright infringement and confidential data input into public models. Also, inadequate protection of TCS\u2019 IP may lead to potential loss of ownership rights, revenue and value. To address these risks, TCS has implemented a comprehensive IP policy and an industry-leading IP management framework encompassi"
+            },
+            {
+              "page": 66,
+              "section": "Management Discussion and Analysis",
+              "best_match_similarity": 0.844,
+              "nearest_old_page": 166,
+              "text": "TCS\u2019 global privacy policy is implemented through the PriVACE framework and a robust organisational structure comprising the Global Privacy Office, Geography level DPOs, and Business Privacy Leaders. The Company continuously monitors the evolving regulatory landscape to track emerging privacy-related requirements, including developments such as India\u2019s Digital Personal Data Protection Act (DPDPA)."
+            },
+            {
+              "page": 57,
+              "section": "Management Discussion and Analysis",
+              "best_match_similarity": 0.848,
+              "nearest_old_page": 86,
+              "text": "TCS entered a strategic partnership with AMD, a leader in high-performance and AI computing, on the co-development of industry-specific AI and GenAI solutions by combining TCS\u2019 deep domain expertise, systems integration capabilities and global innovation ecosystem with AMD\u2019s high-performance computing and AI product portfolio. Through this collaboration, the Companies aim to help enterprises moder"
+            }
+          ]
+        }
+      },
+      "passages": {
+        "new_or_rewritten": 116,
+        "removed": 143,
+        "share_new": 0.127,
+        "threshold": 0.85
+      },
+      "most_changed": [
+        {
+          "page": 342,
+          "section": "Glossary",
+          "kind": NaN,
+          "best_match_similarity": 0.71,
+          "text": "Hybrid Cloud An enterprise IT infrastructure model that combines private clouds, public clouds and on-premise data centres, to meet the compute and storage needs of the business. Hyperscale Data Centre A hyperscale data centre is a large-scale facility built to run thousands of servers as a single d"
+        },
+        {
+          "page": 30,
+          "section": "Conservation and restoration of traditional water systems across India Turning scars into strength",
+          "kind": NaN,
+          "best_match_similarity": 0.73,
+          "text": "The front plaza was regraded and paved with grass-jointed stone over a sand bed; a simple, sustainable intervention to reduce sedimentation into the baoli. A three-pronged approach was adopted to improve water quality: In total, 44 surgeries were assisted in FY 2026 and 119 till date."
+        },
+        {
+          "page": 37,
+          "section": "Board\u2019s Report",
+          "kind": NaN,
+          "best_match_similarity": 0.73,
+          "text": "Subsequently, on December 15, 2025, ListEngage Midco incorporated two wholly owned subsidiaries in the USA viz. TCS North America Corporation and Trident LE LLC, to consummate the aforesaid acquisition. On January 14, 2026, ListEngage Midco acquired 86% ownership interest in Coastal Cloud through me"
+        },
+        {
+          "page": 339,
+          "section": "Glossary",
+          "kind": NaN,
+          "best_match_similarity": 0.75,
+          "text": "A reference design or deployment model for building data centre infrastructure suited to AI workloads. AI-Ready Infrastructure Infrastructure designed to support AI workloads with the required performance, resilience, connectivity, and efficiency. AI Training The process of developing and training a"
+        },
+        {
+          "page": 51,
+          "section": "SECRETARIAL AUDIT REPORT",
+          "kind": NaN,
+          "best_match_similarity": 0.75,
+          "text": "We further report that during the audit period the following events occurred which had bearing on the Company\u2019s affairs in pursuance of the above referred laws, rules, regulations, guidelines, standards, etc.: HyperVault AI Data Center Limited (\u201cHyperVault\u201d) was incorporated as a wholly owned subsid"
+        }
+      ],
+      "removed_examples": [
+        {
+          "page": 316,
+          "section": "Glossary",
+          "best_match_similarity": 0.702,
+          "text": "products and platforms, and gives the owner exclusive rights over its usage, such that no one can copy or reuse the creation without the owner\u2019s permission. Interactive Technology Allows for a two-way flow of information through an interface between the user and the technology; the user usually comm"
+        },
+        {
+          "page": 35,
+          "section": "A journey towards becoming the most trusted advisor",
+          "best_match_similarity": 0.721,
+          "text": "A journey towards becoming the most trusted advisor Commonwealth Bank of Australia (CBA), the nation\u2019s largest bank, announced the separation of its wealth business, selling off its majority stake to a private equity firm, Kohlberg, Kravis and Roberts (KKR). This marked the beginning of a new era fo"
+        },
+        {
+          "page": 34,
+          "section": "Customer Stories Revolutionizing Employee Experience with GenAl Transforming Telecommunications with GenAI",
+          "best_match_similarity": 0.721,
+          "text": "For the Election Commission of India \u2013 the nation\u2019s poll conducting body \u2013 elections start with the preparation of electoral rolls. Electoral rolls are the backbone of the election process. They are comprehensive lists maintained with stringent guidelines to ensure up-to-date information of electors"
+        },
+        {
+          "page": 122,
+          "section": "esp Empo and",
+          "best_match_similarity": 0.748,
+          "text": "As the eldest of four siblings, Jeba always dreamed of improving her family\u2019s financial situation and ensuring a brighter and more secure future for her younger siblings. She pursued her graduation in Whysics ,onors from Sri S. Ramasamy Naidu Memorial College, but the challenges of securing a stable"
+        },
+        {
+          "page": 84,
+          "section": "Management Discussion and Analysis",
+          "best_match_similarity": 0.753,
+          "text": "Competitive Compensation Compensation levels are merit-based, determined by qualification, experience levels, special skills (if any), and individual performance. Compensation structures are driven by prevailing practices in each"
+        }
+      ],
+      "market_adjusted_return_63d_after_publication": -0.06857865666483631
+    }
+  ],
+  "returns_note": "n = 5: descriptive only, no inference possible",
+  "spearman_similarity_vs_return": {
+    "rho": -0.6,
+    "p": 0.285,
+    "n": 5
+  }
+}

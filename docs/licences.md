@@ -44,10 +44,10 @@ These are a reading of the pages, not legal advice.
 | `microsoft/deberta-v3-small` (sentiment base) | MIT (confirmed from the Hugging Face model metadata, 2026-12-06) | Used for the sentiment classifier. Its training labels were written by Claude (Anthropic); stated in the README. |
 | `models/bge-reranker-finsight` (LoRA fine-tune of `BAAI/bge-reranker-base`, 2026-12-07) | Derivative of an MIT model, trained on questions written by `qwen3:4b` (Apache-2.0) over the companies' public PDFs. PEFT is Apache-2.0. | **Adopted as the default reranker.** Kept out of git (`models/`) because it is a 1 GB binary. If it is ever published, keep the MIT notice and say it was trained on synthetic questions. |
 | `models/bge-small-finsight` (fine-tune of `BAAI/bge-small-en-v1.5`, 2026-12-07) | Same as above (MIT base, qwen3-written questions). | Not adopted (failed the dev-set rule); kept locally for reference only. |
+| `Qwen/Qwen3-4B` (text-to-SQL base, via the `unsloth/Qwen3-4B` copy) | Apache-2.0 (Hugging Face metadata of `Qwen/Qwen3-4B`, checked 2026-12-08; the Unsloth copy carries no licence tag of its own and redistributes the same weights) | Used for the QLoRA text-to-SQL fine-tune (`notebooks/text_to_sql_qlora.ipynb`). Training pairs are template-generated (no LLM output, no API output); each SQL was executed. Unsloth, TRL and PEFT are Apache-2.0. The fine-tune stays in `models/` (gitignored). |
 
 ## Still to check
 
 - Groq Services Agreement sections 8 onwards (only a summary was read).
-- Base model for the text-to-SQL fine-tune (Phase 3).
 - Loughran-McDonald word lists: their terms for non-academic use (Phase 4).
 - BSE's website terms, if BSE is considered as an alternative to NSE.

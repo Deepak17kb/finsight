@@ -11,9 +11,13 @@ claim can't be verified. The full design is in [CLAUDE.md](CLAUDE.md).
 >   and the cited-answer stage run end to end. Results are in
 >   [Phase 2 results](#phase-2-results): retrieval is still weak, and 12 of 23
 >   answers were judged correct.
-> - **Phase 3 (models + fine-tuning) is in progress.** Prediction, anomaly, sentiment and
->   retrieval fine-tunes are measured in [Phase 3 results](#phase-3-results). The fine-tuned
->   reranker is now the default; the text-to-SQL fine-tune (Colab) is still to do.
+> - **Phase 3 (models + fine-tuning): everything is built and measured except one Colab run.**
+>   Prediction, anomaly, sentiment and the retrieval fine-tunes are in
+>   [Phase 3 results](#phase-3-results); the fine-tuned reranker is the default. The text-to-SQL
+>   training data and Colab notebook are ready, but the model has not been trained yet.
+> - **Phase 4 (analysis engines) is in progress.** The event study, governance red flags and
+>   annual-report change detector run on real data ([Phase 4 results](#phase-4-results)).
+>   Management credibility, Q&A evasiveness and related-party transactions are still to do.
 
 ## What works today
 
@@ -47,15 +51,19 @@ claim can't be verified. The full design is in [CLAUDE.md](CLAUDE.md).
   the PDF cross-check.
 - **Annual-report PDF parsing and an XBRL-vs-PDF cross-check.** The
   consolidated P&L is found and validated in all 10 annual reports, and
-  each figure is stored with its page number. The cross-check gives:
+  each figure is stored with its page number. Nine quarterly results PDFs
+  are cross-checked too. A figure that PyMuPDF's default reader damages is
+  re-read once from the PDF's own spaces and used only if it then parses
+  cleanly. This recovered two TCS FY2026 figures, and no other value
+  changed. The cross-check gives:
 
   | Check | Result |
   |---|---|
-  | Figure pairs compared | 258 |
-  | Exact matches | 225 |
-  | Mismatches explained | 33 / 33 (0 left open) |
+  | Figure pairs compared | 330 |
+  | Exact matches | 296 |
+  | Mismatches explained | 34 / 34 (0 left open) |
 
-  What the 33 mismatches are:
+  What the 34 mismatches are:
   - **Classification differences** (both values correct): Persistent's
     employee-cost grouping, Paytm's PBT treatment of associates, BSE's
     investment income and Core Settlement Guarantee Fund contribution.
@@ -104,7 +112,7 @@ claim can't be verified. The full design is in [CLAUDE.md](CLAUDE.md).
     answer, never chunks from another company.
 - **Cited answers.** Code rejects a draft whose figures are not on a page it
   cites, does all arithmetic itself, and refuses after one failed retry.
-- **166 tests** on synthetic PDFs and data.
+- **195 tests** on synthetic PDFs and data.
 
 ## Phase 2 results
 
@@ -218,6 +226,14 @@ conformalized quantile regression (CQR), whose width adapts to each case: **44 p
 includes very volatile quarters (BSE, CDSL, Paytm), so the intervals are wider than needed for
 stable IT names. Sources: `eval/results/2026-12-05_prediction.json` (v1), `2026-12-06_prediction.json` (v2).
 
+**Per-segment intervals tried (2026-12-08): no gain, so the intervals are unchanged.** Three more candidates
+were tested on the development period: Mondrian split conformal and Mondrian CQR (one quantile per segment), and
+split conformal scaled by `growth_vol`. Pooled CQR still had the best Winkler score (64.8, against 65.3 for
+per-segment CQR and 66.1 for scaled). The development calibration window has only 52 rows, so most segments fell
+back to the pooled quantile. The model and the test numbers are therefore the same as v2. New is the per-segment
+test coverage, which shows where the over-coverage is: IT Services 100% (39 pp wide), AI & Engineering 100%
+(42 pp), Fintech 90% (53 pp). Source: `eval/results/2026-12-08_prediction.json`.
+
 **What changed in v2, and how it was chosen.** v1 lost to the naive baseline, and that test
 result is what led to the redesign. Every v2 choice was made on the development period only
 (prediction dates before 2024-10), and the test set was then scored once:
@@ -237,9 +253,11 @@ IsolationForest over QoQ/YoY movements of revenue, employee cost, other income, 
 (`scripts/find_anomalies.py`; 593 company-quarters, 3% flagged). Its first run found a real data
 error: **Paytm's Q3 FY2023 XBRL is about 10x too small on every line** (revenue 206 cr between
 1,914 and 2,335). The earlier checks missed it because Q1 FY23 is absent, so the quarters-vs-annual
-sum could not run. That quarter is now excluded and recorded as an open flag in
-`config/known_data_issues.yaml` until a results PDF confirms it. The other 18 flagged quarters
-(e.g. LTM's merger quarter, BSE in 2024) have not been checked one by one.
+sum could not run. The Q3 FY23 results release has since confirmed the error (the scanned statements
+are unreadable, so the quarter stays excluded rather than hand-typed), and the flag is closed.
+All 19 flagged quarters were then reviewed (`eval/results/2026-12-08_anomaly_review.md`). No other
+data error was found. OFSS Q1 FY27 was checked against its press release and is a real licence
+deal. So the detector's precision for data errors is 1 of 19; the rest are real business events.
 
 ### Sentiment classifier
 
@@ -320,11 +338,115 @@ Held-out `questions_new.csv` (16 page-cited questions written by Deepak, scored 
 - With the tuned reranker, only 5 of 150 did, and 139 of 150 scored below the existing 0.50 "low confidence"
   threshold.
 - The cost is 9 of 150 right-company questions also scoring below 0.50 (2 with the base model).
-- The 0.90 / 0.50 thresholds were left unchanged. The corrective rung has not been re-scored with the new reranker.
+- **Thresholds are now set per reranker** (`finsight/rag/pipeline.py`). Rule: the highest low-confidence
+  threshold that flags at most 5% of right-company development questions. For the tuned reranker that is 0.30:
+  6 of 150 right-company questions are flagged, against 134 of 150 wrong-company ones.
+- **The rewrite and corrective rungs were re-scored on the development set with the tuned reranker
+  (2026-12-08).** Recall@5 is 0.927 without them, 0.933 with rewriting, and 0.933 with corrective search
+  added. Both are below the +0.02 rule, so the default stays `hybrid+rerank`.
 
 Sources: `eval/results/2026-12-07_embedder.json`, `2026-12-07_reranker.json`,
 `2026-12-07_hybrid+rerank_chunker3_questions_new_bge-reranker-finsight.json`, `eval/dev/results.json`
 (keys tagged `@bge-…`).
+
+### Text-to-SQL fine-tune (data and notebook ready; Colab run pending)
+
+**What generated SQL may touch.** Migration 010 adds a `quant` schema of read-only views: companies, headline
+financials in ₹ crore, prices, shareholding, audit reports and governance events. Generated SQL runs through
+`finsight/quant/sql.py`, which applies four layers of protection:
+1. a static check: one SELECT only, no comments, no write or admin keywords, no `set_config`;
+2. a READ ONLY transaction that is always rolled back;
+3. `SET LOCAL ROLE finsight_quant`, a NOLOGIN role that can read only the `quant` schema;
+4. a 5-second timeout.
+
+The tests confirm the role cannot read the raw tables, even when the static check is bypassed.
+
+**Training pairs** (`scripts/make_sql_pairs.py`):
+- 975 training pairs and 146 dev pairs over 29 question families: figures, growth, margins, ranks, peers, trends,
+  prices, returns, shareholding, auditors and events.
+- Each SQL comes from a hand-written template with parameters sampled from the database. No LLM wrote the questions
+  or the SQL.
+- Every SQL was executed and returned rows before it was kept.
+- Dev questions use a phrasing that never appears in training.
+- No pair touches any company and fiscal year that an eval question asks about, and none is a near-duplicate of an
+  eval question. `tests/test_sql_pairs.py` checks both independently.
+
+**Model:** Qwen3-4B (Apache-2.0), QLoRA with Unsloth on a free Colab T4 (`notebooks/text_to_sql_qlora.ipynb`),
+exported to GGUF for Ollama with a non-thinking chat template that matches training. Scoring
+(`eval/run_sql_eval.py`) is by execution: on the dev set the result must equal the gold SQL's result, and on
+Deepak's database questions it must contain the reference figure. Base model, fine-tune and Gemini are compared
+the same way. **The baseline numbers are below; the fine-tune itself has not been trained yet.**
+
+## Phase 4 results
+
+### Event study around quarterly results (`finsight/analysis/event_study.py`)
+
+**Method.** Market model against the NIFTY IT index, fitted on trading days −250 to −21 (pre-event prices only).
+Day 0 is the first trading day on or after the results first appeared on NSE. Cumulative abnormal return (CAR)
+over [−1, +1]. Coverage: 726 results publications, 26 companies, 2018-05 to 2026-11. The three questions were
+fixed before the first run. Source: `eval/results/2026-12-08_event_study.json`.
+
+| Question | Result |
+|---|---|
+| Do results days carry information? | **Yes.** Abnormal variance over [−1, +1] is 3.6× normal (control window [−10, −2]: 0.95×). Mean absolute CAR is 4.1%. 22% of events are individually significant at 5%. The median ratio is 0.99, so a minority of large moves drives this. |
+| Does the reaction follow the growth surprise? | **Yes, but it explains little.** The surprise proxy is the change in YoY revenue growth, read as known on the day (no consensus data is available). +10 pp of acceleration goes with +1.0% CAR (t = 5.3 with SEs clustered by company; Spearman ρ = 0.20; n = 545). R² is only 3.6%: the largest moves (Cyient −25%, KPIT −20%) came with flat growth. |
+| Is there post-results drift (CAR [+2, +10])? | **No robust evidence.** The OLS slope is −0.045 (p = 0.045), but the rank correlation is 0.00 (p = 0.99), so the OLS result rests on a few outliers. |
+
+Mean CAR is about zero in every window (e.g. +0.15% over [−1, +1], t = 0.7), as expected.
+
+### Governance red flags (`finsight/analysis/governance_flags.py`)
+
+**Rules.** Eight transparent rules over the Phase 1 governance tables: auditor resignation, modified audit opinion,
+audit-firm change, promoter encumbrance (sized by NSE's pledge data), a promoter stake fall over four quarters,
+exchange clarifications, board and audit-committee compliance, and confirmed errors in the company's own XBRL
+filings. Every flag carries its evidence: date, source and filing link.
+
+**Point in time.** `red_flags(symbol, as_of)` uses only what was public on that day. A test rebuilds a panel
+before an event and confirms the flag is absent.
+
+**No machine learning.** With 26 companies and no labelled governance failures, a trained model would have nothing
+to learn from. Related-party transactions are not covered yet.
+
+Panel today (score: high = 3, medium = 2, low = 1):
+
+| Company | Score | Flags |
+|---|---|---|
+| Mphasis | 5 | **high:** 100% of the promoter stake encumbered; **medium:** promoter stake fell 9.6 pp in four quarters (40.10% → 30.53%) |
+| KFin Technologies | 2 | **medium:** promoter stake fell 8.8 pp in four quarters |
+| Happiest Minds | 1 | **low:** encumbrance declared in the shareholding pattern, but the pledge database shows none |
+| Paytm | 1 | **low:** errors in its own XBRL filings (Q3 FY23, Q2 FY24) |
+| Persistent | 1 | **low:** audit-firm change (2026-04; may be mandatory rotation) |
+
+As of 2023-09-30, the panel showed Paytm's statutory-auditor resignation (2023-08-07, high) and Coforge's
+promoter sell-down (40.1% → 26.6%, high).
+
+### Annual-report change detector, "Lazy Prices" (`finsight/analysis/report_diff.py`)
+
+**Method.** FY2025 → FY2026 annual reports for the 5 companies with PDFs.
+- **Whole reports:** the paper's measures, cosine similarity of word frequencies and Jaccard similarity of word
+  sets. Numbers are ignored, since they change every year by construction.
+- **Passages:** each passage is matched to its closest counterpart anywhere in the other year's report, using the
+  RAG embeddings. A best match below 0.85 means the passage is new or rewritten. Every passage keeps its page.
+- Source: `eval/results/2026-12-08_report_diff.json`.
+
+| Company | Cosine (word freq.) | Jaccard | New or rewritten passages | Removed | Market-adjusted return, 63 days after publication |
+|---|---|---|---|---|---|
+| HCLTech | 0.9949 | 0.628 | 131 (11.1%) | 95 | +5.9% |
+| Infosys | 0.9988 | 0.754 | 69 (7.0%) | 76 | −6.2% |
+| Paytm | 0.9980 | 0.678 | 32 (3.5%) | 47 | −0.2% |
+| Persistent | 0.9968 | 0.658 | 111 (10.0%) | 65 | +14.1% |
+| TCS | 0.9978 | 0.645 | 116 (12.7%) | 143 | −6.9% |
+
+**What it finds.** The new FY2026 passages include the Labour Codes exceptional item (Infosys, TCS), TCS's new
+data-centre partnership and Persistent's revised risk framework. Case studies and CSR stories also show up as
+"new", so the section filter matters.
+
+**Section coverage is partial.** Risk and MD&A sections are found from their headings in most reports. Litigation
+is not found in any report, because it sits inside the notes.
+
+**Returns: no conclusion.** With 5 companies and one report pair each, no test is possible. The rank correlation
+between similarity and the later return (ρ = −0.6, p = 0.29) is shown for description only. The paper's effect
+cannot be tested on this sample.
 
 ## Setup (Windows)
 

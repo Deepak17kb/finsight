@@ -102,11 +102,14 @@ def _wait(provider: str) -> None:
     _last_call[provider] = time.time()
 
 
-def _call(provider: Provider, model: str, system: str, prompt: str, schema: type[BaseModel], max_tokens: int) -> str:
+def _call(provider: Provider, model: str, system: str, prompt: str, schema: type[BaseModel] | None,
+          max_tokens: int) -> str:
+    """One raw reply. schema=None asks for plain text (no JSON constraint)."""
     get_settings()                                   # loads .env
     if provider == "ollama":
+        fmt = {"format": _schema(schema, False)} if schema else {}
         r = requests.post(f"{get_settings().ollama_host}/api/chat", timeout=300, json={
-            "model": model, "stream": False, "format": _schema(schema, False), "think": False,
+            "model": model, "stream": False, **fmt, "think": False,
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}],
             "options": {"temperature": 0, "seed": 7, "num_ctx": 8192, "num_predict": max_tokens}})
         r.raise_for_status()
@@ -122,15 +125,16 @@ def _call(provider: Provider, model: str, system: str, prompt: str, schema: type
                                   "systemInstruction": {"parts": [{"text": system}]},
                                   "contents": [{"role": "user", "parts": [{"text": prompt}]}],
                                   "generationConfig": {"temperature": 0, "maxOutputTokens": max_tokens,
-                                                       "responseMimeType": "application/json",
-                                                       "responseSchema": _gemini_schema(schema)}})
+                                                       **({"responseMimeType": "application/json",
+                                                           "responseSchema": _gemini_schema(schema)} if schema else {})}})
         else:
             r = requests.post("https://api.groq.com/openai/v1/chat/completions",
                               headers={"Authorization": f"Bearer {key}"}, timeout=120, json={
                                   "model": model, "temperature": 0, "max_completion_tokens": max_tokens,
                                   "reasoning_effort": "low",
-                                  "response_format": {"type": "json_schema", "json_schema": {
-                                      "name": schema.__name__, "strict": True, "schema": _schema(schema, True)}},
+                                  **({"response_format": {"type": "json_schema", "json_schema": {
+                                      "name": schema.__name__, "strict": True, "schema": _schema(schema, True)}}}
+                                     if schema else {}),
                                   "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}]})
         if r.status_code == 200:
             d = r.json()
@@ -171,3 +175,20 @@ def complete(schema: type[M], system: str, prompt: str, *, provider: Provider = 
         path.write_text(json.dumps(rep.model_dump(exclude={"cached"})), encoding="utf-8")
         return obj, rep
     raise LLMError(f"{provider} {model}: reply did not match {schema.__name__}: {last[:200]!r}")
+
+
+def complete_text(system: str, prompt: str, *, provider: Provider = "ollama", model: str | None = None,
+                  max_tokens: int = 512, use_cache: bool = True) -> tuple[str, Reply]:
+    """One plain-text reply (thinking blocks removed), cached like complete()."""
+    model = model or {"ollama": get_settings().ollama_model, "gemini": GEMINI_MODEL, "groq": GROQ_MODEL}[provider]
+    key = hashlib.sha256(json.dumps([provider, model, system, prompt, "text", max_tokens], sort_keys=True).encode()).hexdigest()
+    path = CACHE / f"{key}.json"
+    if use_cache and path.exists():
+        d = json.loads(path.read_text(encoding="utf-8"))
+        return _strip_think(d["text"]), Reply(**d, cached=True)
+    t = time.time()
+    raw = _call(provider, model, system, prompt, None, max_tokens)
+    rep = Reply(provider=provider, model=model, text=raw, seconds=round(time.time() - t, 2))
+    CACHE.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(rep.model_dump(exclude={"cached"})), encoding="utf-8")
+    return _strip_think(raw), rep

@@ -21,6 +21,7 @@ dependencies = [
     "sentence-transformers>=3.0",   # bge embeddings + reranker (needs torch, see note)
     "lightgbm>=4.0",
     "mapie>=1.0",                   # conformal prediction intervals
+    "statsmodels>=0.14",            # event study (market model)
     "sentencepiece>=0.2",           # DeBERTa-v3 tokenizer (sentiment model)
     "peft>=0.13",                   # LoRA fine-tune of the reranker
 ]

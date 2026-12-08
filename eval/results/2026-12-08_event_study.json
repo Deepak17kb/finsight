@@ -1,0 +1,185 @@
+{
+  "date": "2026-12-08",
+  "commit": "0275daf",
+  "method": "market model vs NIFTY_IT, estimation days [-250,-21], day 0 = first trading day on/after the first NSE publication of the quarter's results",
+  "windows": {
+    "car_m1_p1": [
+      -1,
+      1
+    ],
+    "car_0_p1": [
+      0,
+      1
+    ],
+    "car_p2_p10": [
+      2,
+      10
+    ],
+    "car_m10_m2": [
+      -10,
+      -2
+    ]
+  },
+  "n_events": 726,
+  "n_companies": 26,
+  "period": [
+    "2018-05-25",
+    "2026-11-05"
+  ],
+  "q1_information": {
+    "abnormal_variance_ratio_m1_p1": 3.62,
+    "abnormal_variance_ratio_m1_p1_median": 0.99,
+    "control_ratio_m10_m2": 0.95,
+    "mean_abs_car_m1_p1_pct": 4.14,
+    "share_abs_t_gt_1.96_m1_p1": 0.222
+  },
+  "mean_car": {
+    "car_m1_p1": {
+      "n": 726,
+      "mean_pct": 0.149,
+      "t": 0.71,
+      "share_positive": 0.492
+    },
+    "car_0_p1": {
+      "n": 726,
+      "mean_pct": 0.147,
+      "t": 0.75,
+      "share_positive": 0.49
+    },
+    "car_p2_p10": {
+      "n": 726,
+      "mean_pct": 0.01,
+      "t": 0.04,
+      "share_positive": 0.486
+    },
+    "car_m10_m2": {
+      "n": 726,
+      "mean_pct": -0.067,
+      "t": -0.31,
+      "share_positive": 0.504
+    }
+  },
+  "q2_reaction_vs_growth_surprise": {
+    "n": 545,
+    "companies": 26,
+    "slope": 0.1027,
+    "slope_t_clustered": 5.27,
+    "slope_p_clustered": 0.0,
+    "r2": 0.0359,
+    "spearman_rho": 0.195,
+    "spearman_p": 0.0,
+    "meaning": "CAR change (in return units) per 1.00 change in YoY growth; e.g. +10 pp acceleration -> +1.03% CAR"
+  },
+  "q2_by_segment": {
+    "AI & Engineering": {
+      "n": 224,
+      "companies": 11,
+      "slope": 0.1268,
+      "slope_t_clustered": 2.46,
+      "slope_p_clustered": 0.0139,
+      "r2": 0.0289,
+      "spearman_rho": 0.201,
+      "spearman_p": 0.0025,
+      "meaning": "CAR change (in return units) per 1.00 change in YoY growth; e.g. +10 pp acceleration -> +1.27% CAR"
+    },
+    "Fintech": {
+      "n": 121,
+      "companies": 7,
+      "slope": 0.0878,
+      "slope_t_clustered": 5.9,
+      "slope_p_clustered": 0.0,
+      "r2": 0.0792,
+      "spearman_rho": 0.253,
+      "spearman_p": 0.0051,
+      "meaning": "CAR change (in return units) per 1.00 change in YoY growth; e.g. +10 pp acceleration -> +0.88% CAR"
+    },
+    "IT Services": {
+      "n": 200,
+      "companies": 8,
+      "slope": 0.1666,
+      "slope_t_clustered": 2.59,
+      "slope_p_clustered": 0.0095,
+      "r2": 0.0225,
+      "spearman_rho": 0.125,
+      "spearman_p": 0.0772,
+      "meaning": "CAR change (in return units) per 1.00 change in YoY growth; e.g. +10 pp acceleration -> +1.67% CAR"
+    }
+  },
+  "q3_drift_vs_growth_surprise": {
+    "n": 545,
+    "companies": 26,
+    "slope": -0.0449,
+    "slope_t_clustered": -2.01,
+    "slope_p_clustered": 0.0445,
+    "r2": 0.0058,
+    "spearman_rho": 0.0,
+    "spearman_p": 0.9933,
+    "meaning": "CAR change (in return units) per 1.00 change in YoY growth; e.g. +10 pp acceleration -> -0.45% CAR"
+  },
+  "largest_reactions": [
+    {
+      "symbol": "OFSS",
+      "fiscal_year": 2024,
+      "fiscal_quarter": 3,
+      "day0": "2024-01-17",
+      "car_m1_p1": 29.5,
+      "accel": 20.9
+    },
+    {
+      "symbol": "CYIENT",
+      "fiscal_year": 2025,
+      "fiscal_quarter": 3,
+      "day0": "2025-01-23",
+      "car_m1_p1": -24.9,
+      "accel": 1.8
+    },
+    {
+      "symbol": "ZENSARTECH",
+      "fiscal_year": 2023,
+      "fiscal_quarter": 4,
+      "day0": "2023-05-12",
+      "car_m1_p1": 24.2,
+      "accel": -3.5
+    },
+    {
+      "symbol": "KPITTECH",
+      "fiscal_year": 2025,
+      "fiscal_quarter": 2,
+      "day0": "2024-10-23",
+      "car_m1_p1": -20.3,
+      "accel": -1.6
+    },
+    {
+      "symbol": "TANLA",
+      "fiscal_year": 2026,
+      "fiscal_quarter": 4,
+      "day0": "2026-04-24",
+      "car_m1_p1": 18.8,
+      "accel": 2.9
+    },
+    {
+      "symbol": "TATAELXSI",
+      "fiscal_year": 2022,
+      "fiscal_quarter": 3,
+      "day0": "2022-01-19",
+      "car_m1_p1": 17.7,
+      "accel": -5.2
+    },
+    {
+      "symbol": "PERSISTENT",
+      "fiscal_year": 2019,
+      "fiscal_quarter": 2,
+      "day0": "2018-10-22",
+      "car_m1_p1": -17.6,
+      "accel": NaN
+    },
+    {
+      "symbol": "PERSISTENT",
+      "fiscal_year": 2021,
+      "fiscal_quarter": 1,
+      "day0": "2020-07-27",
+      "car_m1_p1": 17.5,
+      "accel": 7.8
+    }
+  ]
+}

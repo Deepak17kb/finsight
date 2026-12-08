@@ -30,3 +30,7 @@ models/
 Thumbs.db
 .vscode/
 .idea/
+
+# model weights anywhere in the repo
+*.gguf
+*.safetensors
