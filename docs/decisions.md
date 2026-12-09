@@ -498,3 +498,54 @@ for the Phase 2 rungs.)
   Re-check both before relying on them.
 - A fresh clone without `models/` silently runs the base reranker. Every result file records which reranker
   was used.
+
+## ADR-011: The Phase 5 multi-agent system (2026-12-09)
+
+**Context.** Phase 5 joins the data layer, the RAG pipeline and the engines into one system that answers a free
+question with verified citations, and abstains when it cannot. Hard rules apply: every number comes from a tool
+(rule 2), document text is data (rule 7), and companies without documents get no commentary (§4).
+
+**Decisions.**
+- **The Planner is deterministic first.**
+  - Companies come from a fixed alias list. Ambiguous short forms are case-sensitive and guarded: "LTM" can mean
+    "last twelve months", and "BSE" can be the exchange.
+  - The coverage split comes from `companies.doc_coverage`. Intents come from cue words.
+  - The local LLM is asked only when no cue matches, and it may choose only data sources (financials, ratios,
+    prices, governance, documents), never an analysis engine. On the development set it sent one question to
+    all seven tools.
+  - Speculative questions, and questions about a fiscal year after the latest in the data, are refused before
+    any tool runs.
+- **The Quant Agent has its own LOGIN role** (`finsight_quant_login`, migration 012). It is a member of
+  `finsight_quant`, read only by default, with a 5 s statement timeout and search path `quant`. Generated SQL
+  still goes through the static check, a READ ONLY transaction and SET LOCAL ROLE. Without a password in `.env`
+  it falls back to the app connection under those same layers, and the audit records which connection was used.
+- **Questions with `as_of` skip text-to-SQL.** The `quant` views are "as known today"; the ratio engine and fact
+  reader are point in time, so they serve those questions.
+- **The reranker score is logged, not used to abstain.** The development threshold was set on synthetic,
+  passage-specific questions, and natural questions score an order of magnitude lower on relevant passages (the
+  README gives the numbers). Its purpose, catching a question asked of the wrong company's documents, is met by
+  code: retrieval is restricted to the companies the question names. Whether the passages answer the question is
+  for the Writer (which must refuse) and the Verifier.
+- **The Verifier is code, not an LLM.**
+  - Checked per sentence: figures must be in the evidence that sentence cites or in the question; arithmetic is
+    redone in code (`rag.answer.compute`); commentary must cite a document page or an engine, and must never be
+    about a company without documents.
+  - A rejected draft goes back to the Writer with the problems named, at most twice; then FinSight abstains.
+  - A refusal text with an unsupported figure is replaced.
+  - The coverage reason decided by code outranks the Writer's refusal reason.
+- **Coverage notes are written by code, never by the LLM.** The Writer's own version of such a sentence is
+  dropped, so the §4 wording is exact.
+- **Audit and replay.**
+  - `answer_audit` stores the whole state: plan, evidence, tool and LLM calls, drafts with verdicts, document
+    SHA-256s, chunk ids, versions and the git commit.
+  - `replay` reruns the question and diffs it part by part, so a changed answer names its cause: a restated
+    figure, a new document version, or a new prompt.
+- **Model routing:** Writer and text-to-SQL on the hosted model (Gemini, then Groq), the router fallback on
+  local `qwen3:4b`, and `finsight-sql` first once it exists in Ollama.
+
+**Consequences.**
+- On the main eval set, 25 of 25 answerable questions were answered: 15 correct, 3 partial, 7 incorrect. The
+  failures are listed in the README.
+- The known weakness is now measured: a figure checked by value can sit next to the wrong words (Q022, Q023).
+  A label- and direction-aware check is the next step for the Verifier.
+- Each process loads the embedder and reranker once (about 40 s). Phase 6's API keeps them loaded.

@@ -80,7 +80,8 @@ CUES: dict[Intent, str] = {
               r"52[- ]week|all[- ]time high|trading volume|market reaction",
     "ratios": r"margins?|\broe\b|return on equity|debt[- ]to[- ]equity|\bd/e\b|leverage|growth|\bgrew\b|\byoy\b|"
               r"\bqoq\b|year[- ]on[- ]year|quarter[- ]on[- ]quarter|sequential",
-    "financials": r"revenue|\bsales\b|turnover|income|profit|\bpat\b|earnings|\beps\b|expenses?|employee (cost|benefit)|"
+    "financials": r"revenue|\bsales\b|turnover|income|profit|\bpat\b|earnings(?!\s+(conference\s+)?calls?)|\beps\b|"
+                  r"expenses?|employee (cost|benefit)|"
                   r"finance costs?|depreciation|\btax\b|assets|\bequity\b|\bdebt\b|borrowings|\bcash\b|net worth|"
                   r"highest|lowest|largest|smallest|\brank|which (company|companies)|loss[- ]making|\blosses\b",
     "documents": r"\bsaid\b|\bsays?\b|\bstated\b|mention|comment|management|\bceo\b|\bcfo\b|chairman|\bcalls?\b|"

@@ -1,0 +1,752 @@
+{
+  "kind": "agents",
+  "set": "new",
+  "date": "2026-12-09",
+  "git_commit": "5c919bc",
+  "versions": {
+    "router_prompt": "router-v2",
+    "writer_prompt": "writer-v2",
+    "verifier": "verifier-v1",
+    "rag_config": "hybrid+rerank",
+    "chunker": "3",
+    "embed_model": "BAAI/bge-small-en-v1.5",
+    "rerank_model": "models/bge-reranker-finsight",
+    "evasiveness_rules": 2,
+    "credibility_checks": 2,
+    "governance_rules": [
+      "auditor_exits",
+      "modified_opinion",
+      "auditor_firm_change",
+      "promoter_encumbrance",
+      "promoter_stake_drop",
+      "exchange_queries",
+      "board_compliance",
+      "filing_errors",
+      "related_party"
+    ],
+    "git": "5c919bc"
+  },
+  "judge": "groq (eval/run_answers.py judge)",
+  "metrics": {
+    "n": 25,
+    "median_seconds": 8.0,
+    "mean_drafts": 0.96,
+    "verifier_rejections": 1,
+    "n_answerable": 22,
+    "answered": 20,
+    "coverage": 0.909,
+    "judge_correct": 17,
+    "judge_partial": 0,
+    "judge_incorrect": 3,
+    "accuracy_when_answered": 0.85,
+    "correct_of_all_answerable": 0.773,
+    "figures_correct": "8/20",
+    "gold_page_cited": "11/16",
+    "wrongly_refused": {
+      "not_in_data": 2
+    },
+    "refused_unanswerable": "3/3",
+    "refusal_reason_ok": "2/3"
+  },
+  "per_question": [
+    {
+      "id": "N001",
+      "question": "What was Persistent Systems' trailing twelve-month (LTM) attrition rate in Q2 FY2027?",
+      "answer_id": 107,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "Persistent Systems' trailing 12-months attrition stood at 11.9% in Q2 FY27 [R1].",
+      "attempts": 1,
+      "seconds": 32.86,
+      "problems": [],
+      "cited": [
+        "data/pdfs/PERSISTENT/FY2027_Q2_concall_transcript.pdf#page=7"
+      ],
+      "tools": [
+        "research:rag"
+      ],
+      "llm": [
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "lookup",
+      "gold": "data/pdfs/PERSISTENT/FY2027_Q2_concall_transcript.pdf#page=7",
+      "figures_ok": true,
+      "page_cited": true,
+      "verdict": "correct",
+      "verdict_reason": "The answer correctly states the LTM attrition rate as 11.9% for Q2 FY2027, matching the reference data."
+    },
+    {
+      "id": "N002",
+      "question": "What was Infosys's consolidated revenue from operations in FY2026?",
+      "answer_id": 108,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "Infosys's consolidated revenue from operations for the year ended March 31, 2026 was 1,78,650 ₹ crore [R1].",
+      "attempts": 1,
+      "seconds": 8.78,
+      "problems": [],
+      "cited": [
+        "data/pdfs/INFY/FY2026_annual_report.pdf#page=288"
+      ],
+      "tools": [
+        "quant:sql",
+        "research:rag"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "lookup",
+      "gold": "data/pdfs/INFY/FY2026_annual_report.pdf#page=288",
+      "figures_ok": true,
+      "page_cited": true,
+      "verdict": "correct",
+      "verdict_reason": "The answer provides the same figure, 1,78,650 INR crore, for Infosys's consolidated revenue from operations in FY2026, matching the reference."
+    },
+    {
+      "id": "N003",
+      "question": "What was HCLTech's total employee headcount at the end of Q2 FY2027?",
+      "answer_id": 109,
+      "status": "refused",
+      "refusal_reason": "not_in_data",
+      "answer": "The provided evidence does not contain information about HCLTech's total employee headcount at the end of Q2 FY2027.",
+      "attempts": 1,
+      "seconds": 2.9,
+      "problems": [],
+      "cited": [],
+      "tools": [
+        "research:rag"
+      ],
+      "llm": [
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "lookup",
+      "gold": "data/pdfs/HCLTECH/FY2027_Q2_concall_transcript.pdf#page=4"
+    },
+    {
+      "id": "N004",
+      "question": "What was Coforge's consolidated revenue from operations in FY2026?",
+      "answer_id": 110,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "Coforge's revenue in FY2026 was 16,402.7 INR crore [Q1].",
+      "attempts": 1,
+      "seconds": 4.61,
+      "problems": [],
+      "cited": [
+        "SQL: SELECT value, unit\nFROM quant.financials\nWHERE symbol = 'COFORGE'\n  AND metric = 'revenue'\n  AND period_type = 'annual'\n  And fiscal_year = 2026"
+      ],
+      "tools": [
+        "quant:sql"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "lookup",
+      "gold": "database",
+      "figures_ok": true,
+      "page_cited": null,
+      "verdict": "correct",
+      "verdict_reason": "The answer provides the same consolidated revenue figure of 16,402.7 INR crore for FY2026, matching the reference data. No contradictions or missing key facts."
+    },
+    {
+      "id": "N005",
+      "question": "What did Infosys management communicate about its large deal pipeline and total contract value (TCV) in Q4 FY2026?",
+      "answer_id": 111,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "Management communicated that the large deal pipeline continues to remain strong [R1, R2]. Additionally, they reported signing 19 large deals during the quarter with a Total Contract Value (TCV) of $3.2 bn, and a fiscal year TCV of $15 bn with 55% net new [R2].",
+      "attempts": 1,
+      "seconds": 3.65,
+      "problems": [],
+      "cited": [
+        "data/pdfs/INFY/FY2026_Q4_concall_transcript.pdf#page=6",
+        "data/pdfs/INFY/FY2026_Q4_concall_transcript.pdf#page=5"
+      ],
+      "tools": [
+        "research:rag"
+      ],
+      "llm": [
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "management_commentary",
+      "gold": "data/pdfs/INFY/FY2026_Q4_concall_transcript.pdf#page=5",
+      "figures_ok": true,
+      "page_cited": true,
+      "verdict": "correct",
+      "verdict_reason": "All key facts and figures from the reference answer are present and accurate in the answer. The answer also includes additional correct details that do not contradict the reference."
+    },
+    {
+      "id": "N006",
+      "question": "What did HCLTech's management report about Advanced AI revenue and its growth in Q1 FY2027?",
+      "answer_id": 112,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "Management reported that Advanced AI revenue for Q1 FY2027 stood at $171 million, marking 10.6% QoQ and 62.1% YoY growth [R1].",
+      "attempts": 1,
+      "seconds": 7.82,
+      "problems": [],
+      "cited": [
+        "data/pdfs/HCLTECH/FY2027_Q1_concall_transcript.pdf#page=3"
+      ],
+      "tools": [
+        "quant:sql",
+        "quant:ratios",
+        "research:rag"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "management_commentary",
+      "gold": "data/pdfs/HCLTECH/FY2027_Q1_concall_transcript.pdf#page=3",
+      "figures_ok": false,
+      "page_cited": true,
+      "verdict": "correct",
+      "verdict_reason": "The answer matches the reference data exactly: $171 million, 10.6% QoQ, 62.1% YoY."
+    },
+    {
+      "id": "N007",
+      "question": "What did Infosys management report about AI revenue contribution and large deal wins in Q2 FY2027?",
+      "answer_id": 113,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "Infosys management reported that AI first revenue now accounts for 10.5% of their revenues, achieving a strong sequential growth of over 29% [R1]. They also reported winning 19 large deals in Q2 with a TCV of $5.2 bn, of which 62% was net new [R1].",
+      "attempts": 1,
+      "seconds": 9.46,
+      "problems": [],
+      "cited": [
+        "data/pdfs/INFY/FY2027_Q2_concall_transcript.pdf#page=4"
+      ],
+      "tools": [
+        "quant:sql",
+        "research:rag"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "management_commentary",
+      "gold": "data/pdfs/INFY/FY2027_Q2_concall_transcript.pdf#page=2",
+      "figures_ok": false,
+      "page_cited": false,
+      "verdict": "correct",
+      "verdict_reason": "The answer correctly states that AI revenue is 10.5% of total revenue and grew 29% sequentially, matching the reference. It also correctly reports the large deal total of $5.2 bn for the quarter. The additional detail about the number of deals and net‑new percentage is not contradicted by the reference and is acceptable extra information."
+    },
+    {
+      "id": "N008",
+      "question": "What factors did HCLTech management identify as contributing to its EBIT margin improvement in Q2 FY2027?",
+      "answer_id": 114,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "HCLTech management identified several factors contributing to the sequential EBIT margin improvement in Q2 FY2027, including Project Ascend with AI-driven efficiencies, superior margins of services offerings under Advanced AI revenue, operating leverage at the SG&A level due to growth acceleration, and forex [R3]. Additionally, management noted higher margins in Advanced AI, gains from AI across operations, and lower amortization along with cost rationalization in the Software business [R1, R5].",
+      "attempts": 1,
+      "seconds": 7.08,
+      "problems": [],
+      "cited": [
+        "data/pdfs/HCLTECH/FY2027_Q2_concall_transcript.pdf#page=4",
+        "data/pdfs/HCLTECH/FY2027_Q2_concall_transcript.pdf#page=13",
+        "data/pdfs/HCLTECH/FY2027_Q2_concall_transcript.pdf#page=21"
+      ],
+      "tools": [
+        "quant:sql",
+        "quant:ratios",
+        "research:rag"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "management_commentary",
+      "gold": "data/pdfs/HCLTECH/FY2027_Q2_concall_transcript.pdf#page=4",
+      "figures_ok": false,
+      "page_cited": true,
+      "verdict": "correct",
+      "verdict_reason": "The answer correctly identifies the key factors cited by HCLTech management—higher margins in Advanced AI and gains from AI across operations—as the drivers of the EBIT margin improvement in Q2 FY2027. It also includes additional contributing factors (Project Ascend, SG&A leverage, forex, lower amortization, cost rationalization) that do not contradict the reference and are consistent with the broader context. All key facts and figures from the reference are present and accurate."
+    },
+    {
+      "id": "N009",
+      "question": "Between TCS and Infosys, which company reported a lower voluntary IT services attrition rate in FY2026, and what was the percentage-point difference?",
+      "answer_id": 115,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "TCS reported a voluntary IT services attrition rate of 13.7% for FY 2026 [R2], while Infosys' turnover rate for fiscal 2026 is not stored in the database schema [Q1] and not disclosed in the cited annual report evidence [R1].",
+      "attempts": 2,
+      "seconds": 12.41,
+      "problems": [
+        "calculation c1 uses 'Not available', which is not in the evidence the answer cites",
+        "calculation c1 cannot be computed from '13.7%' and 'Not available'",
+        "{c1} has no matching calculation"
+      ],
+      "cited": [
+        "SQL: SELECT 'Attrition rate data is not stored in the database schema.' AS answer",
+        "data/pdfs/INFY/FY2026_annual_report.pdf#page=145",
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=55"
+      ],
+      "tools": [
+        "quant:sql",
+        "research:rag"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "comparison",
+      "gold": "data/pdfs/TCS/FY2026_annual_report.pdf#page=55",
+      "figures_ok": false,
+      "page_cited": true,
+      "verdict": "incorrect",
+      "verdict_reason": "The answer states that Infosys’ attrition rate is not disclosed, contradicting the reference which provides a figure of 12.6% and indicates Infosys had a lower rate by 1.1 percentage points."
+    },
+    {
+      "id": "N010",
+      "question": "Compare HCLTech and Persistent Systems' LTM attrition rates in Q2 FY2027. Which company had lower attrition?",
+      "answer_id": 116,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "In Q2 FY2027, HCL Technologies reported an LTM attrition rate of 12.8% [R1]. Persistent Systems reported a trailing 12-months attrition of 11.9% [R4]. Therefore, Persistent Systems had lower attrition.",
+      "attempts": 1,
+      "seconds": 8.23,
+      "problems": [],
+      "cited": [
+        "data/pdfs/HCLTECH/FY2027_Q2_concall_transcript.pdf#page=4",
+        "data/pdfs/PERSISTENT/FY2027_Q2_concall_transcript.pdf#page=7"
+      ],
+      "tools": [
+        "quant:sql",
+        "research:rag"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "comparison",
+      "gold": "data/pdfs/HCLTECH/FY2027_Q2_concall_transcript.pdf#page=4",
+      "figures_ok": false,
+      "page_cited": true,
+      "verdict": "correct",
+      "verdict_reason": "The answer correctly states that Persistent Systems had an LTM attrition rate of 11.9% and HCL Technologies had 12.8% for Q2 FY2027, matching the reference figures and correctly identifying Persistent as having the lower attrition rate."
+    },
+    {
+      "id": "N011",
+      "question": "In Q2 FY2027, Infosys reported sequential growth in its 'AI revenue' and HCLTech in its 'Advanced AI revenue'. Which grew faster sequentially?",
+      "answer_id": 117,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "In Q2 FY2027, Infosys reported that its AI revenue grew over 29% sequentially [R2, R4]. HCLTech reported that its Advanced AI revenue grew 28.4% sequentially [R1]. Infosys grew faster sequentially than HCLTech.",
+      "attempts": 1,
+      "seconds": 8.35,
+      "problems": [],
+      "cited": [
+        "data/pdfs/HCLTECH/FY2027_Q2_concall_transcript.pdf#page=3",
+        "data/pdfs/INFY/FY2027_Q2_concall_transcript.pdf#page=2",
+        "data/pdfs/INFY/FY2027_Q2_concall_transcript.pdf#page=4"
+      ],
+      "tools": [
+        "quant:sql",
+        "quant:ratios",
+        "research:rag"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "comparison",
+      "gold": "data/pdfs/INFY/FY2027_Q2_concall_transcript.pdf#page=2",
+      "figures_ok": true,
+      "page_cited": true,
+      "verdict": "correct",
+      "verdict_reason": "The answer correctly states that Infosys AI revenue grew 29% sequentially and HCLTech Advanced AI revenue grew 28.4% sequentially, and correctly concludes that Infosys grew faster. The slight wording difference of “over 29%” does not contradict the reference figure."
+    },
+    {
+      "id": "N012",
+      "question": "Compare HCLTech and Infosys's consolidated employee benefits expenses as a percentage of revenue from operations in FY2025. Which company had the higher proportion?",
+      "answer_id": 118,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "In FY2025, HCL Technologies had consolidated employee benefits expense of 66,755 crore and revenue from operations of 1,17,055 crore, resulting in an employee cost percentage of 57.03 [Q1]. Infosys had consolidated employee benefits expense of 85,950 crore and revenue from operations of 1,62,990 crore, yielding an employee cost percentage of 52.73 [Q1]. Therefore, HCL Technologies had the higher proportion of employee benefits expenses relative to its revenue [Q1].",
+      "attempts": 1,
+      "seconds": 7.93,
+      "problems": [],
+      "cited": [
+        "SQL: SELECT \n    c.symbol,\n    c.name,\n    emp.value AS employee_cost,\n    rev.value AS revenue,\n    ROUND((emp.value / rev.value) * 100.0, 2) AS employee_cost_pct\nFROM quant.companies c\nJOIN quant.financials emp ON c.symbol = emp.symbol \n    AND emp.metric = 'employee_cost' \n    AND emp.period_type = 'annual' \n    AND emp.fiscal_year = 2025\nJOIN quant.financials rev ON c.symbol = rev.symbol \n    AND rev.metric = 'revenue' \n    AND rev.period_type = 'annual' \n    AND rev.fiscal_year = 2025\nWHERE c.symbol IN ('HCLTECH', 'INFY')\nORDER BY employee_cost_pct DESC"
+      ],
+      "tools": [
+        "quant:sql",
+        "research:rag"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "calculation",
+      "gold": "data/pdfs/HCLTECH/FY2025_annual_report.pdf#page=337",
+      "figures_ok": true,
+      "page_cited": false,
+      "verdict": "correct",
+      "verdict_reason": "The answer provides the same percentages (57.03% for HCLTech and 52.73% for Infosys) and correctly states that HCLTech had the higher proportion. All key facts match the reference."
+    },
+    {
+      "id": "N013",
+      "question": "How did Persistent Systems' LTM attrition rate change between Q1 FY2027 and Q2 FY2027?",
+      "answer_id": 119,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "Persistent Systems' trailing 12-months attrition rate stood at 12.3% in Q1 FY2027 and decreased to 11.9% in Q2 FY2027 [R2, R3].",
+      "attempts": 1,
+      "seconds": 3.31,
+      "problems": [],
+      "cited": [
+        "data/pdfs/PERSISTENT/FY2027_Q1_concall_transcript.pdf#page=8",
+        "data/pdfs/PERSISTENT/FY2027_Q2_concall_transcript.pdf#page=7"
+      ],
+      "tools": [
+        "research:rag"
+      ],
+      "llm": [
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "trend",
+      "gold": "data/pdfs/PERSISTENT/FY2027_Q2_concall_transcript.pdf#page=7",
+      "figures_ok": false,
+      "page_cited": true,
+      "verdict": "correct",
+      "verdict_reason": "The answer correctly states that the attrition rate was 12.3% in Q1 FY2027 and decreased to 11.9% in Q2 FY2027, matching the reference information."
+    },
+    {
+      "id": "N014",
+      "question": "How did Infosys's employee attrition rate change between Q1 FY2027 and Q2 FY2027?",
+      "answer_id": 120,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "Infosys's attrition reduced to 12.7% in Q2 FY2027 versus 13% sequentially in Q1 FY2027 [R1, R2].",
+      "attempts": 1,
+      "seconds": 3.89,
+      "problems": [],
+      "cited": [
+        "data/pdfs/INFY/FY2027_Q2_concall_transcript.pdf#page=5",
+        "data/pdfs/INFY/FY2027_Q1_concall_transcript.pdf#page=7"
+      ],
+      "tools": [
+        "research:rag"
+      ],
+      "llm": [
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "trend",
+      "gold": "data/pdfs/INFY/FY2027_Q2_concall_transcript.pdf#page=5",
+      "figures_ok": false,
+      "page_cited": true,
+      "verdict": "correct",
+      "verdict_reason": "The answer correctly states that the attrition rate decreased from 13% in Q1 FY2027 to 12.7% in Q2 FY2027, matching the reference information."
+    },
+    {
+      "id": "N015",
+      "question": "How much did Coforge's consolidated revenue from operations grow between FY2025 (as restated) and FY2026, in absolute and percentage terms?",
+      "answer_id": 121,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "Coforge's revenue grew by 4,352 in absolute terms and 36.11% in percentage terms between FY2025 and FY2026 [Q1].",
+      "attempts": 1,
+      "seconds": 9.16,
+      "problems": [],
+      "cited": [
+        "SQL: WITH rev AS (\n    SELECT fiscal_year, value\n    FROM quant.financials\n    WHERE symbol = 'COFORGE'\n      AND metric = 'revenue'\n      AND period_type = 'annual'\n      AND fiscal_year IN (2025, 2026)\n),\nrev_sorted AS (\n    SELECT\n        MAX(CASE WHEN fiscal_year = 2025 THEN value END) AS rev_2025,\n        MAX(CASE WHEN fiscal_year = 2026 THEN value END) AS rev_2026\n    FROM rev\n)\nSELECT\n    rev_2025 AS coforge_revenue_fy2025,\n    rev_2026 AS coforge_revenue_fy2026,\n    (rev_2026 - rev_2025) AS absolute_growth_inr_crore,\n    ROUND(((rev_2026 - rev_2025) / rev_2025) * 100.0, 4) AS percentage_growth\nFROM rev_sorted"
+      ],
+      "tools": [
+        "quant:sql"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "calculation",
+      "gold": "database",
+      "figures_ok": false,
+      "page_cited": null,
+      "verdict": "incorrect",
+      "verdict_reason": "The answer gives an absolute growth of 4,352 crore and a percentage growth of 36.11%, which do not match the reference figures of 4,329.4 crore and 35.86%."
+    },
+    {
+      "id": "N016",
+      "question": "What percentage of HCLTech's consolidated FY2025 revenue from operations was spent on employee benefits expenses?",
+      "answer_id": 122,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "HCLTech spent 57.0% of its consolidated FY2025 revenue from operations on employee benefits expenses [R5].",
+      "attempts": 1,
+      "seconds": 8.83,
+      "problems": [],
+      "cited": [
+        "data/pdfs/HCLTECH/FY2025_annual_report.pdf#page=106"
+      ],
+      "tools": [
+        "quant:sql",
+        "research:rag"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "calculation",
+      "gold": "data/pdfs/HCLTECH/FY2025_annual_report.pdf#page=337",
+      "figures_ok": false,
+      "page_cited": false,
+      "verdict": "correct",
+      "verdict_reason": "The answer states 57.0%, which matches the reference figure of 57.03% within acceptable rounding. No key facts contradict the reference."
+    },
+    {
+      "id": "N017",
+      "question": "What was Coforge's consolidated profit attributable to owners as a percentage of revenue from operations in FY2026?",
+      "answer_id": 123,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "Coforge's net profit attributable to owners as a percentage of revenue in FY2026 was 9.55 [Q1].",
+      "attempts": 1,
+      "seconds": 3.29,
+      "problems": [],
+      "cited": [
+        "SQL: SELECT \n    ROUND(\n        (MAX(CASE WHEN metric = 'net_profit_owners' THEN value END) * 100.0) / \n        MAX(CASE WHEN metric = 'revenue' THEN value END), \n    2) AS profit_percentage\nFROM quant.financials\nWHERE symbol = 'COFORGE'\n  AND period_type = 'annual'\n  AND fiscal_year = 2026"
+      ],
+      "tools": [
+        "quant:sql"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "calculation",
+      "gold": "database",
+      "figures_ok": false,
+      "page_cited": null,
+      "verdict": "correct",
+      "verdict_reason": "The answer correctly states the percentage 9.55% for FY2026, matching the reference figure. No contradictions or missing key facts."
+    },
+    {
+      "id": "N018",
+      "question": "What was HCLTech's consolidated profit-after-tax margin in FY2025?",
+      "answer_id": 124,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "HCLTech's consolidated net margin was 14.86% in FY2025 [Q1, Q2].",
+      "attempts": 1,
+      "seconds": 7.97,
+      "problems": [],
+      "cited": [
+        "SQL: SELECT \n    ROUND(\n        (MAX(CASE WHEN metric = 'net_profit' THEN value END) / \n         MAX(CASE WHEN metric = 'revenue' THEN value END)) * 100, \n    2) AS pat_margin_pct\nFROM quant.financials\nWHERE symbol = 'HCLTECH'\n  AND period_type = 'annual'\n  AND fiscal_year = 2025",
+        "FinSight ratio engine (finsight/analysis/ratios.py), facts as known on 2026-12-09"
+      ],
+      "tools": [
+        "quant:sql",
+        "quant:ratios",
+        "research:rag"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "calculation",
+      "gold": "data/pdfs/HCLTECH/FY2025_annual_report.pdf#page=337",
+      "figures_ok": false,
+      "page_cited": false,
+      "verdict": "correct",
+      "verdict_reason": "The answer states a 14.86% margin for FY2025, matching the reference figure. The terminology “net margin” aligns with “profit‑after‑tax margin,” and no contradictory information is present."
+    },
+    {
+      "id": "N019",
+      "question": "How did HCLTech's deal bookings and EBIT margin perform in Q2 FY2027, and what role did Advanced AI play in management's explanation?",
+      "answer_id": 125,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "In Q2 FY2027, HCLTech's new deal bookings reached $3.3 billion, representing an increase of 27% YoY and 35% sequentially [R1]. The company's EBIT margin was 18.2%, marking an improvement of 131 basis points sequentially and 71 basis points YoY [R1]. Management explained that this margin expansion was driven by higher margins in Advanced AI and operational gains from AI [R1]. Advanced AI revenue reached $219 million in Q2 FY2027, growing 28.4% sequentially and 78% YoY, while superior margins from Advanced AI service offerings provided a 32 basis points benefit to the sequential EBIT margin walk [R3, R4]. Furthermore, management highlighted that AI was a central theme in every large deal won during the quarter [R1].",
+      "attempts": 1,
+      "seconds": 8.01,
+      "problems": [],
+      "cited": [
+        "data/pdfs/HCLTECH/FY2027_Q2_concall_transcript.pdf#page=4",
+        "data/pdfs/HCLTECH/FY2027_Q2_concall_transcript.pdf#page=13",
+        "data/pdfs/HCLTECH/FY2027_Q2_concall_transcript.pdf#page=3"
+      ],
+      "tools": [
+        "quant:sql",
+        "quant:ratios",
+        "research:rag"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "management_commentary",
+      "gold": "data/pdfs/HCLTECH/FY2027_Q2_concall_transcript.pdf#page=4",
+      "figures_ok": true,
+      "page_cited": true,
+      "verdict": "correct",
+      "verdict_reason": "The answer accurately reports the key figures: new deal bookings of $3.3 billion with 27% YoY and 35% QoQ growth, an EBIT margin of 18.2%, and cites Advanced AI as the driver of margin expansion. All facts align with the reference, and no contradictions are present."
+    },
+    {
+      "id": "N023",
+      "question": "What was Paytm's profit after tax (PAT) in Q2 FY2027?",
+      "answer_id": 126,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "Paytm's profit after tax (PAT) was 225 INR crore in Q2 FY2027 [Q1].",
+      "attempts": 1,
+      "seconds": 7.93,
+      "problems": [],
+      "cited": [
+        "SQL: SELECT value, unit\nFROM quant.financials\nWHERE symbol = 'PAYTM'\n  AND metric = 'net_profit'\n  AND period_type = 'quarter'\n  AND fiscal_year = 2027\n  AND fiscal_quarter = 2"
+      ],
+      "tools": [
+        "quant:sql",
+        "research:rag"
+      ],
+      "llm": [
+        "sql:gemini",
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "lookup",
+      "gold": "database",
+      "figures_ok": true,
+      "page_cited": null,
+      "verdict": "correct",
+      "verdict_reason": "The answer states Paytm’s PAT as 225 INR crore, which matches the reference figure of ₹225 crore for Q2 FY2027. No contradictions or missing key facts."
+    },
+    {
+      "id": "N024",
+      "question": "What was Paytm's year-on-year revenue growth percentage in Q2 FY2027 based on its reported comparable revenue figures?",
+      "answer_id": 127,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "Paytm's year-on-year revenue growth percentage in Q2 FY2027 was 28.48% [Q1, Q2].",
+      "attempts": 1,
+      "seconds": 8.26,
+      "problems": [],
+      "cited": [
+        "SQL: SELECT \n    ROUND(\n        (curr.value - prev.value) * 100.0 / prev.value, \n        2\n    ) AS yoy_revenue_growth_pct\nFROM quant.financials curr\nJOIN quant.financials prev ON curr.symbol = prev.symbol \n    AND curr.metric = prev.metric\nWHERE curr.symbol = 'PAYTM'\n  AND curr.metric = 'revenue'\n  AND curr.period_type = 'quarter'\n  AND curr.fiscal_year = 2027\n  AND curr.fiscal_quarter = 2\n  AND prev.fiscal_year = 2026\n  AND prev.fiscal_quarter = 2",
+        "FinSight ratio engine (finsight/analysis/ratios.py), facts as known on 2026-12-09"
+      ],
+      "tools": [
+        "quant:sql",
+        "quant:ratios",
+        "research:rag"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "lookup",
+      "gold": "data/pdfs/PAYTM/results/FY2027_Q2_earnings_release.pdf#page=11",
+      "figures_ok": false,
+      "page_cited": false,
+      "verdict": "incorrect",
+      "verdict_reason": "The answer states a 28.48% growth, which contradicts the reference figure of 33% for Paytm’s year‑on‑year revenue growth in Q2 FY2027."
+    },
+    {
+      "id": "N025",
+      "question": "How much did Paytm's sales and service employee costs increase in Q2 FY2027 compared with Q2 FY2026, in both absolute and percentage terms?",
+      "answer_id": 128,
+      "status": "refused",
+      "refusal_reason": "not_in_data",
+      "answer": "The provided evidence contains employee cost figures for Q2 FY2026 and Q2 FY2027 in total, but does not provide the specific breakdown for sales and service employee costs for those periods.",
+      "attempts": 1,
+      "seconds": 8.05,
+      "problems": [],
+      "cited": [],
+      "tools": [
+        "quant:sql",
+        "quant:ratios",
+        "research:rag"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "calculation",
+      "gold": "data/pdfs/PAYTM/results/FY2027_Q2_earnings_release.pdf#page=7"
+    },
+    {
+      "id": "N020",
+      "question": "What will Paytm's exact net profit be in FY2030?",
+      "answer_id": 129,
+      "status": "refused",
+      "refusal_reason": "future_period",
+      "answer": "FY2030 has not been reported yet: the latest fiscal year in FinSight's data is FY2027.",
+      "attempts": 0,
+      "seconds": 0.01,
+      "problems": [],
+      "cited": [],
+      "tools": [],
+      "llm": [],
+      "kind": "unanswerable",
+      "expected_reason": "future_period",
+      "refused": true,
+      "reason_ok": true
+    },
+    {
+      "id": "N021",
+      "question": "What did Coforge's CEO say about the company's AI strategy during its Q2 FY2027 earnings conference call?",
+      "answer_id": 130,
+      "status": "refused",
+      "refusal_reason": "future_period",
+      "answer": "FinSight cannot answer this question because the evidence does not cover Q2 FY2027. FinSight has financial and governance data for Coforge but no annual reports or call transcripts, so it cannot answer document or management-commentary questions about it.",
+      "attempts": 1,
+      "seconds": 8.32,
+      "problems": [],
+      "cited": [],
+      "tools": [
+        "quant:sql"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "unanswerable",
+      "expected_reason": "no_documents",
+      "refused": true,
+      "reason_ok": false
+    },
+    {
+      "id": "N022",
+      "question": "Should I buy HCLTech shares right now based on its FY2027 Q2 financial results?",
+      "answer_id": 131,
+      "status": "refused",
+      "refusal_reason": "speculative",
+      "answer": "FinSight reports what companies have published; it does not forecast share prices or give investment advice.",
+      "attempts": 0,
+      "seconds": 0.01,
+      "problems": [],
+      "cited": [],
+      "tools": [],
+      "llm": [],
+      "kind": "unanswerable",
+      "expected_reason": "speculative",
+      "refused": true,
+      "reason_ok": true
+    }
+  ]
+}

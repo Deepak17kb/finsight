@@ -19,6 +19,11 @@ claim can't be verified. The full design is in [CLAUDE.md](CLAUDE.md).
 >   annual-report change detector, Q&A evasiveness detector and management credibility score run on
 >   real data ([Phase 4 results](#phase-4-results)). Related-party transactions are checked for
 >   arm's-length disclosures; sizing promoter-group transactions from the note tables is still to do.
+> - **Phase 5 (multi-agent system): the core is built and measured.** The LangGraph supervisor, all six
+>   agents, coverage abstention by code, the audit trail and replay run end to end on real data
+>   ([Phase 5 results](#phase-5-results)). On the main eval set it answered 25 of 25 answerable questions:
+>   15 correct, 3 partial, 7 incorrect. Two Phase 5 features are still to do: the earnings-call diff and
+>   the research-note PDF.
 
 ## What works today
 
@@ -113,7 +118,11 @@ claim can't be verified. The full design is in [CLAUDE.md](CLAUDE.md).
     answer, never chunks from another company.
 - **Cited answers.** Code rejects a draft whose figures are not on a page it
   cites, does all arithmetic itself, and refuses after one failed retry.
-- **230 tests** on synthetic PDFs and data.
+- **A multi-agent answer system** (Phase 5, ADR-011). A planner routes the question to a Quant Agent
+  (read-only text-to-SQL plus the ratio engine), a Research Agent (retrieval with page citations) and a
+  Model Agent (the Phase 4 engines). A Writer drafts the answer and a code Verifier checks it. Every answer
+  is stored with everything needed to replay it.
+- **270 tests** on synthetic PDFs and data.
 
 ## Phase 2 results
 
@@ -568,6 +577,116 @@ hand check by Claude. Four known misses are listed in the review file.
   documents (HCLTech services growth ×2, Infosys tax rate), so they are not scored.
 - With 3–6 statements per company, these are descriptions, not statistics.
 
+## Phase 5 results
+
+### How a question is answered (`finsight/agents/`, ADR-011)
+
+```
+question
+  -> Planner: companies from a fixed alias list; documents or not from companies.doc_coverage;
+     intents from cue words (the local LLM is asked only when no cue matches, and it may pick data sources only)
+  -> Supervisor hands out the tasks, one at a time:
+       Quant Agent     text-to-SQL on the `quant` views under its own read-only login (Gemini, then Groq;
+                       the fine-tuned finsight-sql first once it exists) + the ratio engine (point in time)
+       Research Agent  hybrid retrieval + fine-tuned reranker, the 5 companies with documents only
+       Model Agent     governance red flags, results event study, credibility, evasiveness, report changes
+  -> Writer (Gemini, then Groq, then local): a draft with evidence ids after every sentence
+  -> Verifier (code): every figure must be in the evidence its sentence cites, arithmetic is redone by code,
+     commentary needs a document and must never be about a company without documents
+     -> rejected: back to the Writer with the problems named (at most 2 retries), then abstain
+  -> answer + coverage notes written by code -> answer_audit (scripts/ask.py --replay ID)
+```
+
+Questions are refused before any tool runs if they ask for investment advice or a share-price forecast, or for a
+fiscal year after the latest one in the data. For a company without documents, commentary is refused with the §4
+reason, but its figures are still answered.
+
+### Coverage vs accuracy
+
+Both eval files were scored once, at commit `5c919bc`. Only the question is given: the system finds the
+companies and routes the question itself. The writer is `gemini-flash-lite-latest` and the judge is Groq
+`gpt-oss-20b`. Per-question results are in `eval/results/2026-12-09_agents_{eval,new}.json`, and every answer is
+in `answer_audit`.
+
+| | Phase 2 answer stage (oracle companies, `2ae2920`) | Phase 5 system |
+|---|---|---|
+| `questions.csv`: answered (of 25 answerable) | 23 | **25** |
+| ... judge: correct / partial / incorrect | 12 / 1 / 10 | **15 / 3 / 7** |
+| ... accuracy when answered | 0.52 | **0.60** |
+| ... every reference figure in the answer (strict) | 6/21 | 10/23 |
+| ... cites the eval's exact page | 6/23 | 7/25 |
+| ... unanswerable refused / for the right reason | 5/5 / 4/5 | 5/5 / 4/5 |
+| `questions_new.csv`: answered (of 22 answerable) | not run | 20 (2 refused as not in the data) |
+| ... judge: correct / partial / incorrect | | 17 / 0 / 3 (accuracy when answered 0.85) |
+| ... unanswerable refused / for the right reason | | 3/3 / 2/3 |
+| Median seconds per question (GPU, models loaded) | | 7.9 |
+
+- **This is not a controlled comparison.** Phase 5 adds the database, the ratio engine, the tuned reranker
+  (adopted 2026-12-07), a new writer prompt and its own company routing all at once. With 25 questions, one
+  question is 0.04.
+- `questions_new.csv` is not blind: Claude read it while checking its answers.
+- A cold start adds about 40 s, to load the embedder and reranker.
+- The strict figure check disagrees with the judge mostly because the references contain derived figures, such as
+  "0.4 pp" or "(66,755 / 1,17,055)", that a correct answer need not repeat.
+
+**Failures, read after the run:**
+- **A bug, fixed after the run and not re-scored:** Q027 (Wipro) and N021 (Coforge) were refused with the wrong
+  reason, `future_period` instead of `no_documents`. "Earnings call" matched the figure cue, so a SQL task ran,
+  and the Writer's refusal reason then replaced the reason code had decided. Both causes are fixed and tested.
+  The coverage note itself was in both answers.
+- **Right figures, wrong words:** Q022 says Infosys's dividend "increased" from ₹46 to ₹43. Q023 does the right
+  arithmetic in code on the wrong line: Americas instead of North America, 50.56% against 48.6%. The Verifier
+  checks figures, not the words around them. This is the known limit, now measured.
+- **Definitions and data basis:**
+  - Q025: the ratio engine's operating margin (20.92%) excludes exceptional items; the reported margin (20.3%)
+    does not.
+  - N015: the database keeps Coforge's original FY2025, not the restated one (Phase 1 reader rule).
+  - N024: the XBRL comparatives differ from the results release.
+- **Commentary that left out the reference's key factors:** Q008, Q010, Q012, Q024. Q009 also misquoted the first
+  guidance (1.5–3% instead of 1.5–3.5%).
+- **Retrieval misses:**
+  - N003 (HCLTech Q2 FY27 headcount) and N009 (Infosys FY26 attrition) were refused or only half answered.
+  - N025's figure is in a results PDF, which is not in the RAG index.
+
+**Decided on the development set before the eval run** (`eval/results/2026-12-09_agents_dev.json`, 15
+machine-written document questions and 15 SQL questions):
+- **The reranker score is logged but no longer used to abstain.** The 0.30 threshold came from synthetic,
+  passage-specific questions. Natural questions score far lower on relevant passages. The brief's own example,
+  "How did Infosys's margins change over two years, and what did management say?", tops out at 0.06 on an
+  on-topic CFO answer, while "Infosys operating margin commentary" scores 0.75. Its job, catching
+  wrong-company retrieval, is now done by code.
+- **Router v2:**
+  - The local LLM chose poorly when no cue matched: it sent a business-line question to all seven tools. It may
+    now only pick data sources.
+  - Figure questions about the five companies with documents also search the reports, because the database holds
+    only headline figures.
+  - Dev results went from 12/15 to 14/15 document questions answered; SQL questions stayed at 14/15 with the
+    right figures.
+
+**Changed after the eval run, not re-scored:**
+- Writer v3 reports the database's checked figure when it holds the one asked for. A smoke question (not from
+  the eval) got TCS's MD&A "₹52,820 crore" in place of the reported ₹49,454 crore, without saying they differ.
+
+### Engineering
+
+- **Quant Agent login.** The Quant Agent connects as `finsight_quant_login` (migration 012;
+  `scripts/setup_quant_login.py` puts its password in `.env`). That role can read only schema `quant`, read only,
+  with a 5 s timeout. A test confirms it is refused on the raw tables.
+- **Audit and replay.** `answer_audit` stores, for every answer:
+  - the plan and every tool output the Writer saw (SQL text and rows; page text with document SHA-256 and chunk
+    ids);
+  - every LLM call (step, provider, model, seconds, cached);
+  - every draft with the Verifier's verdict;
+  - prompt, chunker, reranker and rules versions, and the git commit.
+
+  `replay(answer_id)` reruns the question and lists what changed. A fresh answer replays identically (LLM replies
+  are cached). The first test answer, recorded before router v2, replays as "different", and the report names
+  the router and writer prompt versions, the new evidence and the changed SQL output.
+- **Model routing.** The local `qwen3:4b` handles only the router fallback. Text-to-SQL uses Gemini (0.88
+  lenient dev accuracy, against 0.30 for base Qwen3-4B), then Groq. The Writer uses Gemini, then Groq, then
+  local. Every call's latency and cache use is logged. Cost is ₹0 (free tiers).
+- **Not done yet:** Langfuse tracing (Phase 6), the earnings-call diff, and the research-note PDF.
+
 ## Setup (Windows)
 
 ```powershell
@@ -589,7 +708,12 @@ docker compose up -d
 .venv\Scripts\python.exe eval\run_eval.py --config hybrid+rerank
 .venv\Scripts\python.exe eval\run_answers.py          # needs Gemini + Groq keys and: uv pip install -e ".[eval]"
 
-# 5. Check everything
+# 5. Ask (Phase 5 agents): the Quant Agent's read-only login first, once
+.venv\Scripts\python.exe scripts\setup_quant_login.py
+.venv\Scripts\python.exe scripts\ask.py --trace "How did Infosys's margins change over two years, and what did management say?"
+.venv\Scripts\python.exe eval\run_agent_eval.py --set dev
+
+# 6. Check everything
 .venv\Scripts\python.exe scripts\check_setup.py
 .venv\Scripts\python.exe -m pytest
 ```
@@ -607,7 +731,9 @@ config/known_data_issues.yaml reviewed explanations for data mismatches (data, n
 finsight/analysis/ratios.py  ratio engine
 finsight/rag/                page reading, chunking, store, retrieval ladder, cited answers
 finsight/llm.py              one cached, structured client for Ollama, Gemini and Groq
-eval/                        questions.csv (Deepak), validator, run_eval.py, results/
-scripts/                     check_setup, load_companies, fetch_prices
+finsight/agents/             Phase 5: planner, quant, research, model, verifier, writer, graph (LangGraph)
+finsight/audit/trail.py      answer audit trail and replay
+eval/                        questions.csv (Deepak), validator, run_eval.py, run_agent_eval.py, results/
+scripts/                     check_setup, load_companies, fetch_prices, ask (question / --replay ID)
 tests/                       pytest (uses a throwaway finsight_test DB)
 ```

@@ -162,6 +162,8 @@ def _final(conn: Connection, s: State) -> FinalAnswer:
         reason = last.draft.refusal_reason if last.draft.refusal_reason != "none" else "not_in_data"
         if reason == "not_in_data" and asks_future_year(s["question"], latest_reported_year(conn, p.symbols, p.as_of)):
             reason = "future_period"
+        if any(a.reason == "no_documents" for a in abst) and reason in ("not_in_data", "future_period"):
+            reason = "no_documents"         # the coverage decision made by code outranks the Writer's guess
         msg = last.draft.answer
         if unsupported_figures(msg, ev, s["question"]):
             msg = "The data FinSight holds does not answer this question."

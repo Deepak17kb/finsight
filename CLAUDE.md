@@ -407,27 +407,53 @@ For each phase: short plan → implement → `pytest` → run on real data → u
     - a bash heredoc turned `\b` into a backspace in Python regexes twice: write regex code with the Edit tool, or check with `grep -c $'\x08'`;
     - pandas stores a missing string as NaN, which is truthy.
   - 230 tests pass.
-- **2026-12-09: paused at Deepak's request. Resume here.**
+- 2026-12-09 (**Phase 5 core built and measured**; ADR-011, migration 012, README "Phase 5 results"):
+  - `finsight/agents/`: `planner.py`, `quant.py`, `research.py`, `model.py`, `verifier.py`, `writer.py`,
+    `graph.py` (LangGraph supervisor), `schemas.py`. `finsight/audit/trail.py` (`record`, `replay`, `compare`).
+    CLI: `scripts/ask.py "question" [--trace] [--as-of D] [--replay ID]`. Eval: `eval/run_agent_eval.py --set dev|eval|new`.
+  - Quant Agent login: role `finsight_quant_login` (read only, schema `quant`, 5 s); its password is
+    `QUANT_DB_PASSWORD` in `.env`, set by `scripts/setup_quant_login.py` (done on this machine).
+  - Deterministic: company aliases, the coverage split from `doc_coverage`, speculative and future-period refusals,
+    and the coverage notes. The local LLM routes only when no cue matches, and may pick data sources only.
+  - The reranker score is **logged, not used to abstain**: natural questions score 0.01–0.08 on relevant passages,
+    far below the 0.30 dev threshold (ADR-011).
+  - **Eval, scored once at `5c919bc`:**
+    - `questions.csv`: 25/25 answered; 15 correct, 3 partial, 7 incorrect (Phase 2 with oracle companies: 23
+      answered, 12 / 1 / 10). Unanswerable: 5/5 refused, 4/5 for the right reason.
+    - `questions_new.csv`: 20/22 answered; 17 / 0 / 3. Unanswerable: 3/3 refused, 2/3 for the right reason.
+  - **Changed after the eval run, not re-scored (do not re-score them on these sets):**
+    - coverage-reason bug: "earnings call" matched the figure cue, and the Writer's refusal reason overrode
+      `no_documents` (Q027, N021). Fixed, with tests.
+    - writer v3 prefers the database's checked figure.
+  - 270 tests pass.
+- **2026-12-09: resume here.**
   - **First, start the services:** Docker Desktop, then Ollama.
   - **State:**
     - Phase 3 is done except the Colab run, which needs Deepak.
     - Phase 4 is done except sizing promoter-group RPTs.
-    - All work is committed and pushed; the base-model SQL baseline is in the README and in `eval/results/`.
+    - Phase 5's core is done; the two features below are left.
   - **If an LLM eval run is ever interrupted:** re-run the same command. Every reply is cached in `data/cache/llm/`,
     so finished questions replay instantly.
   - **Next steps, in order:**
-    1. Phase 4 leftover (optional): size promoter-group RPTs from the related-party note tables.
-    2. **Phase 5, multi-agent system (Core):** LangGraph supervisor, Quant Agent (text-to-SQL on `quant`), Research
-       Agent (RAG), Model Agent (the Phase 3–4 engines as tools), Verifier, Writer, abstention from
-       `companies.doc_coverage`, audit trail. Give the Quant Agent its own non-superuser LOGIN role, because the app
-       connects as a superuser today (`finsight/quant/sql.py` docstring).
-    3. When Deepak has run the Colab notebook: copy the GGUF to `models/finsight-sql/`, run
-       `ollama create finsight-sql -f Modelfile.finsight-sql` from `notebooks/`, then
-       `eval/run_sql_eval.py --set dev --model ollama:finsight-sql` (adopt on the lenient dev score), and score
-       `--set eval` once.
+    1. Phase 5 features:
+       - earnings-call diff ("what changed vs last quarter");
+       - research-note PDF generator (PyMuPDF can write PDFs; no new dependency).
+    2. Verifier v2: check the label and direction words next to each figure (the Q022 and Q023 failures). Measure
+       it on the development set and on new questions, never on these two eval sets.
+    3. Phase 6: FastAPI with streaming, Langfuse tracing, Streamlit, Docker, CI. FastAPI and Streamlit are not
+       installed yet.
+    4. Phase 4 leftover (optional): size promoter-group RPTs from the related-party note tables.
+    5. When Deepak has run the Colab notebook:
+       - copy the GGUF to `models/finsight-sql/`;
+       - run `ollama create finsight-sql -f Modelfile.finsight-sql` from `notebooks/`;
+       - run `eval/run_sql_eval.py --set dev --model ollama:finsight-sql` and adopt on the lenient dev score;
+       - score `--set eval` once.
+
+       The Quant Agent then routes to `finsight-sql` automatically.
   - **Waiting on Deepak** (all optional except the Colab run):
     1. Run `notebooks/text_to_sql_qlora.ipynb` on a free Colab T4 and copy the GGUF back.
-    2. About 20 blind eval questions, including numeric and governance ones: the SQL eval has only 4 database rows.
+    2. About 20 blind eval questions, including numeric and governance ones. Both current eval sets have now been
+       used to score Phase 5, so improvements need new questions.
     3. The Loughran–McDonald licence: is this project "academic use"? If yes, its lists can add a hedging signal.
     4. Optionally, review the 450 sentiment labels Claude wrote.
     5. Back up `models/` (gitignored, about 3 GB; the tuned reranker is the default).

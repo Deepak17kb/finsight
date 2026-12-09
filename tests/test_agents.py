@@ -230,6 +230,17 @@ def test_refusals_without_writer(conn, fakes):
     assert f.status == "refused" and f.refusal_reason == "no_documents" and f.attempts == 0
 
 
+def test_earnings_call_is_not_a_figure_cue():
+    assert "financials" not in pl.detect_intents("What did Wipro management say on its Q2 FY2027 earnings call?")
+    assert "financials" in pl.detect_intents("What were TCS's earnings in FY2026?")
+
+
+def test_writer_refusal_keeps_the_code_decided_coverage_reason(conn, fakes):
+    fakes["drafts"] = [Draft(answerable=False, refusal_reason="future_period", answer="Not covered.", calculations=[])]
+    f = gr.run(conn, "What did Wipro management say about AI, and what was its FY2026 revenue?", use_llm_router=False)["final"]
+    assert f.status == "refused" and f.refusal_reason == "no_documents"
+
+
 def test_writer_refusal_with_made_up_figure_is_replaced(conn, fakes):
     fakes["drafts"] = [Draft(answerable=False, refusal_reason="not_in_data", answer="It was about ₹5,555 crore.",
                              calculations=[])]

@@ -10,7 +10,7 @@ from __future__ import annotations
 from finsight.agents.schemas import Draft, Evidence, LLMCall, Plan
 from finsight.llm import LLMError, Provider, as_data, complete
 
-WRITER_PROMPT_VERSION = "writer-v2"
+WRITER_PROMPT_VERSION = "writer-v3"
 ROUTES: list[tuple[Provider, str | None]] = [("gemini", None), ("groq", None), ("ollama", None)]
 
 SYSTEM = """You are the Writer of FinSight, a research assistant for Indian listed IT, AI and fintech companies. \
@@ -32,6 +32,9 @@ question is not management's view.
 compute it yourself: add an entry to "calculations" with both figures copied from the evidence, and write its name in \
 braces where the result belongs, like {c1}. percent_change is the change from b to a as a percentage of b; \
 ratio_percent is a as a percentage of b.
+- Q evidence holds FinSight's checked headline figures (exchange filings cross-checked against the annual reports). \
+When the question asks for a figure that Q evidence holds, report the Q figure. A different figure for the same item in \
+R evidence (often adjusted, or before one-time items) may be added only if you say what it is and cite it.
 - Prefer consolidated figures unless the question asks otherwise. If two pieces of evidence disagree, say so and cite both.
 - For companies listed under "no documents", write only their figures from Q or M evidence, never commentary; \
 FinSight adds the note about their missing documents itself.
