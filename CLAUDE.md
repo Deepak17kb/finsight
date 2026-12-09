@@ -459,19 +459,30 @@ For each phase: short plan → implement → `pytest` → run on real data → u
     3. The Loughran–McDonald licence: is this project "academic use"? If yes, its lists can add a hedging signal.
     4. Optionally, review the 450 sentiment labels Claude wrote.
     5. Back up `models/` (gitignored, about 3 GB; the tuned reranker is the default).
-- 2026-12-09 (later): **third eval set, draft** `eval/questions_set3_draft.csv` (H001–H020, all answerable, all
-  annual-report questions: segments, cash flow, Paytm operating metrics, ESG, CSR, governance). Questions and answers
-  sent by Deepak. Every figure was checked against the PDFs; validator: 0 errors.
-  - All figures match except **H005** (Infosys FCF): the years were swapped. The PDFs give FY2025 34,549 and
-    FY2026 33,097, so FCF fell 4.20%. The draft holds the corrected answer, marked "NEEDS DEEPAK".
-  - **H017** (Paytm emissions): the BRSR boundary changed (FY2026 = OCL + PPSL; FY2025 = OCL standalone, p.90).
-    Caveat added to the answer, marked "NEEDS DEEPAK". H009: extra drivers not in the document were dropped.
-  - H008: only 26% is accepted. The 27% on p.21 is Q4 FY26 growth (Q4 call p.8).
-  - **Deepak signed off H005, H017, H009 and the also_accepted readings of H001/H013/H016 (2026-12-09).**
-    Still open: the overlap decision below.
-  - **Rule 5 overlap:** 10 of the 1,000 embedder/reranker training pairs sit on these pages (±1), and so do 4 of the
-    450 sentiment sentences (exact page). Rows are marked "TRAINING OVERLAP" in `notes`. Do not score this set until
-    Deepak decides: retrain without those items (Claude's recommendation; the tuned reranker is the default), or
-    score the affected rows separately.
-  - Not promoted yet: once signed off, rename to `questions_set3.csv`; add it to the overlap tests in
-    `tests/test_rag_pipeline.py` and to `make_embed_train.excluded_pages()`; add `--set set3` to the eval runners.
+- 2026-12-09 (later): ✅ **third eval set `eval/questions_set3.csv`** (H001–H020, all answerable, all annual-report
+  questions: segments, cash flow, Paytm operating metrics, ESG, CSR, governance). Questions and answers by Deepak;
+  every figure checked by Claude against the PDFs; **signed off by Deepak**; validator: 0 errors. **Not scored yet.**
+  Use it to measure the next change (Verifier v2): `eval/run_agent_eval.py --set set3`, and
+  `eval/run_eval.py --questions eval/questions_set3.csv` for retrieval.
+  - Fixes from the check, confirmed by Deepak:
+    - H005: the years had been swapped; Infosys FCF fell 4.20%.
+    - H017: Paytm's BRSR boundary changed (FY2026 = OCL + PPSL, FY2025 = OCL only), so the years are not directly
+      comparable.
+    - H009: drivers not stated in the report were dropped.
+    - H001/H013/H016: both of the report's presentations are accepted.
+    - H008: 26% only; the 27% on p.21 is Q4 growth.
+  - **Rule 5 (Deepak: retrain):**
+    - Removed the training items on set-3 pages: 10 of 1,000 embed pairs; 3 + 1 sentiment sentences.
+    - `finsight/evalsets.py` now lists every eval set, and all page exclusions use it.
+    - Reranker negatives also skip eval and dev pages (tested).
+  - **Reranker v2** (default; ADR-010 addendum):
+    - development recall@5 0.933 (v1 0.927, base 0.833);
+    - held-out `questions_new` recall@5 0.94 (unchanged), but recall@1 0.63 → 0.50;
+    - v1 kept in `models/bge-reranker-finsight-v1/`.
+  - **Sentiment v4:** nested CV macro F1 0.747 (v3 0.750); the final model was trained on 446 sentences
+    (lr 2e-5, 8 epochs).
+  - 275 tests pass.
+  - **Text-to-SQL Colab run started by Deepak (2026-12-09).** When the GGUF arrives, follow "Next steps" item 4
+    above.
+  - The unadopted tuned embedder (`models/bge-small-finsight/`) was trained on the old pairs: never score set 3
+    with it.

@@ -287,7 +287,9 @@ with Claude's labels, not with expert human judgement.
 | DeBERTa-v3-small, fixed settings (lr 3e-5, 8 epochs; v1) | 0.75 | 0.67 | 0.47 | 0.75 |
 | DeBERTa-v3-small, lr and epochs chosen by nested CV (v2) | 0.77 | 0.67 | 0.42 | 0.78 |
 | TF-IDF + LR, + 150 extra training sentences (v3) | 0.69 | 0.58 | 0.35 | 0.65 |
-| DeBERTa-v3-small, nested CV, + 150 extra training sentences (v3) | **0.81** | **0.75** | **0.60** | **0.81** |
+| DeBERTa-v3-small, nested CV, + 150 extra training sentences (v3) | **0.81** | **0.75** | 0.60 | **0.81** |
+| TF-IDF + LR, v4 data (4 sentences on eval pages removed) | 0.67 | 0.55 | 0.28 | 0.62 |
+| **DeBERTa-v3-small, nested CV, v4 data (saved model)** | 0.79 | **0.75** | **0.63** | 0.78 |
 
 v2 settings were picked by inner 3-fold cross-validation inside each outer fold, so the outer
 score is an honest estimate for the whole procedure (grid: lr 2e-5/3e-5/5e-5, 4/8/12 epochs,
@@ -304,10 +306,17 @@ of the grid (12 epochs). The limit is data, not settings: there are only 28 nega
   the same data.
 - **Caveat:** the extra labels came from the same AI labeller, so this measures agreement with Claude's labels.
 
-The saved model (`models/sentiment/`) is trained on all 450 sentences, with settings chosen by 5-fold CV
-(lr 3e-5, 12 epochs; the CV score used for that choice, 0.76 macro F1, is optimistic because it chose the settings). Sources: `eval/results/2026-12-06_sentiment.json` (v1),
-`2026-12-06_sentiment_nested.json` (v2), `2026-12-08_sentiment_nested_extra.json` (v3),
-`2026-12-09_sentiment_final_extra.json` (saved model).
+**v4: rule-5 clean-up (2026-12-09).** Eval set 3 cites pages that 4 labelled sentences came from (3 of the scored
+300, 1 extra). They were removed (297 scored + 149 extra = 446), and the whole procedure was re-run.
+- **Result:** macro F1 0.747 vs 0.750 for v3 (no real change). Accuracy fell from 0.81 to 0.79; negative F1 rose
+  from 0.60 to 0.63.
+- **Comparability:** the scored set lost 3 sentences, so v4 and v3 are close but not identical comparisons.
+
+The saved model (`models/sentiment/`) is trained on all 446 sentences, with settings chosen by 5-fold CV
+(lr 2e-5, 8 epochs). The CV score used for that choice, 0.75 macro F1, is optimistic, because it also chose the
+settings. Sources: `eval/results/2026-12-06_sentiment.json` (v1), `2026-12-06_sentiment_nested.json` (v2),
+`2026-12-08_sentiment_nested_extra.json` and `2026-12-08_sentiment_final_extra.json` (v3),
+`2026-12-09_sentiment_nested_extra.json` (v4, the saved model).
 
 ### Retrieval fine-tunes: embedder and reranker (2026-12-07)
 

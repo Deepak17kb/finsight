@@ -1,0 +1,126 @@
+{
+  "date": "2026-12-09",
+  "commit": "fc1dc45",
+  "labels": "297 sentences labelled by Claude (AI), not a person; scores = agreement with those labels",
+  "extra_training": "149 negative-focused sentences (sentiment_extra_todo.csv, also Claude-labelled), training folds only, never scored",
+  "extra_class_counts": {
+    "negative": 29,
+    "neutral": 99,
+    "positive": 21
+  },
+  "class_counts": {
+    "negative": 27,
+    "neutral": 171,
+    "positive": 99
+  },
+  "cv": "nested: outer 5-fold GroupKFold by source document; settings chosen by inner 3-fold GroupKFold",
+  "base_model": "microsoft/deberta-v3-small",
+  "recipe": {
+    "batch": 16,
+    "max_len": 128,
+    "weight_decay": 0.01,
+    "warmup": 0.1,
+    "seed": 0
+  },
+  "grid": {
+    "lr": [
+      2e-05,
+      3e-05,
+      5e-05
+    ],
+    "epochs": [
+      4,
+      8,
+      12
+    ],
+    "tfidf_C": [
+      0.3,
+      1.0,
+      3.0,
+      10.0
+    ]
+  },
+  "chosen_per_outer_fold": [
+    {
+      "fold": 1,
+      "tfidf_C": 0.3,
+      "lr": 2e-05,
+      "epochs": 12,
+      "extra_used": 127
+    },
+    {
+      "fold": 2,
+      "tfidf_C": 1.0,
+      "lr": 3e-05,
+      "epochs": 12,
+      "extra_used": 117
+    },
+    {
+      "fold": 3,
+      "tfidf_C": 0.3,
+      "lr": 3e-05,
+      "epochs": 12,
+      "extra_used": 118
+    },
+    {
+      "fold": 4,
+      "tfidf_C": 0.3,
+      "lr": 5e-05,
+      "epochs": 8,
+      "extra_used": 122
+    },
+    {
+      "fold": 5,
+      "tfidf_C": 0.3,
+      "lr": 3e-05,
+      "epochs": 12,
+      "extra_used": 112
+    }
+  ],
+  "results": {
+    "majority": {
+      "accuracy": 0.5757575757575758,
+      "macro_f1": 0.24358974358974358,
+      "f1_per_class": {
+        "negative": 0.0,
+        "neutral": 0.7307692307692307,
+        "positive": 0.0
+      }
+    },
+    "tfidf_logreg": {
+      "accuracy": 0.6666666666666666,
+      "macro_f1": 0.5465156386825939,
+      "f1_per_class": {
+        "negative": 0.27906976744186046,
+        "neutral": 0.7380281690140845,
+        "positive": 0.6224489795918368
+      }
+    },
+    "deberta_v3_small": {
+      "accuracy": 0.7946127946127947,
+      "macro_f1": 0.746842899920114,
+      "f1_per_class": {
+        "negative": 0.6296296296296297,
+        "neutral": 0.8269794721407625,
+        "positive": 0.7839195979899497
+      }
+    }
+  },
+  "final_model": {
+    "lr": 2e-05,
+    "epochs": 8,
+    "selection_macro_f1": {
+      "lr=2e-05,epochs=4": 0.6350319506621102,
+      "lr=2e-05,epochs=8": 0.7540361477080982,
+      "lr=2e-05,epochs=12": 0.7483431838302224,
+      "lr=3e-05,epochs=4": 0.6672041534419074,
+      "lr=3e-05,epochs=8": 0.7158028866454976,
+      "lr=3e-05,epochs=12": 0.7348736487995943,
+      "lr=5e-05,epochs=4": 0.747076108646877,
+      "lr=5e-05,epochs=8": 0.7042625462113934,
+      "lr=5e-05,epochs=12": 0.7136101054217322
+    },
+    "extra_used": 149,
+    "trained_on": 446
+  }
+}
