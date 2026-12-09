@@ -459,3 +459,17 @@ For each phase: short plan → implement → `pytest` → run on real data → u
     3. The Loughran–McDonald licence: is this project "academic use"? If yes, its lists can add a hedging signal.
     4. Optionally, review the 450 sentiment labels Claude wrote.
     5. Back up `models/` (gitignored, about 3 GB; the tuned reranker is the default).
+- 2026-12-09 (later): **third eval set, draft** `eval/questions_set3_draft.csv` (H001–H020, all answerable, all
+  annual-report questions: segments, cash flow, Paytm operating metrics, ESG, CSR, governance). Questions and answers
+  sent by Deepak. Every figure was checked against the PDFs; validator: 0 errors.
+  - All figures match except **H005** (Infosys FCF): the years were swapped. The PDFs give FY2025 34,549 and
+    FY2026 33,097, so FCF fell 4.20%. The draft holds the corrected answer, marked "NEEDS DEEPAK".
+  - **H017** (Paytm emissions): the BRSR boundary changed (FY2026 = OCL + PPSL; FY2025 = OCL standalone, p.90).
+    Caveat added to the answer, marked "NEEDS DEEPAK". H009: extra drivers not in the document were dropped.
+  - Open question: H008, where p.21 says merchant GMV grew 27% (period unstated) vs 26% for FY2026 on p.13.
+  - **Rule 5 overlap:** 10 of the 1,000 embedder/reranker training pairs sit on these pages (±1), and so do 4 of the
+    450 sentiment sentences (exact page). Rows are marked "TRAINING OVERLAP" in `notes`. Do not score this set until
+    Deepak decides: retrain without those items (Claude's recommendation; the tuned reranker is the default), or
+    score the affected rows separately.
+  - Not promoted yet: once signed off, rename to `questions_set3.csv`; add it to the overlap tests in
+    `tests/test_rag_pipeline.py` and to `make_embed_train.excluded_pages()`; add `--set set3` to the eval runners.
