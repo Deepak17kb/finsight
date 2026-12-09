@@ -10,6 +10,7 @@ import json
 import sys
 import urllib.request
 from collections.abc import Callable
+from pathlib import Path
 
 from finsight.config import ROOT, get_settings, load_universe
 
@@ -123,6 +124,22 @@ def _ollama() -> Result:
     except Exception as e:
         return False, f"Ollama not reachable at {s.ollama_host} ({type(e).__name__})"
     return (s.ollama_model in models, f"wanted {s.ollama_model}; installed: {', '.join(models) or 'none'}")
+
+
+@check("Automatic update", required=False)
+def _update() -> Result:
+    from finsight.update import is_stale, load_status
+
+    st = load_status()
+    if not st:
+        return False, "never run: scripts/update_all.py (and --install-schedule for a daily run)"
+    msg = f"last run {st['started']}: {st['summary']}"
+    if st.get("needs_you"):
+        msg += f". Needs you: {st['needs_you'][0][:120]}" + (f" (+{len(st['needs_you']) - 1} more)"
+                                                           if len(st["needs_you"]) > 1 else "")
+    if is_stale(st):
+        msg += ". STALE: no run for more than 3 days (is the scheduled task installed?)"
+    return (st.get("ok", False) and not is_stale(st), msg + f". Report: {Path(st['report_file']).name}")
 
 
 @check("companies.yaml")

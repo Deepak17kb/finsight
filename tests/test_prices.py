@@ -43,6 +43,21 @@ def test_normalize_empty_raises():
         normalize_yf(pd.DataFrame(), "X")
 
 
+def test_fetch_retries_an_empty_answer(tmp_path, monkeypatch):
+    """yfinance's 'possibly delisted' empty frame can be a passing glitch: retry before giving up."""
+    import yfinance
+
+    from finsight.ingest import prices
+
+    answers = [pd.DataFrame(), fake_yf()]
+    monkeypatch.setattr(yfinance, "download", lambda *a, **k: answers.pop(0))
+    monkeypatch.setattr(prices.time, "sleep", lambda s: None)
+    assert len(prices.fetch_prices("TCS", "TCS.NS", cache_dir=tmp_path)) == 2
+    monkeypatch.setattr(yfinance, "download", lambda *a, **k: pd.DataFrame())
+    with pytest.raises(NoPriceData):
+        prices.fetch_prices("DEAD", "DEAD.NS", cache_dir=tmp_path)
+
+
 def test_cache_roundtrip_keeps_hash(tmp_path):
     df = normalize_yf(fake_yf(), "TCS")
     path = tmp_path / "x.csv"

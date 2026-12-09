@@ -3,6 +3,7 @@
 Usage:
   .venv\\Scripts\\python.exe scripts\\fetch_governance.py                 # all companies
   .venv\\Scripts\\python.exe scripts\\fetch_governance.py --symbols TANLA
+  .venv\\Scripts\\python.exe scripts\\fetch_governance.py --announce-from 2025   # daily update: recent years only
 Raw XBRL is cached in data/xbrl_governance/<SYMBOL>/. Re-runs are idempotent.
 """
 
@@ -28,7 +29,7 @@ from finsight.migrate import apply_migrations
 ANNOUNCE_FROM_YEAR = 2018
 
 
-def load_company(engine, symbol: str, nse: str, s) -> Counter:
+def load_company(engine, symbol: str, nse: str, s, announce_from: int = ANNOUNCE_FROM_YEAR) -> Counter:
     c = Counter()
     # 1. shareholding pattern + SHP encumbrance flags
     rows = g.parse_shareholding_master(symbol, s.get(f"{g.NSE}/corporate-share-holdings-master",
@@ -67,7 +68,7 @@ def load_company(engine, symbol: str, nse: str, s) -> Counter:
             c["board"] += g.upsert_board(conn, {**b, "symbol": symbol, "quarter_end": qe, "known_at": known,
                                                 "filing_kind": f.get("type_Sub") or "New", "xbrl_url": url})
     # 4. auditor announcements, one calendar year per request
-    for year in range(ANNOUNCE_FROM_YEAR, date.today().year + 1):
+    for year in range(announce_from, date.today().year + 1):
         try:
             anns = s.get(f"{g.NSE}/corporate-announcements", timeout=90, params={
                 "index": "equities", "symbol": nse, "from_date": f"01-01-{year}", "to_date": f"31-12-{year}"}).json()
@@ -133,6 +134,8 @@ def load_audit_reports(engine) -> Counter:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--symbols", nargs="*")
+    ap.add_argument("--announce-from", type=int, default=ANNOUNCE_FROM_YEAR,
+                    help="first calendar year of announcements to ask NSE for (events are only ever added)")
     args = ap.parse_args()
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(message)s")
     universe = load_universe()
@@ -144,7 +147,7 @@ def main() -> int:
     s = g.session()
     for co in companies:
         try:
-            c = load_company(engine, co.symbol, co.yf_ticker.removesuffix(".NS"), s)
+            c = load_company(engine, co.symbol, co.yf_ticker.removesuffix(".NS"), s, args.announce_from)
             print(f"{co.symbol:<12} " + ", ".join(f"{k}={v}" for k, v in sorted(c.items())))
         except Exception as e:
             print(f"{co.symbol:<12} FAILED: {type(e).__name__}: {e}")

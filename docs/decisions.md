@@ -562,3 +562,53 @@ question with verified citations, and abstains when it cannot. Hard rules apply:
 - The known weakness is now measured: a figure checked by value can sit next to the wrong words (Q022, Q023).
   A label- and direction-aware check is the next step for the Verifier.
 - Each process loads the embedder and reranker once (about 40 s). Phase 6's API keeps them loaded.
+
+## ADR-012: Automatic data updates (2026-12-09)
+
+**Context.** Deepak asked for the data to update itself, and for FinSight to tell him when it cannot. Every
+loader already existed and was idempotent. Nothing ran them on a schedule, and new transcripts and annual reports
+were still found by hand.
+
+**Decisions.**
+- **One orchestrator, `finsight/update.py`, run by `scripts/update_all.py`.**
+  - It runs the existing scripts as subprocesses, each with its own timeout and log. A failing step never stops
+    the others.
+  - The database is compared before and after the run, so the report lists exactly what is new.
+  - Governance events are compared by content, because the derived audit-opinion events are re-inserted on every
+    run.
+  - A script that prints `FAILED` for a company counts as failed, even when it exits 0.
+- **Scheduling uses Windows Task Scheduler,** with no new dependency or service.
+  - The task runs `pythonw.exe` (no window) daily, catches up after the laptop was off, and is limited to 3 hours.
+  - If Postgres is down, the update starts Docker Desktop and waits for it.
+- **Documents are searched for from what should exist, not from what was filed.**
+  - Every quarter whose results are in the database (and that is newer than the newest transcript held) should
+    have a transcript.
+  - A candidate filing must be filed from the results day to 30 days after it, and its printed call date must be
+    within −2 to +7 days of the results.
+  - An earlier design took the first transcript filing in each quarter. On the cached data it would have picked
+    Persistent's 3 July 2026 investor-call transcript for Q1 FY2027.
+  - Annual reports come from NSE's annual-report list (latest upload first) and must look like that company's
+    report for that fiscal year.
+- **A person is asked, not guessed for.**
+  - A transcript still missing 10 days after the results becomes a "needs you" item, and so does an annual report
+    not listed by 30 September.
+  - Each item carries the links that were checked and the exact standard file name to save.
+  - A Windows notification fires on new data, on a failure, or when the "needs you" list changes. An unchanged
+    list repeats weekly.
+- **Safety.**
+  - Only `https` links on NSE hosts are downloaded.
+  - A file that fails its check is never saved, and its link is remembered so it is not downloaded every day.
+  - PDFs are only read with PyMuPDF (rule 7).
+  - Governance asks NSE for this and last year's announcements only (about 50 requests instead of about 230).
+    This keeps the request rate low, as `docs/licences.md` asks.
+- **Infosys files two calls in one PDF:** the media call (journalists) and the earnings call. `earnings_call_only`
+  keeps only the earnings call, matching the hand-collected copies, which kept the media call in `_extra/`.
+
+**Consequences.**
+- The design was checked live by hiding held files: 7 of 7 documents were found and matched the hand-collected
+  copies in content, and the one transcript never filed on NSE (Persistent Q1 FY2027) became a "needs you" item.
+- Saving a new document changes two tracked files, `config/document_dates.yaml` and
+  `config/document_sources_auto.yaml`. The report says to commit them.
+- New quarters enter retrieval and the Quant Agent's views the same evening. The eval sets still cite fixed files
+  and pages, but retrieval scores can shift as documents are added, because more of a company's documents compete
+  for the top places. Compare eval runs only over the same index contents.

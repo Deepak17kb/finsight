@@ -113,8 +113,13 @@ def fetch_prices(
             path.parent.mkdir(parents=True, exist_ok=True)
             df.to_csv(path, index=False, lineterminator="\n")
             return df
-        except NoPriceData:
-            raise
+        except NoPriceData as e:
+            # yfinance also returns an empty frame ("possibly delisted") on a passing glitch: TECHM.NS did on
+            # 2026-12-09 and worked a minute later. A truly dead ticker still fails after the retries.
+            if attempt == retries:
+                raise
+            log.warning("%s: attempt %d returned no data: %s", yf_ticker, attempt, e)
+            time.sleep(3 * attempt)
         except Exception as e:  # network / rate limit
             last_err = e
             log.warning("%s: attempt %d failed: %s", yf_ticker, attempt, e)

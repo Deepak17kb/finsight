@@ -84,7 +84,7 @@ def main() -> int:
                       {"index": "equities", "symbol": sym}, args.refresh)
         ars = ars.get("data", ars) if isinstance(ars, dict) else ars
         anns: list[dict] = []
-        for year in (2025, date.today().year):
+        for year in range(2025, date.today().year + 1):
             anns += _cached(CACHE_DIR / "nse_announcements" / f"{sym}_{year}.json", s, f"{g.NSE}/corporate-announcements",
                             {"index": "equities", "symbol": sym, "from_date": f"01-01-{year}", "to_date": f"31-12-{year}"},
                             args.refresh)

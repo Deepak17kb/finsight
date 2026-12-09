@@ -486,3 +486,32 @@ For each phase: short plan → implement → `pytest` → run on real data → u
     above.
   - The unadopted tuned embedder (`models/bge-small-finsight/`) was trained on the old pairs: never score set 3
     with it.
+- 2026-12-09 (later): **automatic data updates** (Deepak: "automatically fetch data, and if it can't, tell me";
+  ADR-012, README "Automatic data updates").
+  - `scripts/update_all.py` → `finsight/update.py` runs prices → results → governance → new documents
+    (`finsight/ingest/discover.py`) → checks. It then writes `data/cache/logs/update_<time>.md` and
+    `data/cache/update_status.json` (shown in `check_setup.py`), and sends a Windows notification.
+  - Documents:
+    - transcripts are searched for from the results dates in the database and accepted only on the printed call
+      date;
+    - Infosys's combined media + earnings PDF is cut to the earnings call;
+    - a transcript still missing after 10 days, or an annual report not listed by 30 September, becomes a
+      "needs you" item with the links checked and the file name to save.
+  - Checked live by hiding held files: 7/7 found and matching in content. Persistent Q1 FY27, never filed on NSE,
+    became "needs you".
+  - `fetch_governance.py --announce-from YEAR`: the daily run asks NSE for two years, not nine.
+  - `fetch_document_dates.py` now reads every year from 2025 on (it had a hard-coded pair).
+  - Text-to-SQL Colab run **finished** (2 epochs; eval loss 0.0179 → 0.0127). Deepak is exporting the GGUF:
+    follow "Next steps" item 4.
+  - **First full run (2026-12-09 23:38, about 6 minutes):**
+    - prices updated to 2026-12-09, except TECHM: a transient yfinance "possibly delisted" glitch, so a stale-price
+      flag is open until the next run. `fetch_prices` now retries empty answers;
+    - nothing new in results;
+    - NSE now serves shareholding history back to 2015 (the 2026-11-25 load started at 2019-09): 416 older
+      quarters were added, with pledge flags NULL before 2018. Long lists in the report are now grouped per company;
+    - no documents due.
+  - 299 tests pass.
+  - **Resume here (laptop closed mid-step):**
+    1. Run `scripts/update_all.py` again. Expect TECHM fixed, its stale flag resolved, and a quiet report.
+    2. Install the daily task: `scripts/update_all.py --install-schedule --at 21:00`. It was NOT installed yet.
+    3. Then the Colab GGUF (item 4 of "Next steps").

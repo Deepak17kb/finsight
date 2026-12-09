@@ -735,6 +735,41 @@ machine-written document questions and 15 SQL questions):
   - When the system abstains, the note says so instead of showing a summary.
   - Layout uses PyMuPDF's HTML Story, so no new dependency was needed.
 
+## Automatic data updates (ADR-012)
+
+`scripts/update_all.py` brings everything up to date in one run and reports **what is new** and **what it could
+not do**. A Windows scheduled task (`--install-schedule`) runs it every evening.
+
+| Step | What it does |
+|---|---|
+| prices | new trading days for all 26 companies and NIFTY IT (yfinance) |
+| results | new quarterly and annual results (NSE XBRL) |
+| governance | shareholding, pledges, board, auditor events (this and last year's announcements only) |
+| documents | new earnings-call transcripts and annual reports for the 5 document companies: found on NSE, checked, saved under the standard names, then dated, indexed and (annual reports) parsed |
+| checks | quarters-vs-annual and price checks; the anomaly detector reviews every new quarter |
+
+How documents are found (`finsight/ingest/discover.py`):
+- The search starts from what **should** exist. Every quarter whose results are in the database should have a
+  call transcript.
+- A filing is accepted only if the PDF names the company and its printed call date is within a few days of those
+  results. An investor-meet or AGM transcript fails this check.
+- Infosys files its media-call transcript in the same PDF, so that part is cut off.
+- Only NSE archive links are downloaded. A rejected file is remembered and not downloaded again.
+
+When it cannot do something, it says so:
+- **Missing documents.** After a 10-day grace period, a missing transcript becomes a **"needs you"** item. An
+  annual report becomes one if it is not listed by 30 September. Each item gives the links it checked and the
+  exact file name to save.
+- **Failed steps.** A failed step, or one company's failed lookup, is reported, and the other steps still run.
+- **Where you see it:** the report in `data/cache/logs/update_<time>.md`, the "Automatic update" line of
+  `check_setup.py`, and a Windows notification. The notification appears only when something is new, failed or
+  needs you; an unchanged request repeats weekly, not daily.
+
+**Checked on real data (2026-12-09).** Held files were hidden in a scratch copy, then discovery was run:
+- All 5 companies' Q2 FY2027 transcripts, Infosys Q1 FY2027 and the HCLTech FY2026 annual report were found. Each
+  matched the hand-collected copy: every word and figure, apart from the exchange cover pages.
+- Persistent's Q1 FY2027 transcript, which was never filed on NSE, correctly became a "needs you" item.
+
 ## Setup (Windows)
 
 ```powershell
@@ -764,6 +799,10 @@ docker compose up -d
 # 6. Check everything
 .venv\Scripts\python.exe scripts\check_setup.py
 .venv\Scripts\python.exe -m pytest
+
+# 7. Keep the data current: run now, or every evening at 21:00 (remove with --remove-schedule)
+.venv\Scripts\python.exe scripts\update_all.py
+.venv\Scripts\python.exe scripts\update_all.py --install-schedule --at 21:00
 ```
 
 ## Layout
@@ -783,6 +822,8 @@ finsight/agents/             Phase 5: planner, quant, research, model, verifier,
 finsight/audit/trail.py      answer audit trail and replay
 finsight/analysis/call_diff.py  earnings-call diff (guidance revisions, tone, least-matched passages)
 finsight/report/note.py      research-note PDF (scripts/research_note.py)
+finsight/update.py           automatic update: all loaders, what changed, "needs you" items, notification
+finsight/ingest/discover.py  finds, checks and saves new transcripts and annual reports from NSE
 eval/                        questions.csv (Deepak), validator, run_eval.py, run_agent_eval.py, results/
 scripts/                     check_setup, load_companies, fetch_prices, ask (question / --replay ID)
 tests/                       pytest (uses a throwaway finsight_test DB)
