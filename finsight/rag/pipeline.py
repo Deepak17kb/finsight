@@ -20,8 +20,10 @@ from finsight.rag.rerank import BASE_RERANK_MODEL, RERANK_MODEL, TUNED_RERANK_MO
 # Corrective RAG grades the result by the reranker's probability for the best passage. Thresholds depend on the
 # reranker, because the fine-tune changed its score scale. All were set on the synthetic development set, never on
 # an eval set (eval/dev/README.md, ADR-010). Low-confidence rule: the highest threshold that flags at most 5% of
-# development questions asked of the right company. Base: 0.50 (2/150 flagged). Tuned: 0.30 (6/150 right-company,
-# 134/150 wrong-company flagged).
+# development questions asked of the right company. Base: 0.50 (2/150 flagged). Tuned v1 (2026-12-07): 0.30
+# (6/150 right-company, 134/150 wrong-company flagged). Tuned v2 (2026-12-09, retrained without eval-set-3 pages):
+# 0.30 kept, 5/150 right-company and 135/150 wrong-company flagged. The rule would allow up to 0.7 (7/150), but
+# the score is only logged, never used to abstain (ADR-011), so the value was not changed.
 THRESHOLDS = {BASE_RERANK_MODEL: (0.90, 0.50), TUNED_RERANK_MODEL: (0.90, 0.30)}   # (retry below, low confidence below)
 RETRY_BELOW, LOW_CONFIDENCE_BELOW = THRESHOLDS.get(RERANK_MODEL, THRESHOLDS[BASE_RERANK_MODEL])
 

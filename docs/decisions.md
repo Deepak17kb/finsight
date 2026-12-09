@@ -499,6 +499,19 @@ for the Phase 2 rungs.)
 - A fresh clone without `models/` silently runs the base reranker. Every result file records which reranker
   was used.
 
+**Addendum 2026-12-09: reranker v2.** Eval set 3 cited pages that 10 of the 1,000 training pairs came from (±1),
+including the exact table that H001 asks about.
+- **Decision:** remove those pairs and retrain, rather than score the affected rows separately. The reason: every
+  set-3 row then counts normally, and the cost was one hour of GPU time.
+- **Also fixed:** hard negatives are now filtered the same way. Previously only the gold page was excluded, so an
+  eval page could appear in training as a negative. Eval sets are listed once in `finsight/evalsets.py`, so the
+  next set cannot be missed.
+- **Result:** development recall@5 0.933 (v1 0.927, base 0.833); adopted under the unchanged rule. On held-out
+  `questions_new`, scored once for reporting: recall@5 unchanged at 0.94, but recall@1 fell from 0.63 to 0.50.
+  Recorded in the README, not hidden.
+- **Consequence:** v1 is retired (kept in `models/bge-reranker-finsight-v1/`). The same day, 4 of 450 sentiment
+  sentences were removed for the same reason and the sentiment model was retrained.
+
 ## ADR-011: The Phase 5 multi-agent system (2026-12-09)
 
 **Context.** Phase 5 joins the data layer, the RAG pipeline and the engines into one system that answers a free

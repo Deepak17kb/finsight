@@ -313,7 +313,7 @@ The saved model (`models/sentiment/`) is trained on all 450 sentences, with sett
 
 **Training data.** The local `qwen3:4b` (Apache-2.0) wrote 1,000 synthetic questions, each from one passage
 (`data/labels/embed_pairs.jsonl`; 400 transcript, 350 annual-report text, 250 table passages).
-- Every page cited by either eval set, the pages either side of it, and every development-set page were
+- Every page cited by an eval set (all three since 2026-12-09), the pages either side of it, and every development-set page were
   excluded. A test checks this.
 - A hand-check of 20 random pairs found 13 good, 2 weak and 5 with a wrong premise. For example, a subsidiary
   table's share of net assets was read as revenue share. All 20 point to the right passage.
@@ -345,7 +345,8 @@ Held-out `questions_new.csv` (16 page-cited questions written by Deepak, scored 
 | `hybrid+rerank` | recall@1 | recall@5 (95% CI) | MRR@20 | figures@5 | doc@5 |
 |---|---|---|---|---|---|
 | base reranker (2026-12-06) | 0.50 | 0.75 (0.51–0.90) | 0.62 | 0.94 | 1.00 |
-| **tuned reranker** | **0.63** | **0.94** (0.72–0.99) | **0.77** | 0.94 | 1.00 |
+| tuned reranker v1 (2026-12-07, retired) | **0.63** | **0.94** (0.72–0.99) | **0.77** | 0.94 | 1.00 |
+| **tuned reranker v2 (2026-12-09, default)** | 0.50 | **0.94** (0.72–0.99) | 0.69 | 0.94 | 1.00 |
 
 - **Where the gain comes from.** The three calculation questions moved from ranks 9, 6 and 7 to ranks 1, 2 and 2.
   Two more questions moved up inside the top 5, and none got worse.
@@ -368,9 +369,28 @@ Held-out `questions_new.csv` (16 page-cited questions written by Deepak, scored 
   (2026-12-08).** Recall@5 is 0.927 without them, 0.933 with rewriting, and 0.933 with corrective search
   added. Both are below the +0.02 rule, so the default stays `hybrid+rerank`.
 
-Sources: `eval/results/2026-12-07_embedder.json`, `2026-12-07_reranker.json`,
-`2026-12-07_hybrid+rerank_chunker3_questions_new_bge-reranker-finsight.json`, `eval/dev/results.json`
-(keys tagged `@bge-…`).
+**Reranker v2: retrained for eval set 3 (2026-12-09).** Eval set 3 (`eval/questions_set3.csv`) cites pages that
+v1 had trained on. For example, HCLTech p.116 is the segment table that question H001 asks about. Rule 5 forbids that,
+so:
+- **Training data removed:** the 10 pairs on those pages (±1) were deleted (1,000 → 990). Hard negatives may no longer
+  come from any eval or development page either. Before, the gold page was the only one excluded. Tests check both.
+  Eval sets are now listed once, in `finsight/evalsets.py`.
+- **Retrained:** same recipe and the same rule (best development epoch, then adoption at ≥ +0.02 over the base
+  reranker). It was adopted regardless of how it compared with v1, because v1 cannot stay in use once set 3 counts.
+- **Development set (full pipeline):** recall@5 **0.933** (v1 0.927, base 0.833); recall@1 0.76 (v1 0.73).
+- **Held-out `questions_new.csv`:** scored once after adoption, for reporting only (table above). Recall@5 is
+  unchanged at 0.94, but recall@1 fell from 0.63 to 0.50 and MRR from 0.77 to 0.69. With n = 16 that is three
+  questions moving down: N002 from rank 1 to 2, N012 from 1 to 3 and N018 from 2 to 3. None left the top 5.
+  It may be noise or a real loss; set 3 will show more.
+- **Abstention threshold:** 0.30 kept. It flags 5/150 right-company development questions and 135/150 wrong-company
+  ones. The score is only logged (ADR-011).
+- **v1 is kept** in `models/bge-reranker-finsight-v1/` for reference. The unadopted tuned embedder
+  (`models/bge-small-finsight/`) was trained on the old 1,000 pairs, so do not score set 3 with it.
+
+Sources: `eval/results/2026-12-07_embedder.json`, `2026-12-07_reranker.json`, `2026-12-09_reranker.json`,
+`2026-12-07_hybrid+rerank_chunker3_questions_new_bge-reranker-finsight.json` (v1),
+`2026-12-09_hybrid+rerank_chunker3_questions_new_bge-reranker-finsight.json` (v2), `eval/dev/results.json`
+(keys tagged `@bge-…`; v1 under `@bge-reranker-finsight-v1`).
 
 ### Text-to-SQL fine-tune (data and notebook ready; Colab run pending)
 
