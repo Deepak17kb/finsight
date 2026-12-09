@@ -12,7 +12,7 @@ from finsight.rag.answer import Calculation
 
 AgentName = Literal["quant", "research", "model"]
 Intent = Literal["financials", "ratios", "prices", "governance", "documents", "red_flags", "results_reaction",
-                 "credibility", "evasiveness", "report_change"]
+                 "credibility", "evasiveness", "report_change", "call_diff"]
 RefusalReason = Literal["future_period", "no_documents", "not_in_data", "speculative", "unverified"]
 Status = Literal["answered", "partial", "refused"]
 
@@ -20,7 +20,7 @@ Status = Literal["answered", "partial", "refused"]
 class Task(BaseModel):
     agent: AgentName
     tool: Literal["sql", "ratios", "rag", "red_flags", "results_reaction", "credibility", "evasiveness",
-                  "report_change"]
+                  "report_change", "call_diff"]
     symbols: list[str] = []          # empty = no company named (the whole universe, or every covered company)
     question: str
 

@@ -425,25 +425,27 @@ For each phase: short plan → implement → `pytest` → run on real data → u
     - coverage-reason bug: "earnings call" matched the figure cue, and the Writer's refusal reason overrode
       `no_documents` (Q027, N021). Fixed, with tests.
     - writer v3 prefers the database's checked figure.
-  - 270 tests pass.
+  - **Phase 5 features done:**
+    - earnings-call diff (`finsight/analysis/call_diff.py`; Model Agent tool `call_diff`; uses the sentiment model
+      through `finsight/models/sentiment.py`);
+    - research-note PDF (`finsight/report/note.py`, `scripts/research_note.py SYMBOL`, output `data/notes/`, PyMuPDF
+      Story).
+  - 274 tests pass.
 - **2026-12-09: resume here.**
   - **First, start the services:** Docker Desktop, then Ollama.
   - **State:**
     - Phase 3 is done except the Colab run, which needs Deepak.
     - Phase 4 is done except sizing promoter-group RPTs.
-    - Phase 5's core is done; the two features below are left.
+    - Phase 5 is done: the core and both features (Langfuse tracing belongs to Phase 6).
   - **If an LLM eval run is ever interrupted:** re-run the same command. Every reply is cached in `data/cache/llm/`,
     so finished questions replay instantly.
   - **Next steps, in order:**
-    1. Phase 5 features:
-       - earnings-call diff ("what changed vs last quarter");
-       - research-note PDF generator (PyMuPDF can write PDFs; no new dependency).
-    2. Verifier v2: check the label and direction words next to each figure (the Q022 and Q023 failures). Measure
+    1. Verifier v2: check the label and direction words next to each figure (the Q022 and Q023 failures). Measure
        it on the development set and on new questions, never on these two eval sets.
-    3. Phase 6: FastAPI with streaming, Langfuse tracing, Streamlit, Docker, CI. FastAPI and Streamlit are not
+    2. Phase 6: FastAPI with streaming, Langfuse tracing, Streamlit, Docker, CI. FastAPI and Streamlit are not
        installed yet.
-    4. Phase 4 leftover (optional): size promoter-group RPTs from the related-party note tables.
-    5. When Deepak has run the Colab notebook:
+    3. Phase 4 leftover (optional): size promoter-group RPTs from the related-party note tables.
+    4. When Deepak has run the Colab notebook:
        - copy the GGUF to `models/finsight-sql/`;
        - run `ollama create finsight-sql -f Modelfile.finsight-sql` from `notebooks/`;
        - run `eval/run_sql_eval.py --set dev --model ollama:finsight-sql` and adopt on the lenient dev score;

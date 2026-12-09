@@ -74,6 +74,9 @@ CUES: dict[Intent, str] = {
     "evasiveness": r"evasi|dodg|non-answers?|deflect|avoid(ed)? (answering|the question|questions)",
     "report_change": r"changed? (in|between) (the |its |their )?annual reports?|annual[- ]report changes?|"
                      r"what (has |have )?changed in .{0,30}annual report|new risks?|lazy prices|rewritten",
+    "call_diff": r"(chang\w*|different|new|shift\w*)\b.{0,60}\b(since|from|vs\.?|versus|compared (with|to)|than) (the |its |their )?"
+                 r"(last|previous|prior|preceding|earlier) (quarter'?s? ?|earnings )?(call|quarter)|call[- ]?(diff|over[- ]call)|"
+                 r"quarter[- ]on[- ]quarter (commentary|tone|guidance)|tone (shift|change)",
     "governance": r"promoter|shareholding|pledg|encumb|auditor|audit (opinion|report|qualification)|qualified opinion|"
                   r"\bboard\b|independent directors?|governance|clarification",
     "prices": r"share price|stock price|closing price|\bclosed?\b|\btraded?\b|\breturns?\b(?! on equity)|\bnifty\b|"
@@ -98,7 +101,7 @@ SPECULATIVE = (r"should (i|we|one|you) (buy|sell|invest|hold)|\b(buy|sell|hold) 
                r"\b(will|would|going to) (outperform|underperform|beat the market|do better|perform better|"
                r"be (a )?better (investment|stock|bet))|share price (will|would|going to)|stock (will|would) (rise|fall|go)|"
                r"price (prediction|forecast|target)")
-DOC_ENGINES = ("credibility", "evasiveness", "report_change")   # built from documents: covered companies only
+DOC_ENGINES = ("credibility", "evasiveness", "report_change", "call_diff")   # built from documents: covered companies only
 
 
 def detect_companies(question: str) -> list[str]:

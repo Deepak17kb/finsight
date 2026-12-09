@@ -19,11 +19,10 @@ claim can't be verified. The full design is in [CLAUDE.md](CLAUDE.md).
 >   annual-report change detector, Q&A evasiveness detector and management credibility score run on
 >   real data ([Phase 4 results](#phase-4-results)). Related-party transactions are checked for
 >   arm's-length disclosures; sizing promoter-group transactions from the note tables is still to do.
-> - **Phase 5 (multi-agent system): the core is built and measured.** The LangGraph supervisor, all six
->   agents, coverage abstention by code, the audit trail and replay run end to end on real data
->   ([Phase 5 results](#phase-5-results)). On the main eval set it answered 25 of 25 answerable questions:
->   15 correct, 3 partial, 7 incorrect. Two Phase 5 features are still to do: the earnings-call diff and
->   the research-note PDF.
+> - **Phase 5 (multi-agent system) is built and measured.** The LangGraph supervisor, all six agents,
+>   coverage abstention by code, the audit trail and replay, the earnings-call diff and the research-note PDF
+>   run end to end on real data ([Phase 5 results](#phase-5-results)). On the main eval set it answered 25 of
+>   25 answerable questions: 15 correct, 3 partial, 7 incorrect.
 
 ## What works today
 
@@ -122,7 +121,7 @@ claim can't be verified. The full design is in [CLAUDE.md](CLAUDE.md).
   (read-only text-to-SQL plus the ratio engine), a Research Agent (retrieval with page citations) and a
   Model Agent (the Phase 4 engines). A Writer drafts the answer and a code Verifier checks it. Every answer
   is stored with everything needed to replay it.
-- **270 tests** on synthetic PDFs and data.
+- **274 tests** on synthetic PDFs and data.
 
 ## Phase 2 results
 
@@ -685,7 +684,27 @@ machine-written document questions and 15 SQL questions):
 - **Model routing.** The local `qwen3:4b` handles only the router fallback. Text-to-SQL uses Gemini (0.88
   lenient dev accuracy, against 0.30 for base Qwen3-4B), then Groq. The Writer uses Gemini, then Groq, then
   local. Every call's latency and cache use is logged. Cost is ₹0 (free tiers).
-- **Not done yet:** Langfuse tracing (Phase 6), the earnings-call diff, and the research-note PDF.
+- **Not done yet:** Langfuse tracing (Phase 6).
+
+### Features
+
+- **Earnings-call diff** (`finsight/analysis/call_diff.py`; the Model Agent's `call_diff` tool). Ask, for
+  example, "What changed in Infosys's earnings call compared with the previous quarter?". It compares a call with
+  the one before, using no LLM:
+  - guidance ranges on both calls, matched by metric, basis and year (from the checked `guidance_items`), each
+    marked revised, unchanged or new, with pages and quotes;
+  - management tone: the share of positive and negative sentences from the Phase 3 sentiment model;
+  - the management passages with the least similar counterpart in the other call, ranked rather than thresholded.
+
+  On real data it finds Infosys's Q2 FY2027 cut in FY2027 growth guidance from 1.5–3% to 1–2% (pages 3 and 5), and
+  that its margin and tax-rate guidance were unchanged. Only companies with transcripts get a diff (§4).
+- **Research-note PDF** (`scripts/research_note.py SYMBOL`, written to `data/notes/`). Every figure comes from
+  code: the ratio-engine table, share price against NIFTY IT, the results event study, governance red flags, and,
+  for the 5 companies with documents, the guidance track record and the latest call diff.
+  - The only LLM text is the summary. It is an ordinary FinSight answer: verified, stored in `answer_audit` and
+    replayable.
+  - When the system abstains, the note says so instead of showing a summary.
+  - Layout uses PyMuPDF's HTML Story, so no new dependency was needed.
 
 ## Setup (Windows)
 
@@ -733,6 +752,8 @@ finsight/rag/                page reading, chunking, store, retrieval ladder, ci
 finsight/llm.py              one cached, structured client for Ollama, Gemini and Groq
 finsight/agents/             Phase 5: planner, quant, research, model, verifier, writer, graph (LangGraph)
 finsight/audit/trail.py      answer audit trail and replay
+finsight/analysis/call_diff.py  earnings-call diff (guidance revisions, tone, least-matched passages)
+finsight/report/note.py      research-note PDF (scripts/research_note.py)
 eval/                        questions.csv (Deepak), validator, run_eval.py, run_agent_eval.py, results/
 scripts/                     check_setup, load_companies, fetch_prices, ask (question / --replay ID)
 tests/                       pytest (uses a throwaway finsight_test DB)

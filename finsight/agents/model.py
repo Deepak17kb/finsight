@@ -196,15 +196,62 @@ def report_change_evidence(conn: Connection, symbols: list[str], as_of: date | N
     return out
 
 
+# --------------------------------------------------------------------------------------------- call diff --
+def call_diff_evidence(conn: Connection, symbols: list[str], as_of: date | None, question: str = "") -> list[Evidence]:
+    import re
+
+    from finsight.analysis.call_diff import compare_calls
+
+    m = re.search(r"\bQ([1-4])\s*FY\s?'?(20\d{2}|\d{2})\b", question, re.I)
+    fy, fq = (int(m.group(2)) if len(m.group(2)) == 4 else 2000 + int(m.group(2)), int(m.group(1))) if m else (None, None)
+    syms = symbols or [s for (s,) in conn.execute(text("SELECT symbol FROM companies WHERE doc_coverage ORDER BY 1"))]
+    out = []
+    for s in syms:
+        r = compare_calls(conn, s, fiscal_year=fy, fiscal_quarter=fq, as_of=as_of)
+        if r is None:
+            out.append(_ev("call_diff", [s], f"earnings-call changes, {s}", f"{s}: no earlier call to compare with.",
+                           "FinSight earnings-call diff"))
+            continue
+        lines = [f"{s}: the {r['call']} earnings call ({r['path']}, public {r['published']}) compared with the "
+                 f"{r['previous']} call ({r['previous_path']})."]
+        if r["guidance"]:
+            lines.append("Guidance stated on the call (checked against its quote):")
+            for g in r["guidance"]:
+                was = f"; on the {r['previous']} call: {g['before']} (page {g['before_page']})" if "before" in g else ""
+                lines.append(f"- {g['metric']} ({g['basis']}) for FY{g['target_fy']}: {g['now']} (page {g['page']}){was}; "
+                             f"{g['change']}. Quote: \"{g['quote']}\"")
+        else:
+            lines.append("No range guidance was extracted from this call.")
+        tn, tp = r["tone"]["call"], r["tone"]["previous"]
+        if tn and tp:
+            lines.append(f"Tone (sentiment model over management sentences): positive {tn['positive'] * 100:.1f}% and "
+                         f"negative {tn['negative'] * 100:.1f}% of {tn['sentences']} sentences, against positive "
+                         f"{tp['positive'] * 100:.1f}% and negative {tp['negative'] * 100:.1f}% of {tp['sentences']} on the "
+                         f"{r['previous']} call.")
+        for x in r.get("new_topics", []):
+            lines.append(f"- Passage with the least counterpart in the {r['previous']} call (page {x['page']}, "
+                         f"{', '.join(x['speakers'])}): \"{x['text'][:260]}\"")
+        for x in r.get("dropped_topics", []):
+            lines.append(f"- {r['previous']} passage with the least counterpart now (page {x['page']} of "
+                         f"{r['previous_path']}): \"{x['text'][:200]}\"")
+        head = ("Earnings-call diff: guidance ranges compared call to call, management tone from FinSight's sentiment "
+                "model (macro F1 0.75 in cross-validation), and the management passages least like anything in the "
+                "other call (ranked by embedding similarity; least similar is not proof that a topic is new).")
+        out.append(_ev("call_diff", [s], f"earnings-call changes, {s}", head + "\n" + "\n".join(lines),
+                       f"FinSight earnings-call diff (finsight/analysis/call_diff.py) over {r['path']}"))
+    return out
+
+
 ENGINES = {"red_flags": red_flags_evidence, "results_reaction": results_reaction_evidence,
            "credibility": credibility_evidence, "evasiveness": evasiveness_evidence,
-           "report_change": report_change_evidence}
+           "report_change": report_change_evidence, "call_diff": call_diff_evidence}
 
 
 def model_tool(conn: Connection, task: Task, as_of: date | None) -> tuple[list[Evidence], ToolCall, list[LLMCall]]:
     t0 = time.time()
     try:
-        ev = ENGINES[task.tool](conn, task.symbols, as_of)
+        ev = (call_diff_evidence(conn, task.symbols, as_of, task.question) if task.tool == "call_diff"
+              else ENGINES[task.tool](conn, task.symbols, as_of))
     except Exception as e:                       # recorded; the answer goes on without this tool
         return [], ToolCall(agent="model", tool=task.tool, input={"symbols": task.symbols, "as_of": str(as_of)}, ok=False,
                             seconds=round(time.time() - t0, 2), error=f"{type(e).__name__}: {str(e)[:300]}"), []

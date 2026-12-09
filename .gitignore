@@ -22,7 +22,8 @@ data/cache/
 data/pdfs/
 data/xbrl/
 data/xbrl_governance/
-models/
+# trained weights: the root folder only (finsight/models/ is code and is tracked)
+/models/
 *.log
 
 # OS / editors

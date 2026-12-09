@@ -230,6 +230,32 @@ def test_refusals_without_writer(conn, fakes):
     assert f.status == "refused" and f.refusal_reason == "no_documents" and f.attempts == 0
 
 
+def test_call_diff_routing(conn):
+    q = "What changed in Infosys's earnings call compared with the previous quarter?"
+    assert "call_diff" in pl.detect_intents(q)
+    p, _ = pl.plan(conn, q, use_llm=False)
+    assert ("model", "call_diff") in [(t.agent, t.tool) for t in p.tasks]
+    p, _ = pl.plan(conn, "What changed on Wipro's call versus the last call?", use_llm=False)
+    assert p.refusal is not None and p.refusal.reason == "no_documents"           # built from transcripts
+
+
+def test_call_diff_guidance_changes(conn):
+    from finsight.analysis.call_diff import guidance_changes
+
+    conn.execute(text("""INSERT INTO documents (doc_id, symbol, doc_type, fiscal_year, fiscal_quarter, path, sha256,
+                         chunker_version, is_current, known_at, n_pages, known_at_basis)
+                         VALUES (-1, 'INFY', 'concall_transcript', 2027, 1, 'x1.pdf', 'a', 3, true, '2026-07-20', 1, 't'),
+                                (-2, 'INFY', 'concall_transcript', 2027, 2, 'x2.pdf', 'b', 3, true, '2026-10-20', 1, 't')"""))
+    conn.execute(text("""INSERT INTO guidance_items (doc_id, symbol, kind, metric, basis, target_fy, low, high, page, quote,
+                         known_at, extractor) VALUES
+        (-1, 'INFY', 'guidance', 'revenue_growth_cc', 'reported', 2027, 1.5, 3, 5, 'q1 quote', '2026-07-20', 't'),
+        (-2, 'INFY', 'guidance', 'revenue_growth_cc', 'reported', 2027, 1, 2, 3, 'q2 quote', '2026-10-20', 't'),
+        (-2, 'INFY', 'guidance', 'operating_margin', 'reported', 2027, 20, 22, 3, 'margin', '2026-10-20', 't')"""))
+    got = {g["metric"]: g for g in guidance_changes(conn, -2, -1)}
+    assert got["revenue_growth_cc"]["change"] == "revised" and got["revenue_growth_cc"]["before"] == "1.5% to 3%"
+    assert got["revenue_growth_cc"]["now"] == "1% to 2%" and got["operating_margin"]["change"] == "new on this call"
+
+
 def test_earnings_call_is_not_a_figure_cue():
     assert "financials" not in pl.detect_intents("What did Wipro management say on its Q2 FY2027 earnings call?")
     assert "financials" in pl.detect_intents("What were TCS's earnings in FY2026?")
