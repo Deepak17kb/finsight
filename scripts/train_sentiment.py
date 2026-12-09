@@ -5,10 +5,11 @@ Claude, not by a person (Deepak waived rule 1 on 2026-12-06), so scores measure 
 Evaluation: nested cross-validation grouped by source document (no document in both train and test);
 learning rate and epochs are chosen by inner folds only.
 Baselines: majority class, TF-IDF + logistic regression (its C also chosen by inner folds).
-The final model is trained on all 300 and saved to models/sentiment/.
+The final model is trained on all of them and saved to models/sentiment/.
+2026-12-09: sentences on eval-set pages were removed (rule 5; 300 -> 297 and 150 -> 149), see README.
 
---extra adds data/labels/sentiment_extra_todo.csv (150 negative-focused sentences, also labelled by Claude) to TRAINING
-only. Test folds are always the original 300, so scores stay comparable with earlier runs; an extra sentence joins a
+--extra adds data/labels/sentiment_extra_todo.csv (149 negative-focused sentences, also labelled by Claude) to TRAINING
+only. Test folds are always the original set (now 297), so scores stay comparable with earlier runs; an extra sentence joins a
 training fold only when its source document is not in that fold's test part (outer and inner folds alike).
 
 Usage: .venv\\Scripts\\python.exe scripts\\train_sentiment.py [--no-final | --final-only] [--extra]
@@ -170,7 +171,7 @@ def main() -> int:
     a = ap.parse_args()
     texts, y, groups = load()
     extra = load("sentiment_extra_todo.csv") if a.extra else NO_EXTRA
-    assert not set(extra[0]) & set(texts), "extra sentences must not repeat the scored 300"
+    assert not set(extra[0]) & set(texts), "extra sentences must not repeat the scored set"
     if a.final_only:
         res = {"date": str(date.today()), "final_model": train_final(texts, y, groups, extra)}
         (ROOT / "eval" / "results" / f"{date.today()}_sentiment_final{'_extra' if a.extra else ''}.json").write_text(
@@ -196,7 +197,7 @@ def main() -> int:
         print(f"fold {k + 1}/5 done: {chosen[-1]}", flush=True)
     res = {"date": str(date.today()),
            "commit": subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip(),
-           "labels": "300 sentences labelled by Claude (AI), not a person; scores = agreement with those labels",
+           "labels": f"{len(texts)} sentences labelled by Claude (AI), not a person; scores = agreement with those labels",
            "extra_training": (f"{len(extra[0])} negative-focused sentences (sentiment_extra_todo.csv, also Claude-labelled), "
                               "training folds only, never scored" if a.extra else None),
            "extra_class_counts": dict(zip(LABELS, map(int, np.bincount(extra[1], minlength=3)))) if a.extra else None,

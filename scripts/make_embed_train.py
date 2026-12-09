@@ -7,7 +7,8 @@ no reasoning trace, about 2x faster). No answer, figure or label is invented:
 the "label" is simply the passage the question was written from.
 
 Excluded, so training never touches what is measured (rule 5; checked again by a test):
-  - every page cited by eval/questions.csv and eval/questions_new.csv, and the pages either side;
+  - every page cited by an eval set (finsight/evalsets.py: questions.csv, questions_new.csv,
+    questions_set3.csv), and the pages either side;
   - every page of the development set (eval/dev/synthetic_questions.jsonl), used to choose epochs.
 
 Usage: .venv\\Scripts\\python.exe scripts\\make_embed_train.py [--n 1000]
@@ -17,7 +18,6 @@ Writes data/labels/embed_pairs.jsonl (appends; re-runs skip chunks already used)
 from __future__ import annotations
 
 import argparse
-import csv
 import json
 import random
 import re
@@ -40,14 +40,9 @@ SEED = 20261206
 
 def excluded_pages() -> set[tuple[str, int]]:
     """(source_file, page) pairs training may not use: eval pages +-1 and every dev-set page."""
-    out: set[tuple[str, int]] = set()
-    for f in ("questions.csv", "questions_new.csv"):
-        p = ROOT / "eval" / f
-        if p.exists():
-            for r in csv.DictReader(open(p, encoding="utf-8-sig")):
-                if r["page"].strip().isdigit():
-                    pg = int(r["page"])
-                    out |= {(r["source_file"], pg + d) for d in (-1, 0, 1)}
+    from finsight.evalsets import eval_pages
+
+    out: set[tuple[str, int]] = eval_pages(neighbours=1)
     dev = ROOT / "eval" / "dev" / "synthetic_questions.jsonl"
     for line in dev.read_text(encoding="utf-8").splitlines():
         r = json.loads(line)

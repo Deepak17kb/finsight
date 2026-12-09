@@ -7465,7 +7465,7 @@
    }
   ]
  },
- "hybrid+rerank@bge-reranker-finsight": {
+ "hybrid+rerank@bge-reranker-finsight-v1": {
   "config": "hybrid+rerank",
   "n": 150,
   "recall@1": 0.727,
@@ -8683,7 +8683,8 @@
    }
   ],
   "embed_model": "BAAI/bge-small-en-v1.5",
-  "rerank_model": "models/bge-reranker-finsight"
+  "rerank_model": "models/bge-reranker-finsight-v1",
+  "note": "first tuned reranker (2026-12-07, 1,000 pairs); retired 2026-12-09 because 10 pairs overlapped eval set 3"
  },
  "dense@bge-small-finsight": {
   "config": "dense",
@@ -12345,7 +12346,7 @@
   "embed_model": "models/bge-small-finsight",
   "rerank_model": "BAAI/bge-reranker-base"
  },
- "hybrid+rerank@bge-small-finsight@bge-reranker-finsight": {
+ "hybrid+rerank@bge-small-finsight@bge-reranker-finsight-v1": {
   "config": "hybrid+rerank",
   "n": 150,
   "recall@1": 0.733,
@@ -13563,9 +13564,10 @@
    }
   ],
   "embed_model": "models/bge-small-finsight",
-  "rerank_model": "models/bge-reranker-finsight"
+  "rerank_model": "models/bge-reranker-finsight-v1",
+  "note": "first tuned reranker (2026-12-07, 1,000 pairs); retired 2026-12-09 because 10 pairs overlapped eval set 3"
  },
- "negatives_top_score@bge-reranker-finsight": [
+ "negatives_top_score@bge-reranker-finsight-v1": [
   0.003,
   0.0,
   0.0095,
@@ -13717,7 +13719,7 @@
   0.0015,
   0.0029
  ],
- "hybrid+rerank+rewrite@bge-reranker-finsight": {
+ "hybrid+rerank+rewrite@bge-reranker-finsight-v1": {
   "config": "hybrid+rerank+rewrite",
   "n": 150,
   "recall@1": 0.727,
@@ -14935,9 +14937,10 @@
    }
   ],
   "embed_model": "BAAI/bge-small-en-v1.5",
-  "rerank_model": "models/bge-reranker-finsight"
+  "rerank_model": "models/bge-reranker-finsight-v1",
+  "note": "first tuned reranker (2026-12-07, 1,000 pairs); retired 2026-12-09 because 10 pairs overlapped eval set 3"
  },
- "hybrid+rerank+rewrite+corrective@bge-reranker-finsight": {
+ "hybrid+rerank+rewrite+corrective@bge-reranker-finsight-v1": {
   "config": "hybrid+rerank+rewrite+corrective",
   "n": 150,
   "recall@1": 0.727,
@@ -16155,6 +16158,7 @@
    }
   ],
   "embed_model": "BAAI/bge-small-en-v1.5",
-  "rerank_model": "models/bge-reranker-finsight"
+  "rerank_model": "models/bge-reranker-finsight-v1",
+  "note": "first tuned reranker (2026-12-07, 1,000 pairs); retired 2026-12-09 because 10 pairs overlapped eval set 3"
  }
 }

@@ -156,20 +156,20 @@ def test_dev_set_never_overlaps_the_eval_set():
 
 
 def test_sentiment_candidates_never_come_from_eval_pages():
-    """Labelled sentences are training data; they must not share a page with either eval set (rule 5)."""
+    """Labelled sentences are training data; they must not share a page with any eval set (rule 5)."""
     import csv
+
+    from finsight.evalsets import EVAL_FILES, eval_pages
 
     todo = ROOT / "data" / "labels" / "sentiment_todo.csv"
     if not todo.exists():
         pytest.skip("no sentiment candidates yet")
-    banned = set()
-    for f in ("questions.csv", "questions_new.csv"):
-        p = ROOT / "eval" / f
-        if p.exists():
-            banned |= {(r["source_file"], int(r["page"])) for r in csv.DictReader(open(p, encoding="utf-8"))
-                       if r["page"].strip().isdigit()}
-    rows = list(csv.DictReader(open(todo, encoding="utf-8")))
-    assert rows and not [r for r in rows if (r["source_file"], int(r["page"])) in banned]
+    assert len(EVAL_FILES) >= 3 and all(f.exists() for f in EVAL_FILES)
+    banned = eval_pages()
+    for f in (todo, ROOT / "data" / "labels" / "sentiment_extra_todo.csv"):
+        if f.exists():
+            rows = list(csv.DictReader(open(f, encoding="utf-8")))
+            assert rows and not [r for r in rows if (r["source_file"], int(r["page"])) in banned], f.name
 
 
 def test_embedder_training_pairs_avoid_eval_and_dev_pages():
@@ -189,6 +189,24 @@ def test_embedder_training_pairs_avoid_eval_and_dev_pages():
            for x in (ROOT / "eval" / "dev" / "synthetic_questions.jsonl").read_text(encoding="utf-8").splitlines()}
     assert not [p for p in pairs if p["question"].strip().lower() in dev]
     assert len({p["chunk_id"] for p in pairs}) == len(pairs)          # no chunk used twice (resume safety)
+
+
+def test_reranker_negatives_skip_gold_eval_and_dev_pages():
+    """A passage shown in training, even as a hard negative, is training data: eval pages (+-1) are never used (rule 5)."""
+    from types import SimpleNamespace
+
+    spec2 = importlib.util.spec_from_file_location("train_reranker", ROOT / "scripts" / "train_reranker.py")
+    mod = importlib.util.module_from_spec(spec2)
+    spec2.loader.exec_module(mod)
+    banned = mod.excluded_pages()
+    assert ("HCLTECH/FY2026_annual_report.pdf", 116) in banned        # eval set 3, H001
+    assert ("HCLTECH/FY2026_annual_report.pdf", 117) in banned        # its neighbour
+    q = {"source_file": "TCS/FY2026_annual_report.pdf", "page": 10}
+    hits = [SimpleNamespace(path="data/pdfs/TCS/FY2026_annual_report.pdf", page=10),       # gold
+            SimpleNamespace(path="data/pdfs/HCLTECH/FY2026_annual_report.pdf", page=116),  # eval page
+            SimpleNamespace(path="data/pdfs\\HCLTECH\\FY2026_annual_report.pdf", page=117),  # eval neighbour, Windows path
+            SimpleNamespace(path="data/pdfs/TCS/FY2026_annual_report.pdf", page=400)]      # usable
+    assert [(h.path, h.page) for h in mod.usable_negatives(hits, q, banned)] == [("data/pdfs/TCS/FY2026_annual_report.pdf", 400)]
 
 
 def test_embedder_pairs_resume_after_interrupted_write(tmp_path):

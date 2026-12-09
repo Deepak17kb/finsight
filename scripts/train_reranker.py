@@ -2,7 +2,7 @@
 
 Training data: data/labels/embed_pairs.jsonl (synthetic questions; eval and dev pages excluded, tested).
 For each question the current `hybrid` search (dense + BM25) of its company gives candidates; 3 that are
-NOT on the gold page become hard negatives, the source passage is the positive. Loss: softmax cross-entropy
+NOT on the gold page (nor on any eval or dev page) become hard negatives, the source passage is the positive. Loss: softmax cross-entropy
 over the group (positive first), i.e. the reranker learns to put the right passage above near-misses.
 LoRA (r=16) keeps memory low enough for the 6 GB laptop GPU; the adapter is merged before saving.
 
@@ -36,6 +36,7 @@ from finsight.db import get_engine  # noqa: E402
 from finsight.rag.embed import passage_text  # noqa: E402
 from finsight.rag.pipeline import CONFIGS, run  # noqa: E402
 from finsight.rag.rerank import BASE_RERANK_MODEL  # noqa: E402
+from make_embed_train import excluded_pages  # noqa: E402
 from train_embedder import dev_questions, heldout_questions  # noqa: E402
 
 OUT = ROOT / "models" / "bge-reranker-finsight"
@@ -49,6 +50,13 @@ def candidates(conn, q: dict, k: int) -> list:
 
 def is_gold(h, q: dict) -> bool:
     return h.path == "data/pdfs/" + q["source_file"] and h.page == q["page"]
+
+
+def usable_negatives(hits: list, q: dict, banned: set[tuple[str, int]]) -> list:
+    """Hard negatives for one training question: not the gold page, and never an eval or dev page (+-1 for eval),
+    because a passage shown in training, even as a negative, is training data (rule 5)."""
+    return [h for h in hits if not is_gold(h, q)
+            and (h.path.replace("\\", "/").split("data/pdfs/", 1)[-1], h.page) not in banned]
 
 
 @torch.no_grad()
@@ -104,6 +112,7 @@ def main() -> int:
     torch.manual_seed(HP["seed"])
     pairs = [json.loads(x) for x in (ROOT / "data" / "labels" / "embed_pairs.jsonl").read_text(encoding="utf-8").splitlines()]
     dev_q, held_q = dev_questions(), heldout_questions()
+    banned = excluded_pages()
     groups = []
     with get_engine().connect() as conn:
         from sqlalchemy import text
@@ -112,7 +121,7 @@ def main() -> int:
         for p in pairs:
             if p["chunk_id"] not in pos:
                 continue
-            negs = [h for h in candidates(conn, p, HP["neg_pool"]) if not is_gold(h, p)]
+            negs = usable_negatives(candidates(conn, p, HP["neg_pool"]), p, banned)
             if len(negs) >= HP["negatives"]:
                 groups.append((p["question"], [pos[p["chunk_id"]]] +
                                [passage_text(h.context, h.text) for h in rng.sample(negs, HP["negatives"])]))

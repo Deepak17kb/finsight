@@ -25,10 +25,10 @@ from pathlib import Path
 from sqlalchemy import text
 
 from finsight.db import get_engine
+from finsight.evalsets import eval_pages as _eval_pages
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "labels" / "sentiment_todo.csv"
-EVAL_FILES = [ROOT / "eval" / "questions.csv", ROOT / "eval" / "questions_new.csv"]
 COLUMNS = ["id", "symbol", "doc_type", "fiscal_year", "fiscal_quarter", "source_file", "page", "speaker_role",
            "sentence", "label", "notes"]
 # Sentences that say something about the business (direction, outlook, performance).
@@ -43,13 +43,7 @@ SPLIT = re.compile(r"(?<=[.!?])\s+(?=[A-Z])")
 
 
 def eval_pages() -> set[tuple[str, int]]:
-    pages = set()
-    for f in EVAL_FILES:
-        if f.exists():
-            for r in csv.DictReader(open(f, encoding="utf-8-sig")):
-                if r["page"].strip().isdigit():
-                    pages.add((r["source_file"].replace("\\", "/"), int(r["page"])))
-    return pages
+    return _eval_pages(neighbours=0)
 
 
 def rel(path: str) -> str:
