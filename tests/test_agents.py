@@ -92,7 +92,7 @@ def test_speculative_and_future_questions_are_refused_before_any_tool(conn, monk
 
 def test_as_of_uses_point_in_time_tools_not_todays_views(conn):
     p, _ = pl.plan(conn, "What was Infosys's net profit in FY2025?", as_of=date(2025, 6, 30), use_llm=False)
-    assert [(t.agent, t.tool) for t in p.tasks] == [("quant", "ratios")]
+    assert [(t.agent, t.tool) for t in p.tasks] == [("quant", "ratios"), ("research", "rag")]   # no SQL on today's views
 
 
 def test_llm_router_only_when_no_cue(conn, monkeypatch):
@@ -101,7 +101,17 @@ def test_llm_router_only_when_no_cue(conn, monkeypatch):
     pl.plan(conn, "What was TCS's revenue in FY2026?")
     assert not called
     p, _ = pl.plan(conn, "Tell me about Coforge")
-    assert called and p.router == "rules+llm" and p.intents == ["financials"]
+    assert called and p.router == "rules+llm" and p.intents == ["financials"]          # no documents for Coforge
+    monkeypatch.setattr(pl, "llm_intents", lambda q: (["red_flags", "ratios"], None))
+    p, _ = pl.plan(conn, "Tell me about Infosys")
+    assert p.intents == ["ratios", "documents"]         # engines only from explicit cues; documents for covered
+
+
+def test_figure_questions_about_covered_companies_also_search_documents(conn):
+    p, _ = pl.plan(conn, "What was TCS's revenue in FY2026?", use_llm=False)
+    assert [(t.agent, t.tool) for t in p.tasks] == [("quant", "sql"), ("research", "rag")] and not p.abstentions
+    p, _ = pl.plan(conn, "What was Wipro's revenue in FY2026?", use_llm=False)
+    assert [(t.agent, t.tool) for t in p.tasks] == [("quant", "sql")] and not p.abstentions
 
 
 # ----------------------------------------------------------------------------------------------- verifier --
