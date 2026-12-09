@@ -466,7 +466,9 @@ For each phase: short plan → implement → `pytest` → run on real data → u
     FY2026 33,097, so FCF fell 4.20%. The draft holds the corrected answer, marked "NEEDS DEEPAK".
   - **H017** (Paytm emissions): the BRSR boundary changed (FY2026 = OCL + PPSL; FY2025 = OCL standalone, p.90).
     Caveat added to the answer, marked "NEEDS DEEPAK". H009: extra drivers not in the document were dropped.
-  - Open question: H008, where p.21 says merchant GMV grew 27% (period unstated) vs 26% for FY2026 on p.13.
+  - H008: only 26% is accepted. The 27% on p.21 is Q4 FY26 growth (Q4 call p.8).
+  - **Deepak signed off H005, H017, H009 and the also_accepted readings of H001/H013/H016 (2026-12-09).**
+    Still open: the overlap decision below.
   - **Rule 5 overlap:** 10 of the 1,000 embedder/reranker training pairs sit on these pages (±1), and so do 4 of the
     450 sentiment sentences (exact page). Rows are marked "TRAINING OVERLAP" in `notes`. Do not score this set until
     Deepak decides: retrain without those items (Claude's recommendation; the tuned reranker is the default), or
