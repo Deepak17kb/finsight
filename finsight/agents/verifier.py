@@ -6,22 +6,28 @@ Checks, per sentence:
   cites (or in the question, or is the result of a calculation that code did on figures from cited evidence);
 - a sentence about what management said, guided or expects cites a document page or a document-based engine;
 - no such sentence is about a company without documents (``companies.doc_coverage``), whatever it cites.
+- v2 (finsight/agents/claim_checks.py): the words around a figure must not contradict the evidence: direction
+  words against "from A to B" and against computed changes, the metric a figure is given as against the line it
+  sits on in the evidence, and percentage against amount.
 The answer as a whole must cite something. Any failure sends the draft back to the Writer with the problems named.
 
-Known limit (README): a figure is matched by value, not by the line it belongs to, so a correct number attached to
-the wrong label can pass. Labels, units and periods are left to the Writer's instructions.
+Known limit (README): a figure taken from the wrong line whose label is copied correctly still passes, and periods
+are not checked. ``FINSIGHT_VERIFIER=v1`` switches the v2 checks off (for A/B runs).
 """
 
 from __future__ import annotations
 
+import os
 import re
 
+from finsight.agents.claim_checks import direction_problems, label_and_unit_problems
 from finsight.agents.planner import detect_companies
 from finsight.agents.schemas import Draft, Evidence, Verdict
 from finsight.rag.answer import compute
 from finsight.rag.figures import figure_set, figures, found
 
-VERIFIER_VERSION = "verifier-v1"
+V2 = os.getenv("FINSIGHT_VERIFIER", "v2").lower() != "v1"
+VERIFIER_VERSION = "verifier-v2" if V2 else "verifier-v1"
 CITE = re.compile(r"\[((?:[QRM]\d+)(?:\s*[,;]\s*[QRM]\d+)*)\]")
 CALC = re.compile(r"\{(\w+)\}")
 COMMENTARY = re.compile(
@@ -48,7 +54,7 @@ def cited_ids(text: str) -> list[str]:
     return list(dict.fromkeys(i for g in CITE.findall(text) for i in re.split(r"\s*[,;]\s*", g)))
 
 
-def verify(draft: Draft, evidence: list[Evidence], *, question: str, no_docs: set[str]) -> Verdict:
+def verify(draft: Draft, evidence: list[Evidence], *, question: str, no_docs: set[str]) -> Verdict:  # noqa: C901
     """``no_docs``: every company without documents (not only those named in the question)."""
     problems: list[str] = []
     by_id = {e.id: e for e in evidence}
@@ -88,6 +94,10 @@ def verify(draft: Draft, evidence: list[Evidence], *, question: str, no_docs: se
             for f in figs:
                 if not found(f, here, strict=False):
                     problems.append(f"figure {f.value} in sentence {n} is not in the evidence it cites ({', '.join(ids)})")
+            if V2:
+                problems += label_and_unit_problems(plain, n, [by_id[i] for i in ids], question)
+        if V2:
+            problems += direction_problems(CITE.sub(" ", s), n, values)
         if COMMENTARY.search(plain) and not INABILITY.search(plain):
             named = set(detect_companies(plain))
             bad = sorted(named & no_docs)

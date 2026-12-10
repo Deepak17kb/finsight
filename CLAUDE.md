@@ -540,3 +540,19 @@ For each phase: short plan → implement → `pytest` → run on real data → u
   - Ops: the Postgres container does not restart with Docker Desktop. Run `docker start finsight-postgres`; the
     update script does this itself.
   - 300 tests pass.
+- 2026-12-11 (**Verifier v2, built and checked on development data; set-3 A/B not run yet**):
+  - `finsight/agents/claim_checks.py` (wired into `verifier.py`; `FINSIGHT_VERIFIER=v1` switches it off):
+    direction words against "from A to B" and against computed changes; the metric a figure is given as against
+    its evidence line or table column header (SQL results use their column headers); percentage against amount.
+    Each check fires only on a clear contradiction. `figures.figure_spans` gives figure positions.
+  - Development checks (no eval data): replay over 75 stored non-eval drafts: 0 new rejections. Planted errors
+    in drafts both versions accept: label 14/23 caught (v1 0/23); direction 0/2 and unit 0/1 (too few to judge).
+    Live dev run, v1 vs v2 at the same commit: identical answers on all 30 questions
+    (`eval/results/2026-12-11_agents_dev{,_verifier-v1}.json`).
+  - Not caught, by design: a figure from the wrong row with its label copied correctly (Q023 kind); periods.
+  - Dev document questions answered fell from 14/15 (2026-12-09) to 12/15 under BOTH verifiers: something else
+    changed since (reranker v2, writer v3 or new data). Not investigated yet.
+  - `run_agent_eval.py` adds `_verifier-v1` to the file name for v1 runs.
+  - 314 tests pass.
+  - **Next:** set-3 A/B, once each: `FINSIGHT_VERIFIER=v1 .venv\Scripts\python.exe eval\run_agent_eval.py --set set3`,
+    then the same without the variable. Then README section + ADR-013.

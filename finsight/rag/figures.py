@@ -54,6 +54,28 @@ def figures(text: str, keep_years: bool = False) -> list[Figure]:
     return out
 
 
+@dataclass(frozen=True)
+class Span:
+    figure: Figure
+    start: int
+    end: int
+    percent: bool           # written with %, per cent, pp or bps
+    negative: bool          # written with a minus sign or in brackets
+
+
+def figure_spans(text: str) -> list[Span]:
+    """figures() with positions in ``text`` (the Verifier needs the words around each figure). Bare years skipped."""
+    blanked = _NOT_FIGURES.sub(lambda m: " " * len(m.group()), text)
+    out = []
+    for m in _FIG.finditer(blanked):
+        num = m.group("num")
+        marked = bool(m.group("pre") or m.group("pre2") or m.group("post") or "." in num or "," in num)
+        if not marked and re.fullmatch(r"(?:19|20)\d{2}", num):
+            continue
+        out.append(Span(Figure(_norm(num), marked), m.start(), m.end(), bool(m.group("post")), bool(m.group("sign"))))
+    return out
+
+
 def figure_set(text: str) -> tuple[set[Decimal], set[Decimal]]:
     """(all values, values that appear with a mark) in a passage, for matching."""
     f = figures(text, keep_years=True)

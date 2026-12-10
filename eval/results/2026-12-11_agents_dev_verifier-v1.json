@@ -1,0 +1,833 @@
+{
+  "kind": "agents",
+  "set": "dev",
+  "date": "2026-12-11",
+  "git_commit": "b699c9d",
+  "versions": {
+    "router_prompt": "router-v2",
+    "writer_prompt": "writer-v3",
+    "verifier": "verifier-v1",
+    "rag_config": "hybrid+rerank",
+    "chunker": "3",
+    "embed_model": "BAAI/bge-small-en-v1.5",
+    "rerank_model": "models/bge-reranker-finsight",
+    "evasiveness_rules": 2,
+    "credibility_checks": 2,
+    "governance_rules": [
+      "auditor_exits",
+      "modified_opinion",
+      "auditor_firm_change",
+      "promoter_encumbrance",
+      "promoter_stake_drop",
+      "exchange_queries",
+      "board_compliance",
+      "filing_errors",
+      "related_party"
+    ],
+    "git": "b699c9d+dirty"
+  },
+  "judge": "groq (eval/run_answers.py judge)",
+  "metrics": {
+    "n": 30,
+    "median_seconds": 0.3,
+    "mean_drafts": 1.033,
+    "verifier_rejections": 1,
+    "doc_answered": "12/15",
+    "doc_gold_page_cited": "12/15",
+    "doc_gold_doc_cited": "12/15",
+    "sql_answered": "14/15",
+    "sql_figures_ok": "14/15",
+    "refusals": {
+      "not_in_data": 4
+    }
+  },
+  "per_question": [
+    {
+      "id": "D083",
+      "question": "Does the Board of Directors of Tata Consultancy Services recommend any Ordinary Resolutions for approval of the Members in the FY2025 annual report?",
+      "answer_id": 169,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "The Board of Directors recommends Ordinary Resolutions as set out in Item Nos. 6 to 10 of the Notice for approval of the Members [R1].",
+      "attempts": 1,
+      "seconds": 19.5,
+      "problems": [],
+      "cited": [
+        "data/pdfs/TCS/FY2025_annual_report.pdf#page=63"
+      ],
+      "tools": [
+        "quant:sql",
+        "research:rag"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "dev_doc",
+      "gold": "data/pdfs/TCS/FY2025_annual_report.pdf#page=63",
+      "page_cited": true,
+      "doc_cited": true
+    },
+    {
+      "id": "D039",
+      "question": "How does the company's current capital allocation strategy address the issue of lender appetite for additional top-up loans during the fiscal quarter ending March 2026, and what percentage of available capital is being disbursed according to the speaker's statement?",
+      "answer_id": 170,
+      "status": "refused",
+      "refusal_reason": "not_in_data",
+      "answer": "The provided evidence does not contain information on how the company's capital allocation strategy addresses the issue of lender appetite for additional top-up loans during the fiscal quarter ending March 2026.",
+      "attempts": 1,
+      "seconds": 2.34,
+      "problems": [],
+      "cited": [],
+      "tools": [
+        "research:rag"
+      ],
+      "llm": [
+        "writer:gemini"
+      ],
+      "kind": "dev_doc",
+      "gold": "data/pdfs/PAYTM/FY2026_Q1_concall_transcript.pdf#page=8",
+      "page_cited": false,
+      "doc_cited": false
+    },
+    {
+      "id": "D102",
+      "question": "What audit procedures did the financial analyst review to assess the valuation of employee stock options under the ESOP scheme for the fiscal year 2025 report?",
+      "answer_id": 171,
+      "status": "refused",
+      "refusal_reason": "not_in_data",
+      "answer": "The provided evidence contains information on the auditor's procedures for the valuation of Employee Stock Option Plans [R4], but does not mention any financial analyst reviewing those audit procedures.",
+      "attempts": 1,
+      "seconds": 2.4,
+      "problems": [],
+      "cited": [],
+      "tools": [
+        "quant:sql",
+        "research:rag"
+      ],
+      "llm": [
+        "router:ollama",
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "dev_doc",
+      "gold": "data/pdfs/PERSISTENT/FY2025_annual_report.pdf#page=362",
+      "page_cited": false,
+      "doc_cited": false
+    },
+    {
+      "id": "D013",
+      "question": "How does Infosys plan to address the productization of AI initiatives across different industries, particularly focusing on agentification strategies for financial services and energy utilities in the fiscal year 2026 Q3 earnings period?",
+      "answer_id": 172,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "Infosys has built Topaz Fabric, an agent services suite of purpose-built agents designed to work with various native AI company interfaces and support multiple horizontal and vertical functions for clients [R1, R3]. The company is also integrating, implementing, and expanding agents from other companies [R1]. Additionally, Infosys has built four small language models and creates AI wrappers or orchestration modules within Topaz to enable clients to switch between foundation models and agents [R1]. In financial services and energy utilities, Infosys sees good traction in large deals and discretionary projects, and expects acceleration in energy utilities and resources [R3, R6].",
+      "attempts": 1,
+      "seconds": 0.54,
+      "problems": [],
+      "cited": [
+        "data/pdfs/INFY/FY2026_Q3_concall_transcript.pdf#page=20",
+        "data/pdfs/INFY/FY2026_Q3_concall_transcript.pdf#page=3",
+        "data/pdfs/INFY/FY2026_Q3_concall_transcript.pdf#page=10"
+      ],
+      "tools": [
+        "quant:sql",
+        "research:rag"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "dev_doc",
+      "gold": "data/pdfs/INFY/FY2026_Q3_concall_transcript.pdf#page=20",
+      "page_cited": true,
+      "doc_cited": true
+    },
+    {
+      "id": "D019",
+      "question": "How did Persistent Systems' S&P Global ESG score change in Q3 FY2026 compared to the previous year's score?",
+      "answer_id": 173,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "In Q3 FY2026, Persistent Systems' S&P Global ESG score improved to 86, which was a step up from last year's score of 85 [R1].",
+      "attempts": 1,
+      "seconds": 0.64,
+      "problems": [],
+      "cited": [
+        "data/pdfs/PERSISTENT/FY2026_Q3_concall_transcript.pdf#page=8"
+      ],
+      "tools": [
+        "quant:sql",
+        "quant:ratios",
+        "research:rag"
+      ],
+      "llm": [
+        "router:ollama",
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "dev_doc",
+      "gold": "data/pdfs/PERSISTENT/FY2026_Q3_concall_transcript.pdf#page=8",
+      "page_cited": true,
+      "doc_cited": true
+    },
+    {
+      "id": "D138",
+      "question": "What is the total net financial assets in Indian rupees for Infosys as reported in their FY2026 annual report?",
+      "answer_id": 174,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "As reported in Infosys' FY2026 annual report, the total net financial assets are 43,637 ₹ crore on a standalone basis [R1] and 50,691 ₹ crore on a consolidated basis [R5].",
+      "attempts": 1,
+      "seconds": 0.56,
+      "problems": [],
+      "cited": [
+        "data/pdfs/INFY/FY2026_annual_report.pdf#page=239",
+        "data/pdfs/INFY/FY2026_annual_report.pdf#page=317"
+      ],
+      "tools": [
+        "quant:sql",
+        "research:rag"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "dev_doc",
+      "gold": "data/pdfs/INFY/FY2026_annual_report.pdf#page=317",
+      "page_cited": true,
+      "doc_cited": true
+    },
+    {
+      "id": "D025",
+      "question": "How does Persistent Systems' AI strategy aim to improve engineering efficiency and business outcomes through specific technical and operational approaches?",
+      "answer_id": 175,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "Persistent Systems' AI strategy is anchored on three pillars: engineering hyper-productivity, business hyper-productivity, and enterprise data readiness, underpinned by responsible AI [R1]. Engineering hyper-productivity embeds AI across the software development lifecycle to help engineering teams deliver faster, improve code quality, and do more with less [R1]. Business hyper-productivity applies AI to automate and optimize business processes, workflows, and decision-making across enterprise functions to drive efficiency and faster outcomes [R1]. Enterprise data readiness prepares the enterprise data foundation with the right structure, governance, and accessibility so AI can deliver accurate, contextual, and trusted outcomes at scale [R1]. Additionally, the 3C Framework (Core, Context, and Coordination) provides the underlying architecture where Core governs access and policy, Context gives AI trusted enterprise knowledge, and Coordination connects people, agents, applications, and systems into an accountable execution model [R5].",
+      "attempts": 1,
+      "seconds": 0.53,
+      "problems": [],
+      "cited": [
+        "data/pdfs/PERSISTENT/FY2026_Q4_concall_transcript.pdf#page=10",
+        "data/pdfs/PERSISTENT/FY2026_annual_report.pdf#page=32"
+      ],
+      "tools": [
+        "research:rag"
+      ],
+      "llm": [
+        "writer:gemini"
+      ],
+      "kind": "dev_doc",
+      "gold": "data/pdfs/PERSISTENT/FY2026_Q4_concall_transcript.pdf#page=10",
+      "page_cited": true,
+      "doc_cited": true
+    },
+    {
+      "id": "D094",
+      "question": "How does Persistent Systems account for long service awards in their FY2025 financial statements according to the report?",
+      "answer_id": 176,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "The cost of providing benefits under the long service awards scheme is determined based on actuarial valuation performed by an independent actuary using the projected unit credit method at the reporting date [R1]. Remeasurements, comprising of actuarial gains and losses, are recognised in full in the consolidated statement of profit and loss [R1]. During the year ended March 31, 2025, the Group discontinued the policy of Long-Term Service Award to employees, writing back the accumulated provision amounting to ₹ 506.74 Million in the Statement of Profit and Loss, which was reduced from Employee Benefit Expenses [R5].",
+      "attempts": 1,
+      "seconds": 0.47,
+      "problems": [],
+      "cited": [
+        "data/pdfs/PERSISTENT/FY2025_annual_report.pdf#page=293",
+        "data/pdfs/PERSISTENT/FY2025_annual_report.pdf#page=355"
+      ],
+      "tools": [
+        "research:rag"
+      ],
+      "llm": [
+        "writer:gemini"
+      ],
+      "kind": "dev_doc",
+      "gold": "data/pdfs/PERSISTENT/FY2025_annual_report.pdf#page=293",
+      "page_cited": true,
+      "doc_cited": true
+    },
+    {
+      "id": "D150",
+      "question": "What was the total carrying value of financial assets for HCL Technologies in the fiscal year ending March 2025, and how does it compare to the total carrying value of financial liabilities for the same period?",
+      "answer_id": 177,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "For the year ended 31 March 2025, the total carrying value of consolidated financial assets for HCL Technologies was ₹61,080 crores, while the total carrying value of consolidated financial liabilities was ₹19,974 crores [R1].",
+      "attempts": 1,
+      "seconds": 0.55,
+      "problems": [],
+      "cited": [
+        "data/pdfs/HCLTECH/FY2025_annual_report.pdf#page=385"
+      ],
+      "tools": [
+        "quant:sql",
+        "research:rag"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "dev_doc",
+      "gold": "data/pdfs/HCLTECH/FY2025_annual_report.pdf#page=385",
+      "page_cited": true,
+      "doc_cited": true
+    },
+    {
+      "id": "D015",
+      "question": "What is the current bank partner's potential disbursement capacity for One 97 Communications in Q2 FY2026 according to the earnings call transcript?",
+      "answer_id": 178,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "According to the earnings call transcript for Q2 FY2026, management stated that the current bank partner has a lot of runway of potential disbursement [R1].",
+      "attempts": 1,
+      "seconds": 0.53,
+      "problems": [],
+      "cited": [
+        "data/pdfs/PAYTM/FY2026_Q2_concall_transcript.pdf#page=3"
+      ],
+      "tools": [
+        "research:rag"
+      ],
+      "llm": [
+        "writer:gemini"
+      ],
+      "kind": "dev_doc",
+      "gold": "data/pdfs/PAYTM/FY2026_Q2_concall_transcript.pdf#page=3",
+      "page_cited": true,
+      "doc_cited": true
+    },
+    {
+      "id": "D130",
+      "question": "What was the funded status of Infosys' defined benefit pension plan as of March 31, 2026, compared to the previous fiscal year?",
+      "answer_id": 179,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "As of March 31, 2026, the funded status of Infosys' standalone defined benefit pension plan was (70) ₹ crore compared to (50) ₹ crore as at March 31, 2025 [R1]. On a consolidated basis, the funded status of the defined benefit pension plan was (63) ₹ crore as of March 31, 2026, compared to (46) ₹ crore as at March 31, 2025 [R2].",
+      "attempts": 1,
+      "seconds": 0.52,
+      "problems": [],
+      "cited": [
+        "data/pdfs/INFY/FY2026_annual_report.pdf#page=258",
+        "data/pdfs/INFY/FY2026_annual_report.pdf#page=341"
+      ],
+      "tools": [
+        "research:rag"
+      ],
+      "llm": [
+        "writer:gemini"
+      ],
+      "kind": "dev_doc",
+      "gold": "data/pdfs/INFY/FY2026_annual_report.pdf#page=341",
+      "page_cited": true,
+      "doc_cited": true
+    },
+    {
+      "id": "D055",
+      "question": "How did the company's cash position change from the previous quarter to Q2 FY27, and what factors contributed to this change?",
+      "answer_id": 180,
+      "status": "refused",
+      "refusal_reason": "not_in_data",
+      "answer": "Cash and cash equivalents are balance-sheet metrics reported annually in quant.financials, so quarterly cash position changes are not available in this database [Q1].",
+      "attempts": 1,
+      "seconds": 12.49,
+      "problems": [],
+      "cited": [],
+      "tools": [
+        "quant:sql",
+        "quant:ratios",
+        "model:call_diff"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "dev_doc",
+      "gold": "data/pdfs/PERSISTENT/FY2027_Q2_concall_transcript.pdf#page=8",
+      "page_cited": false,
+      "doc_cited": false
+    },
+    {
+      "id": "D010",
+      "question": "How has TCS's HyperVault Business progressed in terms of capacity build-out and partnerships during the Q4 FY2026 fiscal period?",
+      "answer_id": 181,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "During FY2026, TCS launched its AI Infrastructure business, HyperVault, with TPG, featuring an initial plan to build 1 GW of data center capacity in India [R1, R4]. In Q4 FY2026, HyperVault made significant progress by securing customer commitments, finalizing land parcels, and partnering agreements [R1, R4]. Furthermore, HyperVault and OpenAI agreed to a multi-year partnership to develop AI infrastructure in India, starting with 100 MW capacity and an option to scale to 1 GW [R2, R6].",
+      "attempts": 1,
+      "seconds": 0.59,
+      "problems": [],
+      "cited": [
+        "data/pdfs/TCS/FY2026_Q4_concall_transcript.pdf#page=4",
+        "data/pdfs/TCS/FY2026_Q4_concall_transcript.pdf#page=12",
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=14",
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=57"
+      ],
+      "tools": [
+        "quant:sql",
+        "research:rag"
+      ],
+      "llm": [
+        "router:ollama",
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "dev_doc",
+      "gold": "data/pdfs/TCS/FY2026_Q4_concall_transcript.pdf#page=4",
+      "page_cited": true,
+      "doc_cited": true
+    },
+    {
+      "id": "D023",
+      "question": "How does One 97 Communications' merchant base quality impact their RuPay and UPI transaction growth in Q3 FY2026 earnings call context?",
+      "answer_id": 182,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "In the Q3 FY2026 earnings call, management stated that their merchant base is of superior quality with higher engagement and higher top of the funnel numbers, which serves as an indication that these merchants are more likely to pay for RuPay on UPI [R1].",
+      "attempts": 1,
+      "seconds": 0.57,
+      "problems": [],
+      "cited": [
+        "data/pdfs/PAYTM/FY2026_Q3_concall_transcript.pdf#page=14"
+      ],
+      "tools": [
+        "quant:sql",
+        "quant:ratios",
+        "research:rag"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "dev_doc",
+      "gold": "data/pdfs/PAYTM/FY2026_Q3_concall_transcript.pdf#page=14",
+      "page_cited": true,
+      "doc_cited": true
+    },
+    {
+      "id": "D112",
+      "question": "What specific safety measures does Infosys implement to address workplace risks for its employees in the FY2026 fiscal year?",
+      "answer_id": 183,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "Infosys implements several measures to ensure a safe and healthy workplace, including incident management where hazards and accidents are reported through internal applications or email for corrective action [R1]. The company maintains an OH&S Committee involving employees and other than permanent employees [R1]. Additionally, safety systems in place include work permits, training, Lock Out Tag Out (LOTO), safety inspections, audits, operational controls, and monitoring, alongside policies focusing on specific areas such as women's safety, lone working, transport, travel, and construction [R3].",
+      "attempts": 1,
+      "seconds": 0.56,
+      "problems": [],
+      "cited": [
+        "data/pdfs/INFY/FY2026_annual_report.pdf#page=162",
+        "data/pdfs/INFY/FY2026_annual_report.pdf#page=163"
+      ],
+      "tools": [
+        "research:rag"
+      ],
+      "llm": [
+        "writer:gemini"
+      ],
+      "kind": "dev_doc",
+      "gold": "data/pdfs/INFY/FY2026_annual_report.pdf#page=163",
+      "page_cited": true,
+      "doc_cited": true
+    },
+    {
+      "id": "dev-0113",
+      "question": "Closing price of Coforge, 6 February 2017?",
+      "answer_id": 184,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "The closing price of Coforge on 6 February 2017 was 84.68 INR [Q1].",
+      "attempts": 1,
+      "seconds": 0.03,
+      "problems": [],
+      "cited": [
+        "SQL: SELECT close \nFROM quant.prices \nWHERE symbol = 'COFORGE' AND date = '2017-02-06'"
+      ],
+      "tools": [
+        "quant:sql"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "dev_sql",
+      "gold_values": [
+        "84.68"
+      ],
+      "figures_ok": true
+    },
+    {
+      "id": "dev-0018",
+      "question": "LTTS depreciation and amortisation in the April-June 2019 quarter?",
+      "answer_id": 185,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "LTTS depreciation was 42.8 INR crore in the April-June 2019 quarter [Q1].",
+      "attempts": 1,
+      "seconds": 0.07,
+      "problems": [],
+      "cited": [
+        "SQL: SELECT value, unit\nFROM quant.financials\nWHERE symbol = 'LTTS'\n  AND metric = 'depreciation'\n  AND period_type = 'quarter'\n  AND fiscal_year = 2020\n  AND fiscal_quarter = 1"
+      ],
+      "tools": [
+        "quant:sql"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "dev_sql",
+      "gold_values": [
+        "42.80"
+      ],
+      "figures_ok": true
+    },
+    {
+      "id": "dev-0062",
+      "question": "Tech Mahindra employee costs to revenue ratio, FY2021 (%)?",
+      "answer_id": 186,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "Tech Mahindra's employee cost to revenue ratio for FY2021 was 50.98% [Q1].",
+      "attempts": 1,
+      "seconds": 0.08,
+      "problems": [],
+      "cited": [
+        "SQL: SELECT \n    ROUND(\n        (MAX(CASE WHEN metric = 'employee_cost' THEN value END) * 100.0) / \n        MAX(CASE WHEN metric = 'revenue' THEN value END), \n        2\n    ) AS employee_cost_to_revenue_pct\nFROM quant.financials\nWHERE symbol = 'TECHM'\n  AND period_type = 'annual'\n  AND fiscal_year = 2021\n  AND metric IN ('employee_cost', 'revenue')"
+      ],
+      "tools": [
+        "quant:sql"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "dev_sql",
+      "gold_values": [
+        "50.98"
+      ],
+      "figures_ok": true
+    },
+    {
+      "id": "dev-0024",
+      "question": "Happiest Minds other income in Q2 FY24?",
+      "answer_id": 187,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "Happiest Minds Technologies reported other income of 22.21 INR crore in Q2 FY24 [Q1].",
+      "attempts": 1,
+      "seconds": 0.08,
+      "problems": [],
+      "cited": [
+        "SQL: SELECT value, unit\nFROM quant.financials\nWHERE symbol = 'HAPPSTMNDS'\n  AND metric = 'other_income'\n  AND period_type = 'quarter'\n  AND fiscal_year = 2024\n  AND fiscal_quarter = 2"
+      ],
+      "tools": [
+        "quant:sql"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "dev_sql",
+      "gold_values": [
+        "22.21"
+      ],
+      "figures_ok": true
+    },
+    {
+      "id": "dev-0114",
+      "question": "Closing price of KFin Technologies, 4 January 2026?",
+      "answer_id": 188,
+      "status": "refused",
+      "refusal_reason": "not_in_data",
+      "answer": "The evidence does not contain the closing price of KFin Technologies for 4 January 2026.",
+      "attempts": 1,
+      "seconds": 0.02,
+      "problems": [],
+      "cited": [],
+      "tools": [
+        "quant:sql"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "dev_sql",
+      "gold_values": [
+        "1082"
+      ],
+      "figures_ok": false
+    },
+    {
+      "id": "dev-0016",
+      "question": "Cash and cash equivalents of TechM, FY25?",
+      "answer_id": 189,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "The cash and cash equivalents of Tech Mahindra for FY2025 is 4,318.5 INR crore [Q1].",
+      "attempts": 1,
+      "seconds": 0.07,
+      "problems": [],
+      "cited": [
+        "SQL: SELECT value, unit\nFROM quant.financials\nWHERE symbol = 'TECHM'\n  AND metric = 'cash_and_equivalents'\n  AND period_type = 'annual'\n  AND fiscal_year = 2025"
+      ],
+      "tools": [
+        "quant:sql"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "dev_sql",
+      "gold_values": [
+        "4318.50"
+      ],
+      "figures_ok": true
+    },
+    {
+      "id": "dev-0032",
+      "question": "KFintech: profit after tax growth for FY2025 (%)?",
+      "answer_id": 190,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "KFin Technologies recorded a profit after tax growth of 35.19% for FY2025 [Q1, Q2].",
+      "attempts": 1,
+      "seconds": 0.16,
+      "problems": [],
+      "cited": [
+        "SQL: SELECT \n    ROUND(\n        ((curr.value - prev.value) / ABS(prev.value)) * 100, \n        2\n    ) AS pat_growth_pct\nFROM quant.financials curr\nJOIN quant.financials prev ON curr.symbol = prev.symbol \n    AND curr.metric = prev.metric \n    AND curr.period_type = prev.period_type\nWHERE curr.symbol = 'KFINTECH'\n  AND curr.metric = 'net_profit'\n  AND curr.period_type = 'annual'\n  AND curr.fiscal_year = 2025\n  AND prev.fiscal_year = 2024",
+        "FinSight ratio engine (finsight/analysis/ratios.py), facts as known on 2026-12-11"
+      ],
+      "tools": [
+        "quant:sql",
+        "quant:ratios"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "dev_sql",
+      "gold_values": [
+        "35.19"
+      ],
+      "figures_ok": true
+    },
+    {
+      "id": "dev-0058",
+      "question": "Mphasis other income to revenue ratio, fiscal 2022 (%)?",
+      "answer_id": 191,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "Mphasis' other income to revenue ratio for fiscal year 2022 was 1.34% [Q1].",
+      "attempts": 1,
+      "seconds": 0.08,
+      "problems": [],
+      "cited": [
+        "SQL: SELECT \n    ROUND(\n        (MAX(CASE WHEN metric = 'other_income' THEN value END) / \n         NULLIF(MAX(CASE WHEN metric = 'revenue' THEN value END), 0)) * 100, \n    2) AS other_income_to_revenue_pct\nFROM quant.financials\nWHERE symbol = 'MPHASIS'\n  AND period_type = 'annual'\n  AND fiscal_year = 2022\n  AND metric IN ('other_income', 'revenue')"
+      ],
+      "tools": [
+        "quant:sql"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "dev_sql",
+      "gold_values": [
+        "1.34"
+      ],
+      "figures_ok": true
+    },
+    {
+      "id": "dev-0107",
+      "question": "Zensar Technologies ROE FY24?",
+      "answer_id": 192,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "Zensar Technologies reported an ROE of 18.67% for FY2024 [Q1]. The ratio engine reports an ROE of 20.34% for FY2024 [Q2].",
+      "attempts": 2,
+      "seconds": 0.19,
+      "problems": [
+        "sentence 1 reports commentary about ZENSARTECH, which FinSight has no documents for; give only its figures"
+      ],
+      "cited": [
+        "SQL: SELECT \n    ROUND(\n        (f_net.value / f_eq.value) * 100, 2\n    ) AS roe_pct\nFROM quant.financials f_net\nJOIN quant.financials f_eq ON f_net.symbol = f_eq.symbol \n    AND f_net.fiscal_year = f_eq.fiscal_year\n    AND f_net.period_type = f_eq.period_type\nWHERE f_net.symbol = 'ZENSARTECH'\n  AND f_net.fiscal_year = 2024\n  AND f_net.period_type = 'annual'\n  AND f_net.metric = 'net_profit'\n  AND f_eq.metric = 'total_equity'",
+        "FinSight ratio engine (finsight/analysis/ratios.py), facts as known on 2026-12-11"
+      ],
+      "tools": [
+        "quant:sql",
+        "quant:ratios"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini",
+        "writer:gemini"
+      ],
+      "kind": "dev_sql",
+      "gold_values": [
+        "18.67"
+      ],
+      "figures_ok": true
+    },
+    {
+      "id": "dev-0013",
+      "question": "Cash and cash equivalents of Mphasis, fiscal 2024?",
+      "answer_id": 193,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "Mphasis reported cash and cash equivalents of 804.91 INR crore for fiscal 2024 [Q1].",
+      "attempts": 1,
+      "seconds": 0.08,
+      "problems": [],
+      "cited": [
+        "SQL: SELECT value, unit\nFROM quant.financials\nWHERE symbol = 'MPHASIS'\n  AND metric = 'cash_and_equivalents'\n  AND period_type = 'annual'\n  AND fiscal_year = 2024"
+      ],
+      "tools": [
+        "quant:sql"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "dev_sql",
+      "gold_values": [
+        "804.91"
+      ],
+      "figures_ok": true
+    },
+    {
+      "id": "dev-0057",
+      "question": "Tata Elxsi employee costs to revenue ratio, fiscal 2024 (%)?",
+      "answer_id": 194,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "Tata Elxsi's employee costs to revenue ratio for fiscal 2024 is 53.76% [Q1].",
+      "attempts": 1,
+      "seconds": 0.07,
+      "problems": [],
+      "cited": [
+        "SQL: SELECT \n    ROUND(\n        (MAX(CASE WHEN metric = 'employee_cost' THEN value END) * 100.0) / \n        MAX(CASE WHEN metric = 'revenue' THEN value END), \n        2\n    ) AS employee_cost_to_revenue_pct\nFROM quant.financials\nWHERE symbol = 'TATAELXSI'\n  AND period_type = 'annual'\n  AND fiscal_year = 2024\n  AND metric IN ('employee_cost', 'revenue')"
+      ],
+      "tools": [
+        "quant:sql"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "dev_sql",
+      "gold_values": [
+        "53.76"
+      ],
+      "figures_ok": true
+    },
+    {
+      "id": "dev-0012",
+      "question": "Happiest Minds other income FY2023?",
+      "answer_id": 195,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "Happiest Minds Technologies reported other income of 21.11 INR crore for fiscal year 2023 [Q1].",
+      "attempts": 1,
+      "seconds": 0.07,
+      "problems": [],
+      "cited": [
+        "SQL: SELECT value, unit\nFROM quant.financials\nWHERE symbol = 'HAPPSTMNDS'\n  AND metric = 'other_income'\n  AND period_type = 'annual'\n  AND fiscal_year = 2023"
+      ],
+      "tools": [
+        "quant:sql"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "dev_sql",
+      "gold_values": [
+        "21.11"
+      ],
+      "figures_ok": true
+    },
+    {
+      "id": "dev-0035",
+      "question": "KPIT: PBT growth for fiscal 2022 (%)?",
+      "answer_id": 196,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "KPIT Technologies' profit before tax growth for fiscal 2022 was 93.87%. [Q1]",
+      "attempts": 1,
+      "seconds": 0.17,
+      "problems": [],
+      "cited": [
+        "SQL: SELECT \n    ROUND(\n        (curr.value - prev.value) * 100.0 / ABS(prev.value), \n        2\n    ) AS pbt_growth_pct\nFROM quant.financials curr\nJOIN quant.financials prev \n  ON curr.symbol = prev.symbol \n  AND curr.metric = prev.metric \n  AND curr.period_type = prev.period_type \n  AND curr.fiscal_year = prev.fiscal_year + 1\nWHERE curr.symbol = 'KPITTECH'\n  AND curr.metric = 'profit_before_tax'\n  AND curr.period_type = 'annual'\n  AND curr.fiscal_year = 2022"
+      ],
+      "tools": [
+        "quant:sql",
+        "quant:ratios"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "dev_sql",
+      "gold_values": [
+        "93.87"
+      ],
+      "figures_ok": true
+    },
+    {
+      "id": "dev-0075",
+      "question": "KFintech vs KPIT Technologies: PBT, FY25?",
+      "answer_id": 197,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "For fiscal year 2025, KFin Technologies reported a profit before tax of 447.59 INR crore [Q1]. For the same period, KPIT Technologies reported a profit before tax of 1,129.75 INR crore [Q1].",
+      "attempts": 1,
+      "seconds": 0.08,
+      "problems": [],
+      "cited": [
+        "SQL: SELECT \n    c.symbol,\n    c.name,\n    f.value AS pbt_inr_crore\nFROM quant.financials f\nJOIN quant.companies c ON f.symbol = c.symbol\nWHERE f.symbol IN ('KFINTECH', 'KPITTECH')\n  AND f.metric = 'profit_before_tax'\n  AND f.period_type = 'annual'\n  AND f.fiscal_year = 2025"
+      ],
+      "tools": [
+        "quant:sql"
+      ],
+      "llm": [
+        "router:ollama",
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "dev_sql",
+      "gold_values": [
+        "1129.75",
+        "447.59"
+      ],
+      "figures_ok": true
+    },
+    {
+      "id": "dev-0037",
+      "question": "OFSS: total expenses growth for FY2019 (%)?",
+      "answer_id": 198,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "The total expenses growth for OFSS in FY2019 was 3.25% [Q1].",
+      "attempts": 1,
+      "seconds": 0.17,
+      "problems": [],
+      "cited": [
+        "SQL: SELECT \n    ROUND(\n        ((curr.value - prev.value) / ABS(prev.value)) * 100.0, \n        2\n    ) AS total_expenses_growth_pct\nFROM quant.financials curr\nJOIN quant.financials prev \n    ON curr.symbol = prev.symbol \n    AND curr.metric = prev.metric \n    AND curr.period_type = prev.period_type\nWHERE curr.symbol = 'OFSS'\n  AND curr.metric = 'total_expenses'\n  AND curr.period_type = 'annual'\n  AND curr.fiscal_year = 2019\n  And prev.fiscal_year = 2018"
+      ],
+      "tools": [
+        "quant:sql",
+        "quant:ratios"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "dev_sql",
+      "gold_values": [
+        "3.25"
+      ],
+      "figures_ok": true
+    }
+  ]
+}

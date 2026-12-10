@@ -146,7 +146,8 @@ def main() -> int:
     commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=ROOT).stdout.strip()
     out = {"kind": "agents", "set": args.set, "date": date.today().isoformat(), "git_commit": commit,
            "versions": versions(), "judge": "groq (eval/run_answers.py judge)", "metrics": m, "per_question": per}
-    path = ROOT / "eval" / "results" / f"{out['date']}_agents_{args.set}{'' if not args.limit else f'_first{args.limit}'}.json"
+    tag = "" if out["versions"]["verifier"] == "verifier-v2" else f"_{out['versions']['verifier']}"   # A/B runs keep both files
+    path = ROOT / "eval" / "results" / f"{out['date']}_agents_{args.set}{tag}{'' if not args.limit else f'_first{args.limit}'}.json"
     path.write_text(json.dumps(out, indent=2, ensure_ascii=False, default=str), encoding="utf-8", newline="\n")
     print(json.dumps(m, indent=2))
     print("wrote", path.relative_to(ROOT))
