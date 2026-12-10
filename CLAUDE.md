@@ -550,8 +550,9 @@ For each phase: short plan → implement → `pytest` → run on real data → u
     Live dev run, v1 vs v2 at the same commit: identical answers on all 30 questions
     (`eval/results/2026-12-11_agents_dev{,_verifier-v1}.json`).
   - Not caught, by design: a figure from the wrong row with its label copied correctly (Q023 kind); periods.
-  - Dev document questions answered fell from 14/15 (2026-12-09) to 12/15 under BOTH verifiers: something else
-    changed since (reranker v2, writer v3 or new data). Not investigated yet.
+  - Dev document questions answered fell from 14/15 (2026-12-09) to 12/15 under BOTH verifiers. Cause: **writer
+    v3** refuses two that writer v2 answered. D102 has a false premise ("the financial analyst"), so refusing is
+    defensible. D039 names no company, and v2 had answered it from the right passage: a real coverage loss.
   - `run_agent_eval.py` adds `_verifier-v1` to the file name for v1 runs.
   - 314 tests pass.
   - **Next:** set-3 A/B, once each: `FINSIGHT_VERIFIER=v1 .venv\Scripts\python.exe eval\run_agent_eval.py --set set3`,
