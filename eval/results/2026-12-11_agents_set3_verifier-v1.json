@@ -1,0 +1,647 @@
+{
+  "kind": "agents",
+  "set": "set3",
+  "date": "2026-12-11",
+  "git_commit": "ca796fa",
+  "versions": {
+    "router_prompt": "router-v2",
+    "writer_prompt": "writer-v3",
+    "verifier": "verifier-v1",
+    "rag_config": "hybrid+rerank",
+    "chunker": "3",
+    "embed_model": "BAAI/bge-small-en-v1.5",
+    "rerank_model": "models/bge-reranker-finsight",
+    "evasiveness_rules": 2,
+    "credibility_checks": 2,
+    "governance_rules": [
+      "auditor_exits",
+      "modified_opinion",
+      "auditor_firm_change",
+      "promoter_encumbrance",
+      "promoter_stake_drop",
+      "exchange_queries",
+      "board_compliance",
+      "filing_errors",
+      "related_party"
+    ],
+    "git": "ca796fa+dirty"
+  },
+  "judge": "groq (eval/run_answers.py judge)",
+  "metrics": {
+    "n": 20,
+    "median_seconds": 0.6,
+    "mean_drafts": 1.0,
+    "verifier_rejections": 0,
+    "n_answerable": 20,
+    "answered": 20,
+    "coverage": 1.0,
+    "judge_correct": 12,
+    "judge_partial": 2,
+    "judge_incorrect": 6,
+    "accuracy_when_answered": 0.6,
+    "correct_of_all_answerable": 0.6,
+    "figures_correct": "7/19",
+    "gold_page_cited": "12/20",
+    "wrongly_refused": {},
+    "refused_unanswerable": "0/0",
+    "refusal_reason_ok": "0/0"
+  },
+  "per_question": [
+    {
+      "id": "H001",
+      "question": "According to HCLTech's FY2026 Annual Report, what were the revenues of IT and Business Services, Engineering and R&D Services, and HCLSoftware? Calculate each segment's percentage contribution to total segment revenue.",
+      "answer_id": 253,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "According to HCLTech's FY2026 annual report, the revenues for IT and Business Services, Engineering and R&D Services, and HCLSoftware were ₹96,095 crores, ₹22,063 crores, and ₹12,397 crores respectively [R1]. Their percentage contributions to total segment revenue are 73.84%, 16.95%, and 9.53% [R1].",
+      "attempts": 1,
+      "seconds": 19.46,
+      "problems": [],
+      "cited": [
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=116"
+      ],
+      "tools": [
+        "quant:sql",
+        "research:rag"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "calculation",
+      "gold": "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=116",
+      "figures_ok": false,
+      "page_cited": true,
+      "verdict": "correct",
+      "verdict_reason": "The answer matches the reference figures for revenues (₹96,095 crore, ₹22,063 crore, ₹12,397 crore) and provides percentage contributions (73.84%, 16.95%, 9.53%) that are within acceptable rounding of the reference percentages (73.6%, 16.9%, 9.5%). No contradictions or missing key facts are present."
+    },
+    {
+      "id": "H002",
+      "question": "Using TCS's FY2026 consolidated segment information, identify the industry segment with the highest revenue. What percentage of total revenue from operations did it contribute?",
+      "answer_id": 254,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "For the year ended March 31, 2026, the industry segment with the highest revenue was Banking, Financial Services and Insurance with a revenue of 1,03,363 ₹ crore [R1]. It contributed 38.71% percent to the total revenue from operations [R1, R5].",
+      "attempts": 1,
+      "seconds": 0.68,
+      "problems": [],
+      "cited": [
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=225",
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=59"
+      ],
+      "tools": [
+        "quant:sql",
+        "research:rag"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "calculation",
+      "gold": "data/pdfs/TCS/FY2026_annual_report.pdf#page=225",
+      "figures_ok": false,
+      "page_cited": true,
+      "verdict": "correct",
+      "verdict_reason": "The answer correctly identifies the BFSI segment as having the highest revenue, states the revenue figure as 1,03,363 INR crore, and correctly reports its contribution to total revenue from operations as 38.71%, matching all key facts in the reference."
+    },
+    {
+      "id": "H003",
+      "question": "Which TCS industry segment experienced a year-on-year revenue decline between FY2025 and FY2026? Calculate the absolute and percentage decline.",
+      "answer_id": 255,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "In FY 2026, TCS achieved a year-over-year revenue growth of 4.6%, while revenue in the India geographic segment declined from ₹22,060 crore in FY2025 to ₹15,775 crore in FY2026, representing an absolute decline of 6,285 and a percentage decline of -28.49% [R2, R4].",
+      "attempts": 1,
+      "seconds": 0.69,
+      "problems": [],
+      "cited": [
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=69",
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=24"
+      ],
+      "tools": [
+        "quant:sql",
+        "quant:ratios",
+        "research:rag"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "calculation",
+      "gold": "data/pdfs/TCS/FY2026_annual_report.pdf#page=59",
+      "figures_ok": false,
+      "page_cited": false,
+      "verdict": "incorrect",
+      "verdict_reason": "The answer discusses the India geographic segment and provides figures (₹22,060 crore to ₹15,775 crore, decline of ₹6,285 crore or 28.49%) that do not match the reference data for the Communication, Media and Technology segment (45,893 to 39,474 crore, decline of 6,419 crore or 13.99%)."
+    },
+    {
+      "id": "H004",
+      "question": "Compare TCS's geographical revenue for FY2025 and FY2026. Which geography recorded the largest absolute revenue increase, and which recorded a decline? Support your answer with figures.",
+      "answer_id": 256,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "In FY2025 and FY2026, TCS's revenue by geographic segments (Americas, United Kingdom, Continental Europe, India, and Others) was 127,870 crore, 42,977 crore, 36,510 crore, 22,060 crore, and 25,907 crore respectively for FY2025, and 134,998 crore, 46,444 crore, 41,023 crore, 15,775 crore, and 28,781 crore respectively for FY2026 [R3]. Americas recorded the largest absolute revenue increase with a rise of 7,128, while India recorded a decline with a drop of 6,285 [R3].",
+      "attempts": 1,
+      "seconds": 0.59,
+      "problems": [],
+      "cited": [
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=69"
+      ],
+      "tools": [
+        "quant:sql",
+        "quant:ratios",
+        "research:rag"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "trend",
+      "gold": "data/pdfs/TCS/FY2026_annual_report.pdf#page=225",
+      "figures_ok": false,
+      "page_cited": false,
+      "verdict": "incorrect",
+      "verdict_reason": "The answer incorrectly identifies the geography with the largest absolute revenue increase as Americas (+7,128), whereas the reference states that Europe had the largest increase (+7,980). The answer also omits the correct figures for Europe and misrepresents the comparison. Therefore the answer does not match the key facts in the reference."
+    },
+    {
+      "id": "H005",
+      "question": "What was Infosys's free cash flow in FY2026 compared with FY2025? Calculate its year-on-year percentage growth and explain how the company defines free cash flow.",
+      "answer_id": 257,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "In FY2026, Infosys recorded a free cash flow of ₹33,097 cr compared to ₹34,549 cr in FY2025, representing a year-on-year growth of -4.2% [R6]. The company defines free cash flow as net cash provided by operating activities less capital expenditure as per the Consolidated Statement of Cash Flows prepared under IFRS [R2, R5].",
+      "attempts": 1,
+      "seconds": 0.55,
+      "problems": [],
+      "cited": [
+        "data/pdfs/INFY/FY2026_annual_report.pdf#page=322",
+        "data/pdfs/INFY/FY2026_annual_report.pdf#page=17",
+        "data/pdfs/INFY/FY2026_annual_report.pdf#page=27"
+      ],
+      "tools": [
+        "quant:sql",
+        "quant:ratios",
+        "research:rag"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "calculation",
+      "gold": "data/pdfs/INFY/FY2026_annual_report.pdf#page=17",
+      "figures_ok": false,
+      "page_cited": true,
+      "verdict": "correct",
+      "verdict_reason": "The answer matches the reference: FY2026 free cash flow ₹33,097 crore, FY2025 ₹34,549 crore, year‑on‑year change -4.2%, and the definition of free cash flow as net cash from operating activities minus capital expenditure under IFRS."
+    },
+    {
+      "id": "H006",
+      "question": "Compare HCLTech's free cash flow, free-cash-flow-to-net-income ratio and dividend payout ratio for FY2025 and FY2026. What changed between the two years?",
+      "answer_id": 258,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "For FY2025, HCLTech's free cash flow was ₹21,153Cr, the free-cash-flow-to-net-income ratio was 122%, and the dividend payout ratio was 93.4% [R4]. For FY2026, the free cash flow was ₹14,618Cr, the free-cash-flow-to-net-income ratio was 111%, and the dividend payout ratio was 87.8% [R4]. Between FY2025 and FY2026, free cash flow decreased by 6,535, the free-cash-flow-to-net-income ratio decreased by 11, and the dividend payout ratio decreased by 5.6 [R4].",
+      "attempts": 1,
+      "seconds": 0.62,
+      "problems": [],
+      "cited": [
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=12"
+      ],
+      "tools": [
+        "quant:sql",
+        "quant:ratios",
+        "research:rag"
+      ],
+      "llm": [
+        "sql:gemini",
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "trend",
+      "gold": "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=12",
+      "figures_ok": false,
+      "page_cited": true,
+      "verdict": "incorrect",
+      "verdict_reason": "The answer incorrectly states HCLTech’s FY2026 free cash flow as ₹14,618 Cr, whereas the reference indicates it should be ₹18,553 Cr. The other figures (FCF/net income ratio and dividend payout ratio) match the reference, but the incorrect free cash flow figure makes the overall answer incorrect."
+    },
+    {
+      "id": "H007",
+      "question": "According to Persistent Systems' FY2026 standalone Statement of Cash Flows, calculate the year-on-year growth in net cash generated from operating activities, using the restated FY2025 figure as the comparison base.",
+      "answer_id": 259,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "According to Persistent Systems' standalone Statement of Cash Flows for the year ended March 31, 2026, the net cash generated from operating activities was 18,067.18 In ₹ Million, while the restated figure for March 31, 2025 was 7,174.13 In ₹ Million [R2]. This represents a year-on-year growth of 151.84% [R2].",
+      "attempts": 1,
+      "seconds": 0.59,
+      "problems": [],
+      "cited": [
+        "data/pdfs/PERSISTENT/FY2026_annual_report.pdf#page=418"
+      ],
+      "tools": [
+        "quant:sql",
+        "quant:ratios",
+        "research:rag"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "calculation",
+      "gold": "data/pdfs/PERSISTENT/FY2026_annual_report.pdf#page=418",
+      "figures_ok": false,
+      "page_cited": true,
+      "verdict": "correct",
+      "verdict_reason": "The answer correctly states the FY2025 restated figure (7,174.13 INR million), the FY2026 figure (18,067.18 INR million), and the year‑on‑year growth of 151.84%, matching the reference data."
+    },
+    {
+      "id": "H008",
+      "question": "What was Paytm's merchant Gross Merchandise Value (GMV) in FY2026, and what was its reported year-on-year growth? What factors did management identify as contributing to this growth?",
+      "answer_id": 260,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "Paytm's merchant Gross Merchandise Value (GMV) for FY 2026 reached approximately ₹23.8 Lakh Cr [R1]. This represented approximately 26% YoY growth, driven by deepening merchant penetration in tier-2 and tier-3 cities, expansion of device-based merchants, and growth in high-value MDR-bearing instruments [R1].",
+      "attempts": 1,
+      "seconds": 0.6,
+      "problems": [],
+      "cited": [
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=13"
+      ],
+      "tools": [
+        "quant:sql",
+        "quant:ratios",
+        "research:rag"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "management_commentary",
+      "gold": "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=13",
+      "figures_ok": true,
+      "page_cited": true,
+      "verdict": "correct",
+      "verdict_reason": "The answer matches the reference exactly: it states the GMV as 23.8 lakh crore INR, the YoY growth as 26%, and lists the same factors—deeper merchant penetration in tier‑2 and tier‑3 cities, expansion of device‑based merchants, and growth in high‑value MDR‑bearing instruments."
+    },
+    {
+      "id": "H009",
+      "question": "How did Paytm's subscription merchant base change between FY2025 and FY2026? Calculate the percentage increase using the disclosed figures.",
+      "answer_id": 261,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "The subscription merchants (including devices) grew from 1.24 Crores a year earlier to reach 1.51 Crores by the end of March 2026, representing an increase of 21.77% [R2].",
+      "attempts": 1,
+      "seconds": 0.52,
+      "problems": [],
+      "cited": [
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=21"
+      ],
+      "tools": [
+        "research:rag"
+      ],
+      "llm": [
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "calculation",
+      "gold": "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=13",
+      "figures_ok": true,
+      "page_cited": false,
+      "verdict": "correct",
+      "verdict_reason": "The answer correctly states the change from 1.24 crore to 1.51 crore and the 21.77% increase, matching the reference figures."
+    },
+    {
+      "id": "H010",
+      "question": "What was Paytm's contribution profit in FY2025 and FY2026? How did its contribution margin change, and what operational factors did management identify as drivers of the improvement?",
+      "answer_id": 262,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "Paytm's contribution profit was ₹3,678 Crores in FY 2025 and ₹4,860 Crores in FY 2026 [R3]. The contribution margin increased from 53.3% in FY 2025 to 57.6% in FY 2026, representing an expansion of 430 bps [R3]. Management identified pricing discipline and higher growth of profitable MDR-bearing instruments (including credit cards on UPI and affordability offerings such as EMI) as drivers that expanded payment processing margins to comfortably above 4 basis points (bps) [R1].",
+      "attempts": 1,
+      "seconds": 0.6,
+      "problems": [],
+      "cited": [
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=21",
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=16"
+      ],
+      "tools": [
+        "quant:sql",
+        "quant:ratios",
+        "research:rag"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "management_commentary",
+      "gold": "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=14",
+      "figures_ok": false,
+      "page_cited": false,
+      "verdict": "incorrect",
+      "verdict_reason": "The answer lists drivers such as pricing discipline and growth of MDR‑bearing instruments, which do not match the reference’s drivers (higher net payment processing revenue from margin expansion, higher share of high‑margin distribution of financial services revenue, and a 21% cut in other direct expenses). The key facts about contribution profit and margin are correct, but the explanation of the improvement contradicts the reference."
+    },
+    {
+      "id": "H011",
+      "question": "Track Paytm's EBITDA from Q1 to Q4 FY2026. Why did EBITDA moderate in Q4 compared with Q3? Also report the full-year FY2026 EBITDA and management's explanation for its improvement over FY2025.",
+      "answer_id": 263,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "Paytm's EBITDA stood at ₹72 Cr in Q1 FY26, progressed to ₹142 Cr in Q2 FY26 and ₹156 Cr in Q3 FY26, and stood at ₹132 Cr in Q4 FY26 [R2]. EBITDA moderated sequentially in Q4 FY26 due to the non-recurrence of PIDF scheme incentives (which contributed ₹88 Cr in Q3 FY26 and only ₹10 Cr in Q4) and the seasonally softer period following the festive quarter [R2]. Full-year FY2026 EBITDA reached ₹502 Cr [R2]. Management explained that this ₹2,008 Cr improvement from ₹(1,507) Cr reported in FY 2025 was driven by the combination of 22% revenue growth, contribution margin expansion, and a ₹826 Cr reduction in indirect costs [R2].",
+      "attempts": 1,
+      "seconds": 0.52,
+      "problems": [],
+      "cited": [
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=15"
+      ],
+      "tools": [
+        "research:rag"
+      ],
+      "llm": [
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "management_commentary",
+      "gold": "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=15",
+      "figures_ok": false,
+      "page_cited": true,
+      "verdict": "correct",
+      "verdict_reason": "All key facts and figures match the reference answer: Q1 72, Q2 142, Q3 156, Q4 132 INR crore; Q4 moderation due to PIDF incentives and seasonality; FY2026 EBITDA 502 crore; improvement over FY2025 by 2,008 crore driven by 22% revenue growth, margin expansion, and 826 crore cost cut."
+    },
+    {
+      "id": "H012",
+      "question": "What percentage of HCLTech's electricity consumption came from renewable sources in FY2025 and FY2026? Calculate the increase in percentage points and the relative percentage increase.",
+      "answer_id": 264,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "In FY2025, 34% of HCLTech's electricity came from renewable sources [R4], which increased to 49.79% in FY2026 [R4, R6]. This represents an increase of 15.79 percentage points, or a relative percentage increase of 46.44% [R4, R6].",
+      "attempts": 1,
+      "seconds": 0.58,
+      "problems": [],
+      "cited": [
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=80",
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=266"
+      ],
+      "tools": [
+        "quant:sql",
+        "research:rag"
+      ],
+      "llm": [
+        "router:ollama",
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "calculation",
+      "gold": "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=223",
+      "figures_ok": false,
+      "page_cited": false,
+      "verdict": "incorrect",
+      "verdict_reason": "The answer does not match the reference figures: it reports 34% instead of 34.38%, 15.79 percentage points instead of 15.41, and a 46.44% relative increase instead of 44.82%. These discrepancies mean the answer is not correct."
+    },
+    {
+      "id": "H013",
+      "question": "What water-consumption intensity did HCLTech report per employee per day? How many times did it replenish the amount of water it consumed, and what did the company report about its performance against industry benchmarks?",
+      "answer_id": 265,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "HCLTech reported an operational water consumption intensity of ~10 liters per employee per day in FY26 [R1], while its Business Responsibility & Sustainability Report for FY26 recorded water consumption at 10.68 L/capita/day [R5] and its FY25 annual report noted 10.2L per full-time employee per day [R2]. The company reported that it replenishes 51 times the water it consumes [R1, R3, R4, R5]. Regarding industry benchmarks, HCLTech stated that its operational intensity is about 35% below industry benchmarks [R1].",
+      "attempts": 1,
+      "seconds": 0.6,
+      "problems": [],
+      "cited": [
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=80",
+        "data/pdfs/HCLTECH/FY2025_annual_report.pdf#page=64",
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=4",
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=134",
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=213"
+      ],
+      "tools": [
+        "quant:sql",
+        "research:rag"
+      ],
+      "llm": [
+        "router:ollama",
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "lookup",
+      "gold": "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=80",
+      "figures_ok": true,
+      "page_cited": true,
+      "verdict": "correct",
+      "verdict_reason": "The answer correctly states the water‑consumption intensity as about 10 litres per employee per day, notes that it is roughly 35% below industry benchmarks, and reports that the company replenishes 51 times the water it consumes. All key facts and figures match the reference answer."
+    },
+    {
+      "id": "H014",
+      "question": "Identify the FY2026 figures reported by Persistent Systems for: global energy from renewable sources; wastewater recycled; treated water reused within its own facilities; reduction in freshwater consumption.",
+      "answer_id": 266,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "For FY2026, Persistent Systems reported global energy from renewable sources of 68.22% [R1], wastewater recycled of 100% [R1], treated water reused within its own facilities of 52% [R1], and a reduction in freshwater consumption of 11.01% [R1].",
+      "attempts": 1,
+      "seconds": 0.64,
+      "problems": [],
+      "cited": [
+        "data/pdfs/PERSISTENT/FY2026_annual_report.pdf#page=19"
+      ],
+      "tools": [
+        "quant:sql",
+        "research:rag"
+      ],
+      "llm": [
+        "router:ollama",
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "lookup",
+      "gold": "data/pdfs/PERSISTENT/FY2026_annual_report.pdf#page=19",
+      "figures_ok": true,
+      "page_cited": true,
+      "verdict": "correct",
+      "verdict_reason": "All key facts and figures match the reference answer exactly."
+    },
+    {
+      "id": "H015",
+      "question": "What renewable-energy share and rooftop solar generation capacity did TCS report in its FY2026 Integrated Annual Report? What reductions did it report for Scope 1 and 2 emissions and Scope 3 emissions, including their respective baseline years?",
+      "answer_id": 267,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "TCS reported a renewable energy share of 79% and a rooftop solar generation capacity of 13.1 MWp in its FY2026 Integrated Annual Report [R1]. It also reported an 84% reduction in Scope 1 and 2 emissions compared to a FY 2016 base year, and a 26% reduction in Scope 3 emissions compared to a FY 2020 base year [R1].",
+      "attempts": 1,
+      "seconds": 0.56,
+      "problems": [],
+      "cited": [
+        "data/pdfs/TCS/FY2026_annual_report.pdf#page=23"
+      ],
+      "tools": [
+        "research:rag"
+      ],
+      "llm": [
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "lookup",
+      "gold": "data/pdfs/TCS/FY2026_annual_report.pdf#page=111",
+      "figures_ok": true,
+      "page_cited": false,
+      "verdict": "correct",
+      "verdict_reason": "All key facts and figures match the reference answer exactly."
+    },
+    {
+      "id": "H016",
+      "question": "Compare the percentage of women in the workforce at Infosys and HCLTech in FY2026. Calculate the percentage-point difference. How many average annual training hours per employee did Infosys report?",
+      "answer_id": 268,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "The percentage of women in the workforce at Infosys in fiscal 2026 was 39.5% [R4], while at HCLTech it was 29.48% (total employees) [R1]. The percentage-point difference is 10.02 [R1, R4]. Infosys reported an annual average training hours per employee of 113 hours in fiscal 2026 [R6].",
+      "attempts": 1,
+      "seconds": 1.08,
+      "problems": [],
+      "cited": [
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=216",
+        "data/pdfs/INFY/FY2026_annual_report.pdf#page=26",
+        "data/pdfs/INFY/FY2026_annual_report.pdf#page=86"
+      ],
+      "tools": [
+        "research:rag"
+      ],
+      "llm": [
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "comparison",
+      "gold": "data/pdfs/INFY/FY2026_annual_report.pdf#page=28",
+      "figures_ok": true,
+      "page_cited": false,
+      "verdict": "incorrect",
+      "verdict_reason": "The answer gives HCLTech’s women percentage as 29.48% and the difference as 10.02 percentage points, whereas the reference states 29.6% and a 9.9‑point difference. This contradicts the key facts in the reference. The training hours figure is close but the mismatch in the gender percentages and difference makes the answer incorrect."
+    },
+    {
+      "id": "H017",
+      "question": "According to Paytm's FY2026 Annual Report, how did absolute Scope 1 and Scope 2 emissions change between FY2025 and FY2026? Did emissions intensity per rupee of turnover move in the same direction? Explain why the two indicators should be interpreted separately.",
+      "answer_id": 269,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "According to Paytm's FY2026 Annual Report, Total Scope 1 emissions were 173.19 Metric tonnes of CO2 equivalent in FY 2024 - 25 and 250.89 Metric tonnes of CO2 equivalent in FY 2025 - 26, while Total Scope 2 emissions were 1,817.46 Metric tonnes of CO2 equivalent in FY 2024 - 25 and 1,947.51 Metric tonnes of CO2 equivalent in FY 2025 - 26 [R1]. Total Scope 1 and Scope 2 emission intensity per rupee of turnover was 0.000000036 MtCO2e/H in FY 2024 - 25 and 0.000000026 MtCO2e/H in FY 2025 - 26 [R1]. The evidence does not explain why the two indicators should be interpreted separately.",
+      "attempts": 1,
+      "seconds": 0.6,
+      "problems": [],
+      "cited": [
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=138"
+      ],
+      "tools": [
+        "quant:sql",
+        "quant:ratios",
+        "research:rag"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "calculation",
+      "gold": "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=138",
+      "figures_ok": false,
+      "page_cited": true,
+      "verdict": "partial",
+      "verdict_reason": "The answer correctly reports the absolute Scope 1 and Scope 2 emissions for the two fiscal years and the corresponding intensity figures, matching the reference data. However, it does not state that the absolute emissions rose while the intensity fell (i.e., the opposite directions), nor does it explain why the two indicators should be interpreted separately (e.g., the difference in scope coverage between FY2025 and FY2026). Therefore the answer is partially correct but incomplete."
+    },
+    {
+      "id": "H018",
+      "question": "What was Persistent Systems' CSR expenditure obligation for FY2026, and how much did it actually spend? Was there a shortfall? What excess expenditure from FY2025 was available for future set-off, and until which financial year?",
+      "answer_id": 270,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "Persistent Systems was required to spend ₹237.71 Million as its CSR expenditure obligation during FY 2025–26 on a standalone basis (and ₹ 243.03 Million as a group), and actually spent ₹237.71 Million (and ₹ 243.03 Million as a group) during the year [R1, R2]. There was no shortfall and no excess CSR expenditure incurred during FY 2025–26 [R1, R2]. An excess CSR expenditure of ₹3.03 Million incurred in FY 2024–25 remained available for set-off against future CSR obligations up to FY 2027–28 [R1, R2].",
+      "attempts": 1,
+      "seconds": 16.08,
+      "problems": [],
+      "cited": [
+        "data/pdfs/PERSISTENT/FY2026_annual_report.pdf#page=492",
+        "data/pdfs/PERSISTENT/FY2026_annual_report.pdf#page=393"
+      ],
+      "tools": [
+        "quant:sql",
+        "research:rag"
+      ],
+      "llm": [
+        "router:ollama",
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "lookup",
+      "gold": "data/pdfs/PERSISTENT/FY2026_annual_report.pdf#page=124",
+      "figures_ok": false,
+      "page_cited": false,
+      "verdict": "correct",
+      "verdict_reason": "All key facts and figures match the reference: the CSR obligation and actual spend are both ₹237.71 million, there is no shortfall, and the ₹3.03 million excess from FY2025 is available for set‑off up to FY2027‑28."
+    },
+    {
+      "id": "H019",
+      "question": "According to Paytm's FY2026 Corporate Governance Report, how many complaints were received and taken up for investigation, how many were resolved during the year, and how many remained under investigation at year-end? What subsequent update did the company provide about pending complaints?",
+      "answer_id": 271,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "According to Paytm's FY2026 Corporate Governance Report, 91 complaints were received and taken up for investigation during the financial year, 85 complaints were resolved during the financial year, and 6 complaints remained pending or under the process of investigation by the company as at the end of the financial year [R1]. The company provided an update that these 6 pending complaints have been resolved as of the date of the report [R1].",
+      "attempts": 1,
+      "seconds": 8.38,
+      "problems": [],
+      "cited": [
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=82"
+      ],
+      "tools": [
+        "quant:sql",
+        "research:rag"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "lookup",
+      "gold": "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=82",
+      "figures_ok": null,
+      "page_cited": true,
+      "verdict": "correct",
+      "verdict_reason": "The answer matches the reference exactly: 91 received, 85 resolved, 6 pending, and the update that all 6 were resolved by the report date."
+    },
+    {
+      "id": "H020",
+      "question": "What consolidated fees did Paytm report for statutory audit and other services in FY2026? Calculate the proportion of total reported fees represented by other services. What should a reader understand about the scope of this fee disclosure?",
+      "answer_id": 272,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "On a consolidated basis during FY 2025-26, Paytm paid audit fees of INR 5.91 Crores and other services fees of INR 0.88 Crores, bringing the total fees to INR 6.79 Crores [R1]. Other services represent 12.96% of the total reported fees [R1]. Readers should note that these figures exclude out-of-pocket expenses [R1].",
+      "attempts": 1,
+      "seconds": 5.58,
+      "problems": [],
+      "cited": [
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=83"
+      ],
+      "tools": [
+        "research:rag"
+      ],
+      "llm": [
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "calculation",
+      "gold": "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=83",
+      "figures_ok": true,
+      "page_cited": true,
+      "verdict": "partial",
+      "verdict_reason": "The answer correctly states the audit and other services fees, the total, and the percentage of other services. It also notes that out‑of‑pocket expenses are excluded. However, it does not mention that the fees are paid to S.R. Batliboi & Associates LLP and all entities in its network, which is part of the scope described in the reference."
+    }
+  ]
+}

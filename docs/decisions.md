@@ -612,3 +612,50 @@ were still found by hand.
 - New quarters enter retrieval and the Quant Agent's views the same evening. The eval sets still cite fixed files
   and pages, but retrieval scores can shift as documents are added, because more of a company's documents compete
   for the top places. Compare eval runs only over the same index contents.
+
+## ADR-013: Verifier v2 checks the words around each figure (2026-12-11)
+
+**Context.** Verifier v1 matched figures by value only. A figure that is somewhere in the cited evidence passed,
+whatever the sentence said about it. In the Phase 5 eval, Q022 said Infosys's dividend "increased" from ₹46 to
+₹43, and it passed. A test run also showed the reverse risk: every check that rejects a good answer turns it into
+a retry or a refusal.
+
+**Decisions.**
+- **Three checks, in code (`finsight/agents/claim_checks.py`), each fired only by a clear contradiction.**
+  - **Direction.** "increased/fell ... from A to B" (or "to B from A") must agree with A against B. The direction
+    word is the last one in the same clause; negated words, losses in brackets and mixed units are skipped. A
+    calculation code did (`{c1}`) must agree with the verb in front of it ("rose by {c1}" with a negative value is
+    rejected), which also catches a and b swapped.
+  - **Label.** The metric a sentence gives a figure as (a fixed vocabulary of about 30 names, specific before
+    general: "profit before tax" is not "profit") must not differ from the metric at *every* place that figure
+    occurs in the cited evidence. A place is the figure's line, plus its column header in a ' | ' table (SQL
+    results and ratio tables); a SQL figure with neither falls back to the metric names in the SQL. A place with
+    no metric name is unknown, never a contradiction. Figures that are also in the question are not judged.
+  - **Unit.** A figure given as a percentage that the evidence has only as an amount, or the reverse; unknown
+    units are skipped.
+- **Tuned on development data only:** a replay of the stored drafts of questions in no eval set, a mutation test
+  (one planted error in drafts both versions accept), and a live development run against v1 at the same commit.
+- **`FINSIGHT_VERIFIER=v1`** switches the new checks off, for A/B runs; `versions()` records which ran, and
+  `run_agent_eval.py` tags v1 result files.
+
+- **The sign of a calculation is judged only for percent changes** (changed after the set-3 run; see below). A
+  difference with its figures swapped keeps its size, and "a decline of {c2}" with a positive c2 reads correctly.
+  A percent change with its figures swapped has the wrong base, so its number is wrong.
+
+**Consequences.**
+- Development, final checks: 0 new rejections on 129 replayed drafts; identical answers to v1 on 30 live
+  questions; planted label errors caught 18/35 (v1 0/35). Planted direction (4) and unit (3) errors were mostly
+  in sentences the checks do not cover, so their behaviour rests on the unit tests.
+- **Eval set 3, one run each (README):** v1 12 correct / 2 partial / 6 incorrect of 20 answered; v2 as first
+  run refused H004 and H006 and was otherwise the same. Both refusals were false alarms of the difference-sign
+  check on correct sentences; both answers were wrong for other reasons, so accuracy when answered rose from
+  0.60 to 0.67 by luck. After the fix (not re-scored), the stored set-3 drafts all pass, so on set 3 v2 equals
+  v1. **v2 caught no real error on set 3.** It stays the default because it removes a known class of error (the
+  Q022 kind; label mismatches) at no measured cost.
+- The judge (Groq strict JSON schema) returned an empty generation on one set-3 prompt; the eval harness now
+  falls back to plain JSON for that error only.
+- **Not caught, by design:** a figure from the wrong row whose label is copied correctly (Q023: "Americas" where
+  the reference means North America), periods (table columns carry the year in a header the passage may not
+  repeat), and labels outside the vocabulary.
+- A label written loosely ("revenue margin" for net margin) still passes when it shares one name with the
+  evidence ("margin"). Precision was preferred to recall.

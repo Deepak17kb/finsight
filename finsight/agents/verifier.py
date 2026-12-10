@@ -82,6 +82,11 @@ def verify(draft: Draft, evidence: list[Evidence], *, question: str, no_docs: se
     for name in CALC.findall(draft.answer):
         if name not in values:
             problems.append(f"{{{name}}} has no matching calculation")
+    # Only a percent change's sign is checked against the verb before it. A difference with a and b swapped keeps its
+    # size, and "a decline of {c2}" with a positive {c2} reads correctly (set 3, H004 and H006, rejected by the first
+    # v2 run); a swapped percent change has the wrong base, so its number itself is wrong.
+    pct_changes = {k: v for k, v in values.items()
+                   if any(c.name.strip("{} ") == k and c.op == "percent_change" for c in draft.calculations)}
 
     for n, s in enumerate(sentences(draft.answer), 1):
         ids = [i for i in cited_ids(s) if i in by_id]
@@ -97,7 +102,7 @@ def verify(draft: Draft, evidence: list[Evidence], *, question: str, no_docs: se
             if V2:
                 problems += label_and_unit_problems(plain, n, [by_id[i] for i in ids], question)
         if V2:
-            problems += direction_problems(CITE.sub(" ", s), n, values)
+            problems += direction_problems(CITE.sub(" ", s), n, pct_changes)
         if COMMENTARY.search(plain) and not INABILITY.search(plain):
             named = set(detect_companies(plain))
             bad = sorted(named & no_docs)

@@ -40,7 +40,7 @@ sys.path.insert(0, str(ROOT))
 from pydantic import BaseModel  # noqa: E402
 
 from finsight.db import get_engine  # noqa: E402
-from finsight.llm import GROQ_MODEL, as_data, complete  # noqa: E402
+from finsight.llm import GROQ_MODEL, LLMError, _json_part, as_data, complete, complete_text  # noqa: E402
 from finsight.rag.answer import PROMPT_VERSION, answer  # noqa: E402
 from finsight.rag.chunking import CHUNKER_VERSION  # noqa: E402
 from finsight.rag.figures import figure_set, figures, found  # noqa: E402
@@ -63,14 +63,26 @@ class Verdict(BaseModel):
     reason: str
 
 
+_JUDGE_JSON = '\nReply with only a JSON object: {"verdict": "correct" | "partial" | "incorrect", "reason": "<one sentence>"}.'
+
+
 def judge(question: str, reference: str, unit: str, period: str, candidate: str, also: str = "") -> Verdict:
     """The reference needs its unit: "-663" is INR crore, and 6,632 million is the same figure.
     ``also``: another reading the eval accepts as correct (column also_accepted)."""
     ref = f"{reference}\n(unit: {unit or 'as stated'}; fiscal period: {period})"
     if also.strip():
         ref += f"\nAlso accepted as correct: {also.strip()}"
-    v, _ = complete(Verdict, _JUDGE, f"Question: {question}\n\n{as_data('reference answer', ref)}\n\n"
-                    f"{as_data('answer to grade', candidate)}", provider="groq", max_tokens=700)
+    prompt = f"Question: {question}\n\n{as_data('reference answer', ref)}\n\n{as_data('answer to grade', candidate)}"
+    try:
+        v, _ = complete(Verdict, _JUDGE, prompt, provider="groq", max_tokens=700)
+    except LLMError as e:
+        if "json_validate_failed" not in str(e):
+            raise
+        # Groq's strict JSON-schema mode occasionally returns an empty generation for a prompt (set 3, H017), while
+        # the same request without the schema grades normally. Only these calls take the plain route, so every
+        # verdict already given (and cached) stays the same; the reply is still validated against Verdict.
+        text, _ = complete_text(_JUDGE + _JUDGE_JSON, prompt, provider="groq", max_tokens=1000)
+        v = Verdict.model_validate_json(_json_part(text))
     return v
 
 

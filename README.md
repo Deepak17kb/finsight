@@ -655,7 +655,8 @@ question
        Model Agent     governance red flags, results event study, credibility, evasiveness, report changes
   -> Writer (Gemini, then Groq, then local): a draft with evidence ids after every sentence
   -> Verifier (code): every figure must be in the evidence its sentence cites, arithmetic is redone by code,
-     commentary needs a document and must never be about a company without documents
+     commentary needs a document and must never be about a company without documents; v2 (ADR-013): the
+     direction, metric and unit words around a figure must not contradict the evidence
      -> rejected: back to the Writer with the problems named (at most 2 retries), then abstain
   -> answer + coverage notes written by code -> answer_audit (scripts/ask.py --replay ID)
 ```
@@ -698,8 +699,9 @@ in `answer_audit`.
   and the Writer's refusal reason then replaced the reason code had decided. Both causes are fixed and tested.
   The coverage note itself was in both answers.
 - **Right figures, wrong words:** Q022 says Infosys's dividend "increased" from ₹46 to ₹43. Q023 does the right
-  arithmetic in code on the wrong line: Americas instead of North America, 50.56% against 48.6%. The Verifier
-  checks figures, not the words around them. This is the known limit, now measured.
+  arithmetic in code on the wrong line: Americas instead of North America, 50.56% against 48.6%. Verifier v1
+  checked figures, not the words around them. Verifier v2 (below) checks direction words, so it would reject
+  the Q022 kind; it cannot reject the Q023 kind, where the label is copied correctly from the wrong line.
 - **Definitions and data basis:**
   - Q025: the ratio engine's operating margin (20.92%) excludes exceptional items; the reported margin (20.3%)
     does not.
@@ -729,6 +731,70 @@ machine-written document questions and 15 SQL questions):
 **Changed after the eval run, not re-scored:**
 - Writer v3 reports the database's checked figure when it holds the one asked for. A smoke question (not from
   the eval) got TCS's MD&A "₹52,820 crore" in place of the reported ₹49,454 crore, without saying they differ.
+  - Cost, found on the development set on 2026-12-11: document questions answered fell from 14/15 to 12/15.
+    Writer v3 refuses D102, which has a false premise ("the financial analyst"), so refusing is defensible. It
+    also refuses D039, which names no company; writer v2 had answered it from the right passage. That one is a
+    real coverage loss.
+- Verifier v2 (next section) targets the Q022 kind of error.
+
+### Verifier v2: the words around each figure (2026-12-11, ADR-013)
+
+v1 accepted any figure that was in the cited evidence, whatever the sentence said about it. v2 adds three
+checks in code (`finsight/agents/claim_checks.py`). Each fires only on a clear contradiction, because a false
+alarm turns a good answer into a retry or a refusal.
+
+| Check | Rejected | Accepted |
+|---|---|---|
+| Direction | "increased from ₹46.00 to ₹43.00"; "rose by {c1}" when the percent change c1 is negative | negated words; losses in brackets; figures in different units |
+| Label | "revenue of 49,454" when 49,454 is net profit on its evidence line or under its SQL column header | evidence lines with no metric name (unknown is never a contradiction) |
+| Unit | a percentage where the evidence has only an amount, or the reverse | units the evidence does not state |
+
+**Development set** (questions in no eval file):
+
+| | v1 | v2 |
+|---|---|---|
+| Stored drafts re-checked: new rejections | | 0 of 129 |
+| Live run, 30 questions, same commit | | identical answers to v1 |
+| Planted wrong labels caught | 0/35 | 18/35 |
+| Planted wrong directions / units caught | 0/4, 0/3 | 0/4, 0/3 |
+
+The planted direction and unit errors are mostly in sentences with no "from A to B" or no stated unit, so those
+two checks rest on their unit tests.
+
+**Eval set 3** (`questions_set3.csv`: 20 annual-report questions by Deepak, scored for the first time; v1 and v2
+run once each at commit `ca796fa`; `eval/results/2026-12-11_agents_set3{_verifier-v1,}.json`):
+
+| | v1 | v2 as run |
+|---|---|---|
+| Answered (of 20) | 20 | 18 |
+| Judge: correct / partial / incorrect | 12 / 2 / 6 | 12 / 2 / 4 |
+| Accuracy when answered | 0.60 | 0.67 |
+| Correct of all 20 | 0.60 | 0.60 |
+| Every reference figure in the answer (strict) | 7/19 | 7/17 |
+| Cites the eval's exact page | 12/20 | 11/18 |
+
+- **The v2 gain is not real.** Both refusals, H004 and H006, were false alarms on correct sentences: "India
+  recorded a decline of {c2}" with c2 = 22,060 − 15,775 = 6,285. The Writer put the earlier figure first, so the
+  difference is the size of the decline, and the check wrongly read its positive sign as a rise. Both answers
+  were wrong for other reasons, so the refusals happened to remove two wrong answers.
+- **Fixed after the run, not re-scored:** the sign is now judged only for percent changes. Swapping a percent
+  change's figures changes its base, so the number itself is wrong. A swapped difference keeps its size. Known
+  miss: a correctly ordered difference ("declined by {c1}" when c1 is +117) is no longer caught. Put back through
+  the fixed checks offline, all 20 set-3 drafts from the v1 run pass, so **on set 3 the fixed v2 equals v1: no
+  measured effect.**
+- **None of the six wrong answers is the kind v2 checks:**
+  - figure or row from the wrong place with its label copied correctly (H003: a geography for an industry
+    segment; H006: free cash flow ₹14,618 crore against the reference's ₹18,553 crore; H016: 29.48% against
+    29.6%);
+  - the reference groups UK and Continental Europe as "Europe" (H004);
+  - management's explanation differs (H010);
+  - the source's rounded 34% was used instead of 34.38% (H012).
+
+  Catching the first kind needs the Verifier to know which row and period a figure must come from, not only its
+  words.
+- **The judge's fallback.** On H017, Groq's strict JSON-schema mode returned an empty reply, while the same
+  request without the schema graded normally. That reply is now taken as plain JSON and validated. Only that call
+  used the fallback; every earlier verdict is unchanged and cached.
 
 ### Engineering
 

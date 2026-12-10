@@ -1,6 +1,7 @@
 """Query rewriting guards, the retrieval ladder, the LLM client and the eval metrics. No network, no models."""
 
 import importlib.util
+import sys
 from decimal import Decimal
 from pathlib import Path
 
@@ -247,3 +248,31 @@ def test_answer_scorer_accepts_the_alternative_reading():
     assert ra.figures_match(row, [figure_set("Profit was ₹26,713 crore [1].")]) is True
     assert ra.figures_match(row, [figure_set("Profit was ₹25,000 crore [1].")]) is False
     assert ra.figures_match({"answer": "AI-led growth", "also_accepted": "", "answer_type": "text"}, [figure_set("x")]) is None
+
+
+def test_judge_falls_back_to_plain_json_when_groq_schema_mode_fails(monkeypatch):
+    """Groq's strict schema mode can return an empty generation; the judge then asks for plain JSON and validates it."""
+    from finsight.llm import LLMError
+
+    spec2 = importlib.util.spec_from_file_location("run_answers", ROOT / "eval" / "run_answers.py")
+    ra = importlib.util.module_from_spec(spec2)
+    monkeypatch.setitem(sys.modules, "run_answers", ra)      # pydantic resolves Verdict's annotations through it
+    spec2.loader.exec_module(ra)
+
+    def schema_fails(*a, **k):
+        raise LLMError('groq 400: {"error":{"code":"json_validate_failed","failed_generation":""}}')
+
+    monkeypatch.setattr(ra, "complete", schema_fails)
+    monkeypatch.setattr(ra, "complete_text", lambda *a, **k: ('**Grade**\n{"verdict": "partial", "reason": "r"}', None))
+    assert ra.judge("q", "ref", "", "FY2026", "cand").verdict == "partial"
+
+    def other_error(*a, **k):
+        raise LLMError("groq 401: bad key")
+
+    monkeypatch.setattr(ra, "complete", other_error)
+    try:
+        ra.judge("q", "ref", "", "FY2026", "cand")
+    except LLMError:
+        pass
+    else:
+        raise AssertionError("errors other than json_validate_failed must still raise")

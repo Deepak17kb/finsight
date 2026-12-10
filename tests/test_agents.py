@@ -357,3 +357,16 @@ def test_quant_login_role_is_read_only_and_cannot_see_raw_tables(conn):
     with pytest.raises(DBAPIError, match="permission denied"):
         conn.execute(text("SELECT 1 FROM public.financial_facts"))
     conn.execute(text("ROLLBACK TO SAVEPOINT s"))
+
+
+def test_v2_judges_the_sign_of_a_percent_change_but_not_of_a_difference():
+    """A swapped difference keeps its size ("a decline of 117" reads right); a swapped percent change has the wrong
+    base, so its number is wrong (SYNTHETIC figures from EV: 2,670 in FY2026, 2,553 in FY2025)."""
+    swapped_diff = Calculation(name="c1", op="difference", a="2,553", b="2,670")          # earlier figure first
+    assert verify(_d("Revenue rose by {c1} [Q1].", [swapped_diff]), EV, question="q", no_docs=NO_DOCS).ok
+    later_first = Calculation(name="c1", op="difference", a="2,670", b="2,553")
+    # KNOWN MISS: wrong here (revenue rose by 117), but a difference does not say which figure is the later one
+    assert verify(_d("Revenue declined by {c1} [Q1].", [later_first]), EV, question="q", no_docs=NO_DOCS).ok
+    swapped_pct = Calculation(name="c1", op="percent_change", a="2,553", b="2,670")       # -4.38%: a fall
+    v = verify(_d("Revenue rose by {c1} [Q1].", [swapped_pct]), EV, question="q", no_docs=NO_DOCS)
+    assert not v.ok and any("'rose'" in p for p in v.problems)

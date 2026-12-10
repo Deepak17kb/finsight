@@ -540,20 +540,37 @@ For each phase: short plan → implement → `pytest` → run on real data → u
   - Ops: the Postgres container does not restart with Docker Desktop. Run `docker start finsight-postgres`; the
     update script does this itself.
   - 300 tests pass.
-- 2026-12-11 (**Verifier v2, built and checked on development data; set-3 A/B not run yet**):
+- 2026-12-11 (**Verifier v2 done; eval set 3 scored for the first time**; ADR-013, README "Verifier v2"):
   - `finsight/agents/claim_checks.py` (wired into `verifier.py`; `FINSIGHT_VERIFIER=v1` switches it off):
-    direction words against "from A to B" and against computed changes; the metric a figure is given as against
-    its evidence line or table column header (SQL results use their column headers); percentage against amount.
+    - direction words against "from A to B", and against the sign of a **percent change** only;
+    - the metric a figure is given as, against its evidence line or table column header (SQL results use their
+      column headers);
+    - percentage against amount.
+
     Each check fires only on a clear contradiction. `figures.figure_spans` gives figure positions.
-  - Development checks (no eval data): replay over 75 stored non-eval drafts: 0 new rejections. Planted errors
-    in drafts both versions accept: label 14/23 caught (v1 0/23); direction 0/2 and unit 0/1 (too few to judge).
-    Live dev run, v1 vs v2 at the same commit: identical answers on all 30 questions
-    (`eval/results/2026-12-11_agents_dev{,_verifier-v1}.json`).
-  - Not caught, by design: a figure from the wrong row with its label copied correctly (Q023 kind); periods.
-  - Dev document questions answered fell from 14/15 (2026-12-09) to 12/15 under BOTH verifiers. Cause: **writer
+  - **Development** (no eval data), final checks:
+    - 129 stored drafts re-checked: 0 new rejections;
+    - live run, v1 vs v2 at the same commit: identical answers on 30 questions;
+    - planted wrong labels caught 18/35 (v1 0/35).
+  - **Set 3, one run each at `ca796fa`:**
+    - v1: 20/20 answered, 12 correct / 2 partial / 6 incorrect;
+    - v2 as run: refused H004 and H006, otherwise the same. Both were **false alarms**: "a decline of {c2}" with
+      the earlier figure first is correct, and the check judged the sign of a difference.
+    - Fixed after the run, not re-scored: the sign is judged for percent changes only. The stored set-3 drafts
+      all pass the fixed checks, so on set 3 v2 = v1. **v2 caught no real error on set 3**; it stays the default
+      (no measured cost; it removes the Q022 kind and label mismatches).
+    - The six wrong answers are wrong-row/period picks with correct labels (H003, H006, H016), the reference's
+      Europe grouping (H004), the drivers (H010) and the source's rounding (H012). A Verifier would need to know
+      which row and period a figure must come from to catch the first kind.
+  - Set 3 has now been used: like the other two sets, it must not be used to tune.
+  - Dev document questions answered fell from 14/15 (2026-12-09) to 12/15 under both verifiers. Cause: **writer
     v3** refuses two that writer v2 answered. D102 has a false premise ("the financial analyst"), so refusing is
     defensible. D039 names no company, and v2 had answered it from the right passage: a real coverage loss.
-  - `run_agent_eval.py` adds `_verifier-v1` to the file name for v1 runs.
-  - 314 tests pass.
-  - **Next:** set-3 A/B, once each: `FINSIGHT_VERIFIER=v1 .venv\Scripts\python.exe eval\run_agent_eval.py --set set3`,
-    then the same without the variable. Then README section + ADR-013.
+  - Eval harness:
+    - `run_agent_eval.py` adds `_verifier-v1` to the file name for v1 runs;
+    - the judge falls back to plain JSON when Groq's strict schema mode returns an empty generation (H017).
+  - 316 tests pass.
+  - **Next options:**
+    1. Phase 6: FastAPI, Streamlit, Langfuse, CI and deployment.
+    2. Retrain the SQL model with more varied phrasings (another Colab run by Deepak).
+    3. Fresh blind eval questions from Deepak: all three sets have now been scored.

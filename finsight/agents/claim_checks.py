@@ -2,7 +2,8 @@
 
 Three checks, each fired only by a clear contradiction (a false alarm turns a good answer into a refusal):
 - direction: "increased/fell ... from A to B" must agree with A vs B, and "grew/declined by {c1}" with the sign of
-  the value code computed for c1 (this also catches a calculation whose a and b were swapped);
+  the percent change code computed for c1 (this also catches one whose a and b were swapped; the verifier passes
+  percent changes only, since a swapped difference keeps its size and "a decline of {c2}" reads correctly);
 - label: when the answer names a metric for a figure ("revenue of 1,62,990"), and every place that figure occurs in
   the cited evidence is labelled with a different metric (that row says "Employee benefit expenses"), it is
   rejected. A place with no recognisable metric (a table cell under a header the passage does not repeat) is
