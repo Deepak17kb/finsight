@@ -511,10 +511,16 @@ For each phase: short plan → implement → `pytest` → run on real data → u
       quarters were added, with pledge flags NULL before 2018. Long lists in the report are now grouped per company;
     - no documents due.
   - 299 tests pass.
-  - **Resume here (laptop closed mid-step):**
-    1. Run `scripts/update_all.py` again. Expect TECHM fixed, its stale flag resolved, and a quiet report.
-    2. Install the daily task: `scripts/update_all.py --install-schedule --at 21:00`. It was NOT installed yet.
-    3. ~~Then the Colab GGUF~~: done 2026-12-11 (entry below).
+  - Done 2026-12-11:
+    - **Second run:** TECHM recovered, the stale flag closed, and a quiet day reported "nothing new" with all
+      steps green.
+    - **Scheduled task "FinSight daily update" installed** (daily 21:00, `pythonw.exe`; remove with `--remove-schedule`).
+      It was triggered once by hand: exit 0, and `check_setup` shows it.
+    - **Prices:** Yahoo sometimes serves the latest NSE day with an empty Close until later. The loader drops that row
+      and the next run fills it, so prices can lag one day.
+    - **Prices rewritten every run:** each download rewrites most price rows, because adjusted closes change in
+      tiny float digits. Harmless, but it is table churn; round before the upsert if it ever matters.
+    - The Colab GGUF is done (entry below).
 - 2026-12-11: **text-to-SQL fine-tune scored** (README "Text-to-SQL"; Phase 3 is now complete).
   - Files: `models/finsight-sql/` (q4_k_m GGUF, 2.5 GB, and the LoRA zip; gitignored). Ollama model
     `finsight-sql`, created from `notebooks/Modelfile.finsight-sql`.
