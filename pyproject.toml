@@ -24,13 +24,18 @@ dependencies = [
     "statsmodels>=0.14",            # event study (market model)
     "sentencepiece>=0.2",           # DeBERTa-v3 tokenizer (sentiment model)
     "peft>=0.13",                   # LoRA fine-tune of the reranker
+    "transformers>=4.45",           # sentiment model and reranker fine-tunes (also pulled in by sentence-transformers)
+    "scikit-learn>=1.5",            # anomaly detector, baselines, CV
+    "scipy>=1.13",
+    "langgraph>=1.0",               # Phase 5 supervisor graph
 ]
 # NOTE: torch is installed separately from the CUDA wheel index
 # (see CLAUDE.md §2). Do not add it here, or pip may pull the CPU build.
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
-eval = ["ragas>=0.4.4"]      # faithfulness scoring (Apache-2.0); usage reporting is switched off in run_answers.py
+eval = ["ragas>=0.4.4",      # faithfulness scoring (Apache-2.0); usage reporting is switched off in run_answers.py
+        "openai>=1.0"]       # RAGAS reaches Groq through its OpenAI-compatible endpoint (run_answers.py)
 
 [tool.setuptools.packages.find]
 include = ["finsight*"]

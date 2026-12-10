@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-11",
+  "commit": "acdd126",
+  "set": "eval",
+  "model": "ollama:finsight-sql",
+  "max_tokens": 1024,
+  "n": 4,
+  "execution_accuracy": 0.75,
+  "execution_accuracy_lenient": 0.75,
+  "valid_sql_rate": 1.0,
+  "errors": {},
+  "median_seconds": 4.43,
+  "by_family": {
+    "eval": 0.75
+  },
+  "per_question": [
+    {
+      "id": "N004",
+      "family": "eval",
+      "question": "What was Coforge's consolidated revenue from operations in FY2026?",
+      "sql": "SELECT value, unit FROM quant.financials WHERE symbol = 'COFORGE' AND metric = 'revenue' AND period_type = 'annual' AND fiscal_year = 2026",
+      "status": "ok",
+      "correct": true,
+      "correct_lenient": true,
+      "seconds": 3.23
+    },
+    {
+      "id": "N015",
+      "family": "eval",
+      "question": "How much did Coforge's consolidated revenue from operations grow between FY2025 (as restated) and FY2026, in absolute and percentage terms?",
+      "sql": "SELECT round(b.value - a.value, 2) AS growth_in_crore, round(100 * (b.value - a.value) / abs(a.value), 2) AS growth_pct FROM quant.financials a JOIN quant.financials b ON b.symbol = a.symbol AND b.metric = a.metric AND b.period_type = 'annual' WHERE a.symbol = 'COFORGE' AND a.metric = 'revenue' AND a.period_type = 'annual' AND a.fiscal_year = 2025 AND b.fiscal_year = 2026",
+      "status": "ok",
+      "correct": false,
+      "correct_lenient": false,
+      "seconds": 4.79
+    },
+    {
+      "id": "N017",
+      "family": "eval",
+      "question": "What was Coforge's consolidated profit attributable to owners as a percentage of revenue from operations in FY2026?",
+      "sql": "SELECT round(100 * n.value / r.value, 2) AS pct_of_revenue FROM quant.financials n JOIN quant.financials r ON r.symbol = n.symbol AND r.period_type = 'annual' AND r.fiscal_year = n.fiscal_year AND r.metric = 'revenue' WHERE n.symbol = 'COFORGE' AND n.metric = 'net_profit_owners' AND n.period_type = 'annual' AND n.fiscal_year = 2026",
+      "status": "ok",
+      "correct": true,
+      "correct_lenient": true,
+      "seconds": 4.43
+    },
+    {
+      "id": "N023",
+      "family": "eval",
+      "question": "What was Paytm's profit after tax (PAT) in Q2 FY2027?",
+      "sql": "SELECT value, unit FROM quant.financials WHERE symbol = 'PAYTM' AND metric = 'net_profit' AND period_type = 'quarter' AND fiscal_year = 2027 AND fiscal_quarter = 2",
+      "status": "ok",
+      "correct": true,
+      "correct_lenient": true,
+      "seconds": 3.15
+    }
+  ]
+}

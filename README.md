@@ -401,7 +401,7 @@ Sources: `eval/results/2026-12-07_embedder.json`, `2026-12-07_reranker.json`, `2
 `2026-12-09_hybrid+rerank_chunker3_questions_new_bge-reranker-finsight.json` (v2), `eval/dev/results.json`
 (keys tagged `@bge-…`; v1 under `@bge-reranker-finsight-v1`).
 
-### Text-to-SQL fine-tune (data and notebook ready; Colab run pending)
+### Text-to-SQL fine-tune (trained 2026-12-10; second to Gemini on dev, so it is the first fallback)
 
 **What generated SQL may touch.** Migration 010 adds a `quant` schema of read-only views: companies, headline
 financials in ₹ crore, prices, shareholding, audit reports and governance events. Generated SQL runs through
@@ -427,7 +427,7 @@ The tests confirm the role cannot read the raw tables, even when the static chec
 exported to GGUF for Ollama with a non-thinking chat template that matches training. Scoring
 (`eval/run_sql_eval.py`) is by execution: on the dev set the result must equal the gold SQL's result, and on
 Deepak's database questions it must contain the reference figure. Base model, fine-tune and Gemini are compared
-the same way. **The baseline numbers are below; the fine-tune itself has not been trained yet.**
+the same way. The fine-tune's results follow the baselines.
 
 **Baselines on the dev set (146 questions; 2026-12-08).**
 - **Same input for every model:** the same prompt (schema, company list and "one SELECT, nothing else") and the
@@ -455,6 +455,41 @@ the same way. **The baseline numbers are below; the fine-tune itself has not bee
   - N023: correct SQL plus one stray token, which made it invalid.
   - N015: asks for growth against Coforge's FY2025 *as restated*. The database deliberately keeps the original
     figures (the never-mix-versions rule), so no SQL over it can return that answer.
+
+**The fine-tune (`finsight-sql`, Qwen3-4B QLoRA, 2 epochs; scored 2026-12-11).** Training ran on Deepak's
+free Colab T4 (46 minutes; validation loss 0.0179 after epoch 1, 0.0127 after epoch 2). It was exported to a
+2.5 GB q4_k_m GGUF and runs in Ollama on the laptop.
+
+| Model | Strict | Lenient | Valid SQL | Median seconds |
+|---|---|---|---|---|
+| Gemini | 0.47 | **0.88** | 0.99 | 7.7 |
+| **finsight-sql (fine-tune)** | **0.76** | 0.82 | 0.97 | **3.6** |
+| Base Qwen3-4B | 0.11 | 0.30 | 0.40 | 23 |
+
+- **The fine-tune fixed what it was meant to fix.**
+  - Valid SQL rose from 40% to 97%.
+  - Lenient accuracy rose from 0.30 to 0.82.
+  - It copies the expected output columns, so its strict score (0.76) is far above Gemini's (0.47).
+  - It runs locally, twice as fast as Gemini, with no rate limit.
+- **It did not beat Gemini on the agreed metric.** The comparison on the lenient score was fixed before training.
+  - Paired over the same 146 questions: Gemini 0.877, fine-tune 0.822. Gemini alone is right on 17, the
+    fine-tune alone on 9, and both are wrong on 9.
+  - Difference −0.055, 95% bootstrap CI −0.123 to +0.014. That is not significant, but it points to Gemini.
+- **Where it fails.** Dev questions are phrased in ways training never used. On five families the fine-tune falls
+  back to its most common pattern (`SELECT value, unit ... WHERE metric = ...`):
+  - "employee costs/revenue" returns employee cost alone (quarter margin, 1/6);
+  - it invents a metric `debt_to_equity` instead of dividing debt by equity (0/4);
+  - "peak quarter" sorts by date instead of by value (0/3);
+  - "year to 1 March 2021" drops the start of the window (high/low, 0/4);
+  - it maps "July–September 2024" to Q3 FY2025 instead of Q2 (quarter-on-quarter, 1/8).
+
+  These are gaps in phrasing coverage, not noise. More varied training questions for these families are the
+  obvious next step.
+- **Routing, decided on dev:** Gemini first, then the fine-tune, then Groq (`finsight/agents/quant.py`, tested).
+  The fine-tune is measured and local; Groq's SQL accuracy was never measured.
+- **Deepak's held-out database questions (scored once, after the routing decision):** the fine-tune gets 3 of 4,
+  and Gemini 2. The fine-tune's miss is N015, which no SQL over this database can answer. Four questions are too
+  few to change a decision made on 146.
 
 ## Phase 4 results
 
@@ -711,7 +746,7 @@ machine-written document questions and 15 SQL questions):
   are cached). The first test answer, recorded before router v2, replays as "different", and the report names
   the router and writer prompt versions, the new evidence and the changed SQL output.
 - **Model routing.** The local `qwen3:4b` handles only the router fallback. Text-to-SQL uses Gemini (0.88
-  lenient dev accuracy, against 0.30 for base Qwen3-4B), then Groq. The Writer uses Gemini, then Groq, then
+  lenient dev accuracy), then the local fine-tune `finsight-sql` (0.82; base Qwen3-4B 0.30), then Groq. The Writer uses Gemini, then Groq, then
   local. Every call's latency and cache use is logged. Cost is ₹0 (free tiers).
 - **Not done yet:** Langfuse tracing (Phase 6).
 

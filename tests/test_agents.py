@@ -333,6 +333,14 @@ def test_sql_tool_repairs_once_with_the_error_then_falls_back(conn, monkeypatch)
     assert ev[0].sql == "SELECT 1" and ev[0].kind == "numbers"
 
 
+def test_sql_routes_keep_gemini_first_and_the_fine_tune_as_first_fallback(monkeypatch):
+    """Decided on the dev lenient score (Gemini 0.877 vs finsight-sql 0.822); see quant.sql_routes."""
+    monkeypatch.setattr(qa, "ollama_models", lambda: frozenset({"qwen3", "finsight-sql"}))
+    assert qa.sql_routes() == [("gemini", None), ("ollama", "finsight-sql"), ("groq", None)]
+    monkeypatch.setattr(qa, "ollama_models", lambda: frozenset({"qwen3"}))
+    assert qa.sql_routes() == [("gemini", None), ("groq", None)]
+
+
 def test_ratio_columns_follow_the_question():
     assert qa.ratio_columns("What was the EBITDA margin?")[0] == "ebitda_margin"
     assert qa.ratio_columns("debt to equity") == ["debt_to_equity"]

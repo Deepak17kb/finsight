@@ -514,4 +514,23 @@ For each phase: short plan → implement → `pytest` → run on real data → u
   - **Resume here (laptop closed mid-step):**
     1. Run `scripts/update_all.py` again. Expect TECHM fixed, its stale flag resolved, and a quiet report.
     2. Install the daily task: `scripts/update_all.py --install-schedule --at 21:00`. It was NOT installed yet.
-    3. Then the Colab GGUF (item 4 of "Next steps").
+    3. ~~Then the Colab GGUF~~: done 2026-12-11 (entry below).
+- 2026-12-11: **text-to-SQL fine-tune scored** (README "Text-to-SQL"; Phase 3 is now complete).
+  - Files: `models/finsight-sql/` (q4_k_m GGUF, 2.5 GB, and the LoRA zip; gitignored). Ollama model
+    `finsight-sql`, created from `notebooks/Modelfile.finsight-sql`.
+  - Dev, 146 questions, strict / lenient / valid SQL:
+    - finsight-sql: **0.76 / 0.82 / 0.97**, 3.6 s;
+    - Gemini: 0.47 / **0.88** / 0.99;
+    - base Qwen3-4B: 0.11 / 0.30 / 0.40.
+  - Paired lenient difference −0.055 (95% CI −0.123 to +0.014): **not adopted as first choice**.
+  - Routing is now Gemini → finsight-sql → Groq (`quant.sql_routes`, tested).
+  - Failures are systematic phrasing gaps in 5 families: margin as a ratio, D/E, peak quarter, a 52-week window,
+    and calendar-to-fiscal quarter mapping. More varied training phrasings would be the fix, plus another Colab
+    run if Deepak wants it.
+  - Held-out database questions, scored once after the decision: fine-tune 3/4, Gemini 2/4 (N015 is
+    unanswerable by design).
+  - `pyproject.toml` now lists langgraph, scikit-learn, scipy and transformers, plus `openai` in the `eval` extra.
+    They were imported but not declared.
+  - Ops: the Postgres container does not restart with Docker Desktop. Run `docker start finsight-postgres`; the
+    update script does this itself.
+  - 300 tests pass.

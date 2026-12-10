@@ -1,8 +1,7 @@
 """Quant Agent: read-only text-to-SQL on the approved ``quant`` views, and the ratio engine.
 
-Text-to-SQL model routing (measured in Phase 3, README "Text-to-SQL"): the fine-tuned local model
-``finsight-sql`` when Ollama has it, else Gemini (dev lenient execution accuracy 0.88; base Qwen3-4B 0.30),
-with Groq as the fallback when Gemini fails. Generated SQL runs on the Quant Agent's own login role
+Text-to-SQL model routing (measured, README "Text-to-SQL"): Gemini first (dev lenient execution accuracy
+0.88), then the fine-tuned local ``finsight-sql`` when Ollama has it (0.82; base Qwen3-4B 0.30), then Groq. Generated SQL runs on the Quant Agent's own login role
 (migration 012) in a READ ONLY transaction under SET LOCAL ROLE finsight_quant (finsight/quant/sql.py).
 
 The ratio engine is deterministic code over the point-in-time fact reader, so it also serves ``as_of``
@@ -51,9 +50,13 @@ def ollama_models() -> frozenset[str]:
 
 
 def sql_routes() -> list[tuple[str, str | None]]:
-    """(provider, model) in the order they are tried."""
+    """(provider, model) in the order they are tried.
+
+    Decided on the dev set's lenient score, as fixed before the fine-tune was trained (README "Text-to-SQL"):
+    Gemini 0.877, finsight-sql 0.822 (paired difference -0.055, 95% CI -0.123 to +0.014), so Gemini stays first.
+    The fine-tune is the first fallback: measured, local, no rate limit. Groq's SQL accuracy was never measured."""
     if FINETUNED_SQL_MODEL in ollama_models():
-        return [("ollama", FINETUNED_SQL_MODEL), ("gemini", None), ("groq", None)]
+        return [("gemini", None), ("ollama", FINETUNED_SQL_MODEL), ("groq", None)]
     return [("gemini", None), ("groq", None)]
 
 
