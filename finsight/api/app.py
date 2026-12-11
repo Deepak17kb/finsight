@@ -1,0 +1,172 @@
+"""FinSight HTTP API (Phase 6).
+
+    POST /ask                      {"question", "as_of"?} -> the verified answer (FinalAnswer), audit record stored
+    GET  /ask/stream?question=...  server-sent events: one per agent step (plan, tool, draft, verdict), then "final"
+    GET  /answers/{id}             the audit record of an answer
+    POST /answers/{id}/replay      run the question again and report what changed
+    GET  /companies                the 26 companies and whether FinSight has their documents
+    GET  /companies/{symbol}       dashboard data, point in time (?as_of=YYYY-MM-DD), cached per data version
+    GET  /companies/{symbol}/note.pdf   the research note (?summary=false skips the LLM summary)
+    GET  /documents/{path}         a source PDF under data/pdfs, for clickable citations (#page=N works in browsers)
+    GET  /health
+
+Run: .venv\\Scripts\\python.exe -m uvicorn finsight.api.app:app --port 8000
+Agent runs are serialised by a lock: they share one GPU (reranker, sentiment model) and the local LLM.
+"""
+
+from __future__ import annotations
+
+import json
+import threading
+from collections.abc import Iterator
+from datetime import date
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException, Query
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import FileResponse, StreamingResponse
+from pydantic import BaseModel, Field
+from sqlalchemy import text
+
+from finsight.api import dashboard as dash
+from finsight.config import DATA_DIR, ROOT
+from finsight.db import get_engine
+
+PDF_ROOT = (DATA_DIR / "pdfs").resolve()
+CACHE_DIR = DATA_DIR / "cache" / "api"
+MAX_QUESTION = 600
+_RUN_LOCK = threading.Lock()
+
+app = FastAPI(title="FinSight", version="0.6.0",
+              description="Research copilot for Indian IT, AI and fintech companies: every figure verified, "
+                          "every answer auditable.")
+
+
+class AskRequest(BaseModel):
+    question: str = Field(min_length=3, max_length=MAX_QUESTION)
+    as_of: date | None = None
+
+
+def _cache():
+    from diskcache import Cache
+
+    return Cache(str(CACHE_DIR))
+
+
+def _question(q: str) -> str:
+    q = q.strip()
+    if not 3 <= len(q) <= MAX_QUESTION:
+        raise HTTPException(422, f"question must be 3 to {MAX_QUESTION} characters")
+    return q
+
+
+@app.get("/health")
+def health() -> dict:
+    with get_engine().connect() as conn:
+        n = conn.execute(text("SELECT count(*) FROM companies")).scalar()
+    return {"ok": True, "companies": n}
+
+
+@app.post("/ask")
+def ask(req: AskRequest) -> dict:
+    from finsight.agents.graph import ask as run_ask
+
+    q = _question(req.question)
+    with _RUN_LOCK, get_engine().connect() as conn:
+        final = run_ask(conn, q, as_of=req.as_of)
+        conn.commit()
+    return jsonable_encoder(final)
+
+
+def _sse(ev: dict) -> str:
+    return f"data: {json.dumps(jsonable_encoder(ev), ensure_ascii=False)}\n\n"
+
+
+@app.get("/ask/stream")
+def ask_stream(question: str = Query(..., max_length=MAX_QUESTION), as_of: date | None = None) -> StreamingResponse:
+    from finsight.agents.graph import stream
+
+    q = _question(question)
+
+    def events() -> Iterator[str]:
+        with _RUN_LOCK, get_engine().connect() as conn:
+            try:
+                for ev in stream(conn, q, as_of=as_of):
+                    if ev["event"] == "final":
+                        conn.commit()                   # the audit record exists before the client sees its id
+                    yield _sse(ev)
+            except Exception as e:                      # noqa: BLE001 - the client must hear about it, not hang
+                conn.rollback()
+                yield _sse({"event": "error", "message": f"{type(e).__name__}: {str(e)[:300]}"})
+    return StreamingResponse(events(), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
+@app.get("/answers/{answer_id}")
+def answer(answer_id: int) -> dict:
+    from finsight.audit.trail import load
+
+    with get_engine().connect() as conn:
+        try:
+            return jsonable_encoder(load(conn, answer_id))
+        except KeyError:
+            raise HTTPException(404, f"no answer {answer_id}") from None
+
+
+@app.post("/answers/{answer_id}/replay")
+def replay(answer_id: int) -> dict:
+    from finsight.audit.trail import replay as run_replay
+
+    with _RUN_LOCK, get_engine().connect() as conn:
+        try:
+            rep = run_replay(conn, answer_id)
+        except KeyError:
+            raise HTTPException(404, f"no answer {answer_id}") from None
+        conn.commit()
+    return jsonable_encoder(rep)
+
+
+@app.get("/companies")
+def companies() -> list[dict]:
+    with get_engine().connect() as conn:
+        return dash.companies(conn)
+
+
+@app.get("/companies/{symbol}")
+def company(symbol: str, as_of: date | None = None) -> dict:
+    d = as_of or date.today()
+    with get_engine().connect() as conn:
+        sym = symbol.upper()
+        if dash.company_row(conn, sym) is None:
+            raise HTTPException(404, f"unknown company {symbol}")
+        key = ("dashboard", sym, d.isoformat(), dash.data_stamp(conn))
+        with _cache() as cache:
+            hit = cache.get(key)
+            if hit is not None:
+                return hit
+            with _RUN_LOCK:                             # the report and call engines load GPU models
+                out = dash.dashboard(conn, sym, d)
+            cache.set(key, out, expire=7 * 24 * 3600)
+    return out
+
+
+@app.get("/companies/{symbol}/note.pdf")
+def note(symbol: str, summary: bool = True, as_of: date | None = None) -> FileResponse:
+    from finsight.report.note import build
+
+    with _RUN_LOCK, get_engine().connect() as conn:
+        sym = symbol.upper()
+        if dash.company_row(conn, sym) is None:
+            raise HTTPException(404, f"unknown company {symbol}")
+        n = build(conn, sym, as_of=as_of, summary=summary)
+        conn.commit()                                   # the summary is an audited answer
+    return FileResponse(n.path, media_type="application/pdf", filename=Path(n.path).name)
+
+
+@app.get("/documents/{path:path}")
+def document(path: str) -> FileResponse:
+    """Only PDFs under data/pdfs (the indexed source documents); nothing else on disk is reachable."""
+    p = (ROOT / path).resolve() if path.startswith("data/") else (PDF_ROOT / path).resolve()
+    if not p.is_relative_to(PDF_ROOT) or p.suffix.lower() != ".pdf" or not p.is_file():
+        raise HTTPException(404, "no such document")
+    return FileResponse(p, media_type="application/pdf", headers={"Content-Disposition": f'inline; filename="{p.name}"'})

@@ -574,3 +574,23 @@ For each phase: short plan → implement → `pytest` → run on real data → u
     1. Phase 6: FastAPI, Streamlit, Langfuse, CI and deployment.
     2. Retrain the SQL model with more varied phrasings (another Colab run by Deepak).
     3. Fresh blind eval questions from Deepak: all three sets have now been scored.
+- 2026-12-11 (**Phase 6, step 1: API + Streamlit app**; README "Phase 6"):
+  - `finsight/api/app.py` (FastAPI): `POST /ask`, `GET /ask/stream` (SSE), `GET /answers/{id}`,
+    `POST /answers/{id}/replay`, `GET /companies[/{symbol}[/note.pdf]]`, `GET /documents/{path}` (only PDFs under
+    `data/pdfs`), `GET /health`. Agent runs are serialised by a lock (one GPU).
+    Run: `.venv\Scripts\python.exe -m uvicorn finsight.api.app:app --port 8000`.
+  - `finsight/api/dashboard.py`: point-in-time dashboard JSON from the same code as the research note.
+    diskcache in `data/cache/api/`, keyed by `max(ingest_runs.finished_at)`.
+  - `graph.stream()` yields one event per finished step, then the final answer; `ask()` is built on it.
+  - `app/streamlit_app.py`: Ask (live trace, clickable page citations, replay), Company (dashboard, governance,
+    guidance record, call diff, report changes, note PDF), About. Page code runs only as `__main__`.
+    Run: `.venv\Scripts\python.exe -m streamlit run app\streamlit_app.py`.
+  - New packages (the `app` extra): fastapi, uvicorn, streamlit, plotly (httpx and diskcache were already there).
+  - Checked live: streamed HCLTech question (answer #293, replay identical); every Streamlit page driven by
+    AppTest against the live API with no exceptions.
+  - 329 tests pass (7 API, 5 app).
+  - **Next in Phase 6:**
+    - GitHub Actions CI (pytest with a pgvector service container);
+    - Langfuse tracing (needs Deepak's keys; no-op without them);
+    - Docker image for API + app;
+    - hosted demo (needs an account and a decision on what data may ship).

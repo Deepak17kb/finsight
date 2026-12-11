@@ -836,6 +836,33 @@ run once each at commit `ca796fa`; `eval/results/2026-12-11_agents_set3{_verifie
   - When the system abstains, the note says so instead of showing a summary.
   - Layout uses PyMuPDF's HTML Story, so no new dependency was needed.
 
+## Phase 6: API and web app (in progress)
+
+```
+Streamlit app (app/streamlit_app.py)  --HTTP-->  FastAPI (finsight/api/app.py)  -->  agents, engines, Postgres
+  Ask: chat, live agent trace,                    POST /ask, GET /ask/stream (server-sent events),
+       clickable page citations, replay           GET /answers/{id}, POST /answers/{id}/replay,
+  Company: dashboard, governance, guidance,       GET /companies[/{symbol}[/note.pdf]], GET /documents/{path}
+       call diff, report changes, note PDF
+```
+
+- **Streaming.** `graph.stream()` yields one event per finished agent step (the plan, each tool call, each
+  draft and verdict), then the verified answer after its audit record is stored. `ask()` is built on it, so the
+  whole agent test suite runs through the streaming path.
+- **Citations open the cited page.** `[R2]` links to `/documents/data/pdfs/...pdf#page=N`. That endpoint serves
+  only PDFs under `data/pdfs`; path traversal is tested.
+- **Dashboards are point in time** (`?as_of=`) and built by the same code as the research note and the Model
+  Agent. They are cached with diskcache, keyed by the last finished loader run, so a cached dashboard never
+  outlives its data. On real data the first Infosys load took 21 s (the call-diff and report-change engines load
+  models); cached loads take 0.3 s.
+- **One agent run at a time.** The agents share one 6 GB GPU and the local LLM, so runs are serialised.
+- **Checked live on real data:** a streamed question (HCLTech FY2026 revenue, profit and demand commentary): plan,
+  three tool calls, one draft accepted, about 20 s, answer #293. Its replay over HTTP was identical. The Streamlit
+  pages were driven headlessly (Streamlit's AppTest) against the live API with no exceptions.
+- **Tests:** 7 API tests on the test database (agents faked), and 5 app tests against a faked API.
+- **Not done yet:** Langfuse tracing (needs keys), CI on GitHub Actions, a Docker image for the app, and the hosted
+  demo (needs an account, plus a decision on which data may be shipped: raw NSE files and PDFs must not be).
+
 ## Automatic data updates (ADR-012)
 
 `scripts/update_all.py` brings everything up to date in one run and reports **what is new** and **what it could
@@ -904,6 +931,11 @@ docker compose up -d
 # 7. Keep the data current: run now, or every evening at 21:00 (remove with --remove-schedule)
 .venv\Scripts\python.exe scripts\update_all.py
 .venv\Scripts\python.exe scripts\update_all.py --install-schedule --at 21:00
+
+# 8. The web app: the API first, then the Streamlit front end (http://localhost:8501)
+uv pip install --python .venv\Scripts\python.exe -e ".[app]"
+.venv\Scripts\python.exe -m uvicorn finsight.api.app:app --port 8000
+.venv\Scripts\python.exe -m streamlit run app\streamlit_app.py
 ```
 
 ## Layout
@@ -923,6 +955,8 @@ finsight/agents/             Phase 5: planner, quant, research, model, verifier,
 finsight/audit/trail.py      answer audit trail and replay
 finsight/analysis/call_diff.py  earnings-call diff (guidance revisions, tone, least-matched passages)
 finsight/report/note.py      research-note PDF (scripts/research_note.py)
+finsight/api/                Phase 6: FastAPI app (ask, streamed agent steps, audit, replay, dashboards, documents)
+app/streamlit_app.py         Phase 6: web front end over the API (chat with live trace, company dashboard)
 finsight/update.py           automatic update: all loaders, what changed, "needs you" items, notification
 finsight/ingest/discover.py  finds, checks and saves new transcripts and annual reports from NSE
 eval/                        questions.csv (Deepak), validator, run_eval.py, run_agent_eval.py, results/

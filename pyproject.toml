@@ -34,6 +34,12 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
+app = ["fastapi>=0.115",     # Phase 6 API (finsight/api/app.py)
+       "uvicorn>=0.30",
+       "httpx>=0.27",        # the Streamlit app calls the API; FastAPI's TestClient
+       "diskcache>=5.6",     # dashboard cache
+       "streamlit>=1.40",    # app/streamlit_app.py
+       "plotly>=5.20"]
 eval = ["ragas>=0.4.4",      # faithfulness scoring (Apache-2.0); usage reporting is switched off in run_answers.py
         "openai>=1.0"]       # RAGAS reaches Groq through its OpenAI-compatible endpoint (run_answers.py)
 

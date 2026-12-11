@@ -1,0 +1,159 @@
+"""The Streamlit app (Phase 6), run headless with Streamlit's AppTest against a FAKE API (httpx patched).
+Every company figure here is SYNTHETIC; no LLM, database or network is used."""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+from contextlib import contextmanager
+
+import httpx
+import pytest
+from streamlit.testing.v1 import AppTest
+
+from finsight.config import ROOT
+
+APP = str(ROOT / "app" / "streamlit_app.py")
+
+
+def _module():
+    spec = importlib.util.spec_from_file_location("finsight_streamlit_app", APP)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+class Resp:
+    def __init__(self, data=None, status: int = 200, lines: list[str] | None = None):
+        self.status_code, self._data, self._lines = status, data, lines or []
+        self.text = json.dumps(data)
+        self.content = b"%PDF synthetic"
+
+    def json(self):
+        return self._data
+
+    def raise_for_status(self):
+        if self.status_code >= 400:
+            raise httpx.HTTPStatusError("bad", request=None, response=None)
+
+    def iter_lines(self):
+        yield from self._lines
+
+
+COMPANIES = [{"symbol": "ACME", "name": "Acme Tech", "segment": "IT Services", "doc_coverage": True},
+             {"symbol": "BETA", "name": "Beta Soft", "segment": "IT Services", "doc_coverage": False}]
+YEAR = {"period": "FY2026", "fiscal_year": 2026, "fiscal_quarter": None, "revenue_cr": 123456.0, "net_profit_cr": 9876.0,
+        "operating_margin": 21.5, "net_margin": 8.0, "revenue_yoy": 4.2, "net_profit_yoy": -1.1, "roe": 30.0,
+        "debt_to_equity": 0.0}
+
+
+def dashboard(sym: str) -> dict:
+    covered = sym == "ACME"
+    return {"company": next(c for c in COMPANIES if c["symbol"] == sym), "as_of": "2026-12-01",
+            "financials": {"annual": [YEAR], "quarterly": [{**YEAR, "period": "Q2 FY2027"}], "note": "synthetic"},
+            "prices": {"series": [{"date": "2026-11-27", "company": 100.0, "nifty_it": 100.0},
+                                  {"date": "2026-12-04", "company": 101.0, "nifty_it": 99.0}], "note": "rebased"},
+            "results_reactions": [], "governance": {"rules": 9, "flags": [
+                {"rule": "x", "severity": "high", "title": "Synthetic flag", "evidence": [
+                    {"date": "2026-10-01", "source": "shareholding", "ref": None, "detail": "synthetic"}]}]},
+            "credibility": {"summary": None, "statements": []} if covered else None,
+            "latest_call": None, "report_change": None,
+            "documents_note": None if covered else "FinSight has no annual reports or call transcripts for Beta Soft."}
+
+
+EVENTS = [{"event": "plan", "t": 0, "symbols": ["ACME"], "segment": None, "covered": ["ACME"], "not_covered": [],
+           "intents": [], "router": "rules", "tasks": [{"agent": "research", "tool": "rag", "symbols": ["ACME"]}],
+           "abstentions": [], "refusal": None},
+          {"event": "tool", "t": 1, "agent": "research", "tool": "rag", "ok": True, "seconds": 1.0,
+           "evidence_ids": ["R1"], "error": None},
+          {"event": "draft", "t": 2, "attempt": 1, "model": "fake/w", "answerable": True},
+          {"event": "verdict", "t": 2, "attempt": 1, "ok": True, "problems": []}]
+
+
+def final(status="answered", reason=None, text="Revenue was ₹1,234 crore [R1]."):
+    return {"event": "final", "answer": {
+        "answer_id": 7, "question": "q", "status": status, "text": text, "refusal_reason": reason, "abstentions": [],
+        "sources": [{"id": "R1", "agent": "research", "tool": "rag", "kind": "document", "label": "p",
+                     "text": "synthetic", "citation": "data/pdfs/ACME/FY2026_annual_report.pdf#page=12", "sql": None}]
+        if status != "refused" else [], "problems": [], "attempts": 1, "seconds": 2.0}}
+
+
+@pytest.fixture()
+def fake_api(monkeypatch):
+    st = {"up": True, "final": final(), "posts": []}
+
+    def get(url, params=None, timeout=None):
+        if not st["up"]:
+            raise httpx.ConnectError("down")
+        path = url.split("8000", 1)[1]
+        if path == "/health":
+            return Resp({"ok": True})
+        if path == "/companies":
+            return Resp(COMPANIES)
+        return Resp(dashboard(path.rsplit("/", 1)[1]))
+
+    @contextmanager
+    def stream(method, url, params=None, timeout=None):
+        yield Resp(lines=[f"data: {json.dumps(e)}" for e in [*EVENTS, st["final"]]])
+
+    def post(url, timeout=None):
+        st["posts"].append(url)
+        return Resp({"answer_id": 7, "replay_id": 8, "identical": True, "differences": [], "final": {}})
+    monkeypatch.setattr(httpx, "get", get)
+    monkeypatch.setattr(httpx, "stream", stream)
+    monkeypatch.setattr(httpx, "post", post)
+    monkeypatch.setenv("FINSIGHT_API_URL", "http://api.test:8000")
+    return st
+
+
+def run(page: str | None = None) -> AppTest:
+    at = AppTest.from_file(APP, default_timeout=60)
+    at.run()
+    if page:
+        at.sidebar.radio[0].set_value(page).run()
+    return at
+
+
+def test_helpers():
+    m = _module()
+    assert m.indian(123456789.0) == "12,34,56,789" and m.indian(-1234.5, 1) == "-1,234.5" and m.indian(None) == "n/a"
+    assert m.doc_link("data/pdfs/ACME/FY2026_annual_report.pdf#page=3").endswith(
+        "/documents/data/pdfs/ACME/FY2026_annual_report.pdf#page=3")
+    assert m.doc_link("SQL: SELECT 1") is None
+    src = [{"id": "R1", "citation": "data/pdfs/ACME/FY2026_annual_report.pdf#page=3"}, {"id": "Q1", "citation": "SQL"}]
+    out = m.link_citations("Up [Q1]. Said so [R1, Q1].", src)
+    assert "[Q1]" in out and "[[R1](" in out and "#page=3)" in out
+
+
+def test_api_down_shows_how_to_start_it(fake_api):
+    fake_api["up"] = False
+    at = run()
+    assert "not reachable" in at.error[0].value and not at.exception
+
+
+def test_company_page(fake_api):
+    at = run("Company")
+    assert not at.exception and at.title[0].value == "Acme Tech"
+    assert at.metric[0].value == "₹1,23,456 cr"
+    assert any("Synthetic flag" in e.label for e in at.expander)
+    at.sidebar.selectbox[0].set_value("Beta Soft (BETA)").run()
+    assert not at.exception and any("no annual reports" in i.value for i in at.info)
+
+
+def test_ask_shows_the_trace_the_answer_with_page_links_and_replays(fake_api):
+    at = run()
+    at.chat_input[0].set_value("What was Acme's revenue?").run()
+    assert not at.exception
+    md = [m.value for m in at.markdown]
+    assert any(x.startswith("**Planner**") for x in md) and any("accepted" in x for x in md)
+    assert any("[[R1](" in x and "FY2026_annual_report.pdf#page=12" in x for x in md)
+    at.button[0].click().run()
+    assert fake_api["posts"][-1].endswith("/answers/7/replay")
+    assert any("reproduced answer #7 exactly" in s.value for s in at.success)
+
+
+def test_a_refusal_is_shown_with_its_reason(fake_api):
+    fake_api["final"] = final("refused", "no_documents", "FinSight has no documents for Beta Soft.")
+    at = run()
+    at.chat_input[0].set_value("What did Beta's management say?").run()
+    assert not at.exception and "no documents for this company" in at.warning[0].value

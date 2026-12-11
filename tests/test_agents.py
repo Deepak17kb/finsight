@@ -293,6 +293,19 @@ def test_audit_record_and_replay(conn, fakes):
     assert "final text differs" in rep.differences
 
 
+def test_stream_reports_each_step_then_the_stored_answer(conn, fakes):
+    fakes["drafts"] = [_d("TCS revenue was ₹2,699 crore [Q1]."), _d("TCS revenue was ₹2,670 crore [Q1].")]
+    events = list(gr.stream(conn, "What was TCS's revenue in FY2026?", use_llm_router=False))
+    kinds = [e["event"] for e in events]
+    assert kinds[0] == "plan" and kinds[-1] == "final" and "tool" in kinds
+    assert kinds[kinds.index("draft"):-1] == ["draft", "verdict", "draft", "verdict"]
+    verdicts = [e for e in events if e["event"] == "verdict"]
+    assert not verdicts[0]["ok"] and any("2699" in p for p in verdicts[0]["problems"]) and verdicts[1]["ok"]
+    final = events[-1]["answer"]
+    assert final.status == "answered" and trail.load(conn, final.answer_id)["final_text"] == final.text
+    assert all(e["t"] >= 0 for e in events[:-1])
+
+
 def test_documents_changed_detects_a_new_version(conn):
     conn.execute(text("""INSERT INTO answer_audit (question, status, final_text, plan, evidence, tool_calls, llm_calls,
                          drafts, documents, versions, settings)

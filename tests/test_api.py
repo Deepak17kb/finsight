@@ -1,0 +1,122 @@
+"""The HTTP API (Phase 6). Agents are faked (fixed evidence, queued drafts); every figure is SYNTHETIC."""
+
+from __future__ import annotations
+
+import contextlib
+import json
+from types import SimpleNamespace
+
+import pytest
+from fastapi.testclient import TestClient
+
+from finsight.agents import graph as gr
+from finsight.agents.schemas import Draft, Evidence, LLMCall, ToolCall
+from finsight.api import app as api
+
+
+def _ev(body: str) -> Evidence:
+    return Evidence(id="", agent="quant", tool="sql", symbols=["TCS"], kind="numbers", label="SQL", text=body,
+                    citation="SQL")
+
+
+def _d(answer: str) -> Draft:
+    return Draft(answerable=True, refusal_reason="none", answer=answer, calculations=[])
+
+
+@pytest.fixture()
+def client(conn, monkeypatch, tmp_path):
+    """The API on the test transaction: its commits are no-ops, so the rollback after the test undoes everything."""
+    monkeypatch.setattr(conn, "commit", lambda: None)
+    monkeypatch.setattr(conn, "rollback", lambda: None)
+    monkeypatch.setattr(api, "get_engine", lambda: SimpleNamespace(connect=lambda: contextlib.nullcontext(conn)))
+    monkeypatch.setattr(api, "CACHE_DIR", tmp_path / "cache")
+    return TestClient(api.app)
+
+
+@pytest.fixture()
+def fake_agents(monkeypatch):
+    drafts: list[Draft] = []
+
+    def sql_tool(conn, task, *a):
+        return [_ev("symbol | fiscal_year | value\nTCS | 2026 | 2,670")], \
+            ToolCall(agent="quant", tool="sql", input={}, ok=True, seconds=0.0), []
+
+    def write(plan, evidence, names, problems=None):
+        return drafts.pop(0), LLMCall(step="writer", provider="fake", model="w", seconds=0.0, cached=False,
+                                      prompt_chars=1, reply_chars=1)
+    monkeypatch.setattr(gr.quant, "sql_tool", sql_tool)
+    monkeypatch.setattr(gr.quant, "ratios_tool", sql_tool)
+    monkeypatch.setattr(gr.research, "research_tool", sql_tool)
+    monkeypatch.setattr(gr, "write", write)
+    monkeypatch.setattr("finsight.agents.planner.llm_intents", lambda q: ([], None))      # never the local LLM
+    return drafts
+
+
+def test_health_and_companies(client):
+    assert client.get("/health").json() == {"ok": True, "companies": 26}
+    cs = client.get("/companies").json()
+    assert len(cs) == 26 and sum(c["doc_coverage"] for c in cs) == 5
+
+
+def test_ask_returns_the_verified_answer_and_stores_it(client, fake_agents):
+    fake_agents += [_d("TCS revenue was ₹2,670 crore [Q1].")]
+    r = client.post("/ask", json={"question": "What was TCS's revenue in FY2026?"})
+    assert r.status_code == 200
+    a = r.json()
+    assert a["status"] == "answered" and "2,670" in a["text"] and a["sources"][0]["id"] == "Q1"
+    rec = client.get(f"/answers/{a['answer_id']}").json()
+    assert rec["final_text"] == a["text"] and rec["drafts"][0]["verdict"]["ok"]
+
+
+def test_stream_sends_each_step_then_the_final_answer(client, fake_agents):
+    fake_agents += [_d("TCS revenue was ₹2,699 crore [Q1]."), _d("TCS revenue was ₹2,670 crore [Q1].")]
+    with client.stream("GET", "/ask/stream", params={"question": "What was TCS's revenue in FY2026?"}) as r:
+        assert r.headers["content-type"].startswith("text/event-stream")
+        events = [json.loads(line[6:]) for line in r.iter_lines() if line.startswith("data: ")]
+    kinds = [e["event"] for e in events]
+    assert kinds[0] == "plan" and kinds[-1] == "final" and kinds.count("verdict") == 2
+    assert events[-1]["answer"]["status"] == "answered" and events[-1]["answer"]["answer_id"]
+
+
+def test_stream_reports_an_error_instead_of_hanging(client, monkeypatch):
+    def boom(*a, **k):
+        raise RuntimeError("tool exploded")
+        yield                                                                       # pragma: no cover
+    monkeypatch.setattr("finsight.agents.graph.stream", boom)
+    with client.stream("GET", "/ask/stream", params={"question": "What was TCS's revenue?"}) as r:
+        events = [json.loads(line[6:]) for line in r.iter_lines() if line.startswith("data: ")]
+    assert events == [{"event": "error", "message": "RuntimeError: tool exploded"}]
+
+
+def test_bad_requests(client):
+    assert client.post("/ask", json={"question": "hi"}).status_code == 422
+    assert client.post("/ask", json={"question": "x" * 601}).status_code == 422
+    assert client.get("/answers/987654321").status_code == 404
+    assert client.get("/companies/NOSUCH").status_code == 404
+
+
+def test_dashboard_is_cached_per_data_version(client, monkeypatch):
+    calls = []
+    monkeypatch.setattr(api.dash, "dashboard", lambda conn, s, d: calls.append(s) or {"company": {"symbol": s}})
+    assert client.get("/companies/tcs").json() == {"company": {"symbol": "TCS"}}
+    assert client.get("/companies/TCS").json() == {"company": {"symbol": "TCS"}}
+    assert calls == ["TCS"]
+    monkeypatch.setattr(api.dash, "data_stamp", lambda conn: "after the next update")
+    client.get("/companies/TCS")
+    assert calls == ["TCS", "TCS"]
+
+
+def test_documents_serves_only_pdfs_under_data_pdfs(client, monkeypatch, tmp_path):
+    root = tmp_path / "repo"
+    (root / "data" / "pdfs" / "ACME").mkdir(parents=True)
+    (root / "data" / "pdfs" / "ACME" / "FY2026_annual_report.pdf").write_bytes(b"%PDF-1.4 synthetic")
+    (root / "data" / "pdfs" / "ACME" / "notes.txt").write_text("not a pdf")
+    (root / ".env").write_text("SECRET=1")
+    monkeypatch.setattr(api, "ROOT", root)
+    monkeypatch.setattr(api, "PDF_ROOT", (root / "data" / "pdfs").resolve())
+    ok = client.get("/documents/data/pdfs/ACME/FY2026_annual_report.pdf")
+    assert ok.status_code == 200 and ok.content.startswith(b"%PDF")
+    assert client.get("/documents/ACME/FY2026_annual_report.pdf").status_code == 200
+    for bad in ("data/pdfs/../../.env", "data/.env", "ACME/notes.txt", "../.env", "data/pdfs/ACME/missing.pdf",
+                "data/pdfs/%2e%2e/%2e%2e/.env"):
+        assert client.get(f"/documents/{bad}").status_code == 404, bad

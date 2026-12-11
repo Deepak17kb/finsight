@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import re
 import time
+from collections.abc import Iterator
 from datetime import date
 from typing import Any, TypedDict
 
@@ -186,13 +187,65 @@ def run(conn: Connection, question: str, *, as_of: date | None = None, use_llm_r
     return graph.invoke({"question": q, "as_of": as_of, "t0": time.time()}, {"recursion_limit": 60})
 
 
+def _step_event(node: str, update: dict, t0: float) -> dict | None:
+    """What one finished graph step did, for a live trace (JSON-ready). None for steps with nothing to show."""
+    t = round(time.time() - t0, 2)
+    if node == "planner":
+        p: Plan = update["plan"]
+        return {"event": "plan", "t": t, "symbols": p.symbols, "segment": p.segment, "covered": p.covered,
+                "not_covered": p.not_covered, "intents": list(p.intents), "router": p.router,
+                "tasks": [{"agent": k.agent, "tool": k.tool, "symbols": k.symbols} for k in p.tasks],
+                "abstentions": [a.text for a in p.abstentions],
+                "refusal": p.refusal.text if p.refusal else None}
+    if node == "tool":
+        c: ToolCall = update["tool_calls"][-1]
+        return {"event": "tool", "t": t, "agent": c.agent, "tool": c.tool, "ok": c.ok, "seconds": c.seconds,
+                "evidence_ids": c.evidence_ids, "error": c.error}
+    if node == "writer":
+        if update.get("writer_failed"):
+            return {"event": "writer_failed", "t": t}
+        d: DraftRecord = update["drafts"][-1]
+        return {"event": "draft", "t": t, "attempt": d.attempt, "model": d.model, "answerable": d.draft.answerable}
+    if node == "verifier":
+        drafts: list[DraftRecord] = update["drafts"]
+        if not drafts or drafts[-1].verdict is None:
+            return None
+        v = drafts[-1].verdict
+        return {"event": "verdict", "t": t, "attempt": drafts[-1].attempt, "ok": v.ok, "problems": v.problems}
+    return None
+
+
+def stream(conn: Connection, question: str, *, as_of: date | None = None, use_llm_router: bool = True,
+           record: bool = True, replay_of: int | None = None) -> Iterator[dict]:
+    """Run the graph step by step. Yields one event per finished step (plan, each tool call, each draft and verdict),
+    then ``{"event": "final", "answer": FinalAnswer}`` after the audit record is stored. The caller commits."""
+    from finsight.audit.trail import record as save
+
+    graph = build(conn, use_llm_router=use_llm_router)
+    t0 = time.time()
+    q = re.sub(r"\s+", " ", question).strip()
+    state: dict[str, Any] = {}
+    for mode, chunk in graph.stream({"question": q, "as_of": as_of, "t0": t0}, {"recursion_limit": 60},
+                                    stream_mode=["updates", "values"]):
+        if mode == "values":
+            state = chunk
+            continue
+        for node, update in chunk.items():
+            ev = _step_event(node, update or {}, t0)
+            if ev:
+                yield ev
+    final: FinalAnswer = state["final"]
+    if record:
+        final.answer_id = save(conn, state, use_llm_router=use_llm_router, replay_of=replay_of)
+    yield {"event": "final", "answer": final}
+
+
 def ask(conn: Connection, question: str, *, as_of: date | None = None, use_llm_router: bool = True,
         record: bool = True, replay_of: int | None = None) -> FinalAnswer:
     """Answer a question and (by default) store its audit record. The caller commits."""
-    from finsight.audit.trail import record as save
-
-    state = run(conn, question, as_of=as_of, use_llm_router=use_llm_router)
-    final = state["final"]
-    if record:
-        final.answer_id = save(conn, state, use_llm_router=use_llm_router, replay_of=replay_of)
+    final = None
+    for ev in stream(conn, question, as_of=as_of, use_llm_router=use_llm_router, record=record, replay_of=replay_of):
+        if ev["event"] == "final":
+            final = ev["answer"]
+    assert final is not None
     return final
