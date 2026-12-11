@@ -860,8 +860,16 @@ Streamlit app (app/streamlit_app.py)  --HTTP-->  FastAPI (finsight/api/app.py)  
   three tool calls, one draft accepted, about 20 s, answer #293. Its replay over HTTP was identical. The Streamlit
   pages were driven headlessly (Streamlit's AppTest) against the live API with no exceptions.
 - **Tests:** 7 API tests on the test database (agents faked), and 5 app tests against a faked API.
-- **Not done yet:** Langfuse tracing (needs keys), CI on GitHub Actions, a Docker image for the app, and the hosted
-  demo (needs an account, plus a decision on which data may be shipped: raw NSE files and PDFs must not be).
+- **CI** (`.github/workflows/tests.yml`): every push runs the whole suite on GitHub Actions, using a pgvector
+  service container and CPU PyTorch, with no secrets. Only the bge-small tokenizer files (about 1 MB) are
+  downloaded, and pytest then runs offline, so no test can fetch a model. First green run: 329 passed.
+  - The eval sets are not scored in CI. They need the private document index and database (`data/` is never
+    committed), and every run would spend the free LLM quotas.
+- **Not done yet:**
+  - Langfuse tracing (needs keys);
+  - a Docker image for the app;
+  - the hosted demo, which needs an account and a decision on which data may be shipped (raw NSE files and
+    PDFs must not be).
 
 ## Automatic data updates (ADR-012)
 

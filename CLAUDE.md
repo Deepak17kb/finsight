@@ -589,8 +589,11 @@ For each phase: short plan → implement → `pytest` → run on real data → u
   - Checked live: streamed HCLTech question (answer #293, replay identical); every Streamlit page driven by
     AppTest against the live API with no exceptions.
   - 329 tests pass (7 API, 5 app).
+  - **CI done** (`.github/workflows/tests.yml`): pgvector service container, CPU PyTorch, only the bge-small
+    tokenizer files downloaded, then pytest offline. First green run 2026-12-11: 329 passed. Actions
+    `checkout@v4` and `setup-uv@v6` run on Node 24 with a deprecation notice; bump them when newer majors are
+    confirmed.
   - **Next in Phase 6:**
-    - GitHub Actions CI (pytest with a pgvector service container);
-    - Langfuse tracing (needs Deepak's keys; no-op without them);
+    - Langfuse tracing (needs Deepak's keys);
     - Docker image for API + app;
     - hosted demo (needs an account and a decision on what data may ship).
