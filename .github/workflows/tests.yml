@@ -36,7 +36,6 @@ jobs:
       POSTGRES_PORT: "5432"
       CUDA_VISIBLE_DEVICES: ""
       PYTHONIOENCODING: utf-8
-      HF_HUB_OFFLINE: "1"          # a test must never download a model
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -48,5 +47,18 @@ jobs:
           uv venv --python 3.11 .venv
           uv pip install --python .venv/bin/python torch --index-url https://download.pytorch.org/whl/cpu
           uv pip install --python .venv/bin/python -e ".[dev,app]"
+      # Chunking counts tokens with the bge-small tokenizer: fetch its tokenizer files only (about 1 MB, MIT), never
+      # the model weights. pytest then runs offline, so no test can download a model.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-bge-small-en-v1.5-tokenizer-v1
+      - name: Fetch the bge-small tokenizer files
+        run: >-
+          .venv/bin/python -c "from huggingface_hub import snapshot_download;
+          snapshot_download('BAAI/bge-small-en-v1.5', allow_patterns=['config.json', 'tokenizer.json',
+          'tokenizer_config.json', 'vocab.txt', 'special_tokens_map.json'])"
       - name: pytest
+        env:
+          HF_HUB_OFFLINE: "1"
         run: .venv/bin/python -m pytest -q
