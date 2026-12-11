@@ -1,0 +1,52 @@
+# Runs the test suite on every push and pull request (CLAUDE.md Phase 6).
+# The tests use synthetic data, a throwaway Postgres database, and fakes for every LLM: no secrets, no models, no
+# network beyond package installs. The eval sets are not scored here: they need the private document index and
+# database (data/ is never committed) and would spend the free-tier LLM quotas; see README "Phase 6".
+name: tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: finsight
+          POSTGRES_PASSWORD: ci-only-not-a-secret
+          POSTGRES_DB: finsight
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U finsight -d finsight"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      POSTGRES_USER: finsight
+      POSTGRES_PASSWORD: ci-only-not-a-secret
+      POSTGRES_DB: finsight
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: "5432"
+      CUDA_VISIBLE_DEVICES: ""
+      PYTHONIOENCODING: utf-8
+      HF_HUB_OFFLINE: "1"          # a test must never download a model
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.11"
+          enable-cache: true
+      - name: Install (CPU PyTorch, then the project)
+        run: |
+          uv venv --python 3.11 .venv
+          uv pip install --python .venv/bin/python torch --index-url https://download.pytorch.org/whl/cpu
+          uv pip install --python .venv/bin/python -e ".[dev,app]"
+      - name: pytest
+        run: .venv/bin/python -m pytest -q
