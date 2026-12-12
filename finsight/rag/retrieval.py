@@ -15,6 +15,7 @@ from typing import Callable, Literal
 from pydantic import BaseModel
 from sqlalchemy import Connection, text
 
+from finsight.config import DEMO, DEMO_NOTE
 from finsight.rag.embed import EMBED_MODEL, embed_query, to_pgvector
 
 Method = Literal["dense", "bm25", "hybrid"]
@@ -61,6 +62,9 @@ class RetrievalResult(BaseModel):
 
 
 def no_documents_reason(name: str) -> str:
+    if DEMO:
+        return (f"This hosted demo of FinSight has financial and governance data for {name} but no annual reports or "
+                f"call transcripts ({DEMO_NOTE}), so it cannot answer document or management-commentary questions.")
     return (f"FinSight has financial and governance data for {name} but no annual reports or call "
             "transcripts, so it cannot answer document or management-commentary questions about it.")
 

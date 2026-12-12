@@ -21,6 +21,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 API = os.getenv("FINSIGHT_API_URL", "http://localhost:8000").rstrip("/")
+DEMO = os.getenv("FINSIGHT_DEMO") == "1"
 PUBLIC_API = os.getenv("FINSIGHT_PUBLIC_API_URL", API).rstrip("/")
 REASONS = {"no_documents": "FinSight has no documents for this company",
            "not_in_data": "the data FinSight holds does not answer it",
@@ -176,6 +177,9 @@ def ask_page() -> None:
             try:
                 with httpx.stream("GET", f"{API}/ask/stream", params={"question": q, "session_id": session_id()},
                                   timeout=None) as r:
+                    if r.status_code == 429:                 # the demo's hourly cap
+                        r.read()
+                        raise httpx.HTTPError(r.json().get("detail", "Too many questions; try again later."))
                     r.raise_for_status()
                     for line in r.iter_lines():
                         if not line.startswith("data: "):
@@ -187,7 +191,8 @@ def ask_page() -> None:
                             turn["events"].append(e)
                             st.markdown(trace_line(e))
             except httpx.HTTPError as err:
-                turn["events"].append({"event": "error", "message": f"API unreachable: {err}"})
+                turn["events"].append({"event": "error", "message": str(err) if "try again" in str(err)
+                                       else f"API unreachable: {err}"})
                 st.markdown(trace_line(turn["events"][-1]))
             box.update(label="Agent trace", state="complete" if turn["final"] else "error", expanded=False)
         if turn["final"]:
@@ -374,6 +379,10 @@ def main() -> None:
                  "`.venv\\Scripts\\python.exe -m uvicorn finsight.api.app:app --port 8000`")
         st.stop()
     page = st.sidebar.radio("FinSight", ["Ask", "Company", "About"])
+    if DEMO:
+        st.sidebar.info("**Hosted demo.** Figures, prices and governance data for 26 companies. Document search "
+                        "(annual reports, call transcripts) runs only in the full local system, so commentary "
+                        "questions are declined here, with the reason. Questions are capped per hour (free LLM tiers).")
     {"Ask": ask_page, "Company": company_page, "About": about_page}[page]()
 
 

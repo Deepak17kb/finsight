@@ -659,3 +659,38 @@ a retry or a refusal.
   repeat), and labels outside the vocabulary.
 - A label written loosely ("revenue margin" for net margin) still passes when it shares one name with the
   evidence ("margin"). Precision was preferred to recall.
+
+## ADR-014: Tracing and the hosted demo (2026-12-12)
+
+**Tracing (Langfuse Cloud, SDK v5).**
+- One trace per question. The root is an `agent` observation; each graph node is a typed child (chain, tool,
+  retriever, agent, guardrail); each LLM call is a `generation` with its model and tokens.
+- Parents are passed explicitly through a ContextVar set inside each node, not through OpenTelemetry's ambient
+  context. `graph.stream()` is a generator, and the API resumes it on different threads, where an attached
+  context would leak or be detached in the wrong place. Trace attributes (session, tags, environment) are
+  re-applied with `propagate_attributes` around each child's creation; the span processor reads them at span
+  start.
+- Tracing is optional and must never change an answer:
+  - it is off without keys and in tests;
+  - every SDK call is wrapped, and failures are logged and skipped.
+- Reads use the v2 observations API: the legacy `/api/public/traces` now answers 410.
+
+**Hosted demo (Hugging Face Docker Space).**
+- One container runs Postgres, FastAPI and Streamlit, because a Space exposes a single port and the free tier
+  has no managed database. Postgres listens on 127.0.0.1 only; its passwords are random per start.
+- **What ships** (`finsight/demo_data.py`): figures, prices, data-quality flags and governance tables.
+- **What does not ship:**
+  - PDFs, raw XBRL/NSE files, document chunks and tables, BM25 terms;
+  - guidance extracted from transcripts;
+  - audit records and loader logs;
+  - raw NSE pledge replies (`raw` is emptied).
+
+  The staging script refuses forbidden file types, files over 8 MB and any secret value before upload.
+- **Every company has `doc_coverage = false` in the demo.** That is true there (no documents ship), so the
+  existing, code-enforced coverage rules decline commentary questions; only the wording says "hosted demo".
+  No second coverage mechanism was added.
+- **No local LLM:** Gemini first, then Groq. `OLLAMA_HOST` points at a closed port, so local fallbacks fail
+  fast. Agent runs are capped at 30 per rolling hour across all visitors, to protect the free quotas.
+- The image has no PyTorch: the demo path imports none of the model code.
+- The Space is created **private**. Making it public is Deepak's decision (NSE terms: ADR in
+  `docs/licences.md`).

@@ -886,10 +886,14 @@ Streamlit app (app/streamlit_app.py)  --HTTP-->  FastAPI (finsight/api/app.py)  
   - Checked live: a Persistent FY2026 question gave one trace with the tree above, and Gemini token counts on
     both generations. Langfuse shows no cost for `gemini-flash-lite-latest`: it has no price for that alias,
     and the free tier costs nothing anyway.
-- **Not done yet:**
-  - a Docker image for the app;
-  - the hosted demo, which needs an account and a decision on which data may be shipped (raw NSE files and
-    PDFs must not be).
+- **Hosted demo** (`deploy/hf_space/`, `scripts/build_demo_space.py`; ADR-014): a Hugging Face Docker Space that
+  runs Postgres, the API and the app in one container.
+  - **Ships:** figures, prices and governance data for all 26 companies.
+  - **Does not ship:** documents, transcripts, raw NSE files, models or audit records.
+  - Document search runs only locally, so the demo declines commentary questions with the reason.
+  - Gemini is the LLM, with Groq as the fallback, capped at 30 questions an hour.
+  - `build_demo_space.py` stages the Space and checks it (forbidden file types, size, secrets); `--push`
+    uploads it as a private Space.
 
 ## Automatic data updates (ADR-012)
 

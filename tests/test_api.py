@@ -53,7 +53,7 @@ def fake_agents(monkeypatch):
 
 
 def test_health_and_companies(client):
-    assert client.get("/health").json() == {"ok": True, "companies": 26}
+    assert client.get("/health").json() == {"ok": True, "companies": 26, "demo": False}
     cs = client.get("/companies").json()
     assert len(cs) == 26 and sum(c["doc_coverage"] for c in cs) == 5
 

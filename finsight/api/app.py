@@ -17,7 +17,10 @@ Agent runs are serialised by a lock: they share one GPU (reranker, sentiment mod
 from __future__ import annotations
 
 import json
+import os
 import threading
+import time
+from collections import deque
 from collections.abc import Iterator
 from datetime import date
 from contextlib import asynccontextmanager
@@ -30,13 +33,17 @@ from pydantic import BaseModel, Field
 from sqlalchemy import text
 
 from finsight.api import dashboard as dash
-from finsight.config import DATA_DIR, ROOT
+from finsight.config import DATA_DIR, DEMO, ROOT
 from finsight.db import get_engine
 
 PDF_ROOT = (DATA_DIR / "pdfs").resolve()
 CACHE_DIR = DATA_DIR / "cache" / "api"
 MAX_QUESTION = 600
 _RUN_LOCK = threading.Lock()
+# The hosted demo spends free LLM quotas: cap agent runs per rolling hour (all visitors together).
+DEMO_MAX_PER_HOUR = int(os.getenv("FINSIGHT_DEMO_MAX_PER_HOUR", "30"))
+_runs: deque[float] = deque()
+_RATE_LOCK = threading.Lock()
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
@@ -62,6 +69,19 @@ def _cache():
     return Cache(str(CACHE_DIR))
 
 
+def _rate_limit() -> None:
+    if not DEMO:
+        return
+    now = time.time()
+    with _RATE_LOCK:
+        while _runs and now - _runs[0] > 3600:
+            _runs.popleft()
+        if len(_runs) >= DEMO_MAX_PER_HOUR:
+            raise HTTPException(429, f"The demo answers at most {DEMO_MAX_PER_HOUR} questions an hour (free LLM "
+                                     f"quotas). Please try again in {int(3600 - (now - _runs[0])) // 60 + 1} minutes.")
+        _runs.append(now)
+
+
 def _question(q: str) -> str:
     q = q.strip()
     if not 3 <= len(q) <= MAX_QUESTION:
@@ -73,7 +93,7 @@ def _question(q: str) -> str:
 def health() -> dict:
     with get_engine().connect() as conn:
         n = conn.execute(text("SELECT count(*) FROM companies")).scalar()
-    return {"ok": True, "companies": n}
+    return {"ok": True, "companies": n, "demo": DEMO}
 
 
 @app.post("/ask")
@@ -81,6 +101,7 @@ def ask(req: AskRequest) -> dict:
     from finsight.agents.graph import ask as run_ask
 
     q = _question(req.question)
+    _rate_limit()
     with _RUN_LOCK, get_engine().connect() as conn:
         final = run_ask(conn, q, as_of=req.as_of, session_id=req.session_id, source="api")
         conn.commit()
@@ -97,6 +118,7 @@ def ask_stream(question: str = Query(..., max_length=MAX_QUESTION), as_of: date 
     from finsight.agents.graph import stream
 
     q = _question(question)
+    _rate_limit()
 
     def events() -> Iterator[str]:
         with _RUN_LOCK, get_engine().connect() as conn:
@@ -127,6 +149,7 @@ def answer(answer_id: int) -> dict:
 def replay(answer_id: int) -> dict:
     from finsight.audit.trail import replay as run_replay
 
+    _rate_limit()
     with _RUN_LOCK, get_engine().connect() as conn:
         try:
             rep = run_replay(conn, answer_id)

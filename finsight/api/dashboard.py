@@ -16,9 +16,14 @@ from typing import Any
 import pandas as pd
 from sqlalchemy import Connection, text
 
+from finsight.config import DEMO
+
 CRORE = 1e7
 NO_DOCS = ("FinSight has financial and governance data for {name} but no annual reports or call transcripts, so it "
            "cannot report management commentary.")
+if DEMO:
+    NO_DOCS = ("This hosted demo has financial and governance data for {name} but no annual reports or call "
+               "transcripts, so it cannot report management commentary.")
 
 
 def jsonable(obj: Any) -> Any:
