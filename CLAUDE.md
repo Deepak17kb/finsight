@@ -621,14 +621,15 @@ For each phase: short plan → implement → `pytest` → run on real data → u
 - 2026-12-12 (later): **fourth eval set `eval/questions_set4.csv`** (R001–R025, all answerable: credit risk,
   receivables, contract balances, provisions, contingencies, acquisitions; Infosys, HCLTech, Persistent, Paytm).
   - Questions by Deepak; his answers read as AI-assisted. Every figure was checked by Claude against the PDFs
-    (real PDF pages, verbatim quotes); validator 0 errors. **Not signed off and not scored yet.**
+    (real PDF pages, verbatim quotes); validator 0 errors. Flags resolved by Deepak 2026-12-12. **Not scored yet.**
   - Flags for Deepak:
-    - R009: p.345 gives two "paid to statutory authorities" pairs (2,621/4,207 against all claims; 2,594/4,199
-      against the tax claims). Both accepted until he decides.
+    - R009 (**decided by Deepak 2026-12-12**): primary = paid against the tax claims, 4,199 → 2,594 (−38.22%);
+      the all-claims pair 4,207 → 2,621 is an accepted alternative.
     - R002, R016, R023: conceptual; the reference's worked amounts (lakh examples, 120/100/20) are hypothetical.
       The Verifier only allows figures from tool outputs, so score these on the explanation.
-    - R001's FY2025 50.3% is in the FY2025 report (p.322); R024's "whole credit-impaired balance provided for"
-      was not checked.
+    - R001's FY2025 50.3% is in the FY2025 report (p.322).
+    - R024 (**resolved 2026-12-12**): Deepak pointed to the ECL ageing tables. Checked by Claude: p.337 (594 gross,
+      594 ECL, nil carrying) and p.338 (FY2025: 494 / 494 / nil), so "fully provided for" stays in the answer.
   - **Rule 5:** 9 of 990 embedder/reranker training pairs were on set-4 pages ±1 (4 exactly, including the McCamish
     settlement). They were removed (981 left), and the reranker was retrained as **v3** and adopted.
     - Development recall@5 0.927 (v2 0.933, base 0.833); nDCG@10 0.745 (equal); held-out recall@5 0.833 (equal).
