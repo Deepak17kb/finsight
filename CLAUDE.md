@@ -628,5 +628,6 @@ For each phase: short plan → implement → `pytest` → run on real data → u
     - R001's FY2025 50.3% is in the FY2025 report (p.322); R024's "whole credit-impaired balance provided for"
       was not checked.
   - **Rule 5:** 9 of 990 embedder/reranker training pairs were on set-4 pages ±1 (4 exactly, including the McCamish
-    settlement). They were removed (981 left), and the reranker is being retrained as v3; v2 is kept in
-    `models/bge-reranker-finsight-v2/`. The sentiment sentences do not overlap.
+    settlement). They were removed (981 left), and the reranker was retrained as **v3** and adopted.
+    - Development recall@5 0.927 (v2 0.933, base 0.833); nDCG@10 0.745 (equal); held-out recall@5 0.833 (equal).
+    - v2 is kept in `models/bge-reranker-finsight-v2/`. The sentiment sentences do not overlap.

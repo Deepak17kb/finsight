@@ -1,0 +1,84 @@
+{
+  "date": "2026-12-12",
+  "commit": "dd4293b",
+  "base_model": "BAAI/bge-reranker-base",
+  "train_groups": 981,
+  "hyperparameters": {
+    "lr": 0.0001,
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.1,
+    "negatives": 3,
+    "neg_pool": 20,
+    "queries_per_step": 4,
+    "max_len": 512,
+    "warmup": 0.1,
+    "seed": 0,
+    "candidates": 50
+  },
+  "epochs_run": 2,
+  "selection": "best development-set nDCG@10 over epochs (0 = keep the base model)",
+  "per_epoch_dev": [
+    {
+      "epoch": 1,
+      "n": 150,
+      "recall@1": 0.747,
+      "recall@5": 0.927,
+      "recall@20": 0.947,
+      "mrr@20": 0.827,
+      "ndcg@10": 0.743,
+      "gold_in_candidates": 0.96
+    },
+    {
+      "epoch": 2,
+      "n": 150,
+      "recall@1": 0.76,
+      "recall@5": 0.927,
+      "recall@20": 0.947,
+      "mrr@20": 0.835,
+      "ndcg@10": 0.745,
+      "gold_in_candidates": 0.96
+    }
+  ],
+  "chosen_epoch": 2,
+  "before": {
+    "dev": {
+      "n": 150,
+      "recall@1": 0.507,
+      "recall@5": 0.833,
+      "recall@20": 0.94,
+      "mrr@20": 0.646,
+      "ndcg@10": 0.596,
+      "gold_in_candidates": 0.96
+    },
+    "heldout_new": {
+      "n": 18,
+      "recall@1": 0.444,
+      "recall@5": 0.722,
+      "recall@20": 0.833,
+      "mrr@20": 0.556,
+      "ndcg@10": 0.603,
+      "gold_in_candidates": 0.833
+    }
+  },
+  "after": {
+    "dev": {
+      "n": 150,
+      "recall@1": 0.76,
+      "recall@5": 0.927,
+      "recall@20": 0.947,
+      "mrr@20": 0.835,
+      "ndcg@10": 0.745,
+      "gold_in_candidates": 0.96
+    },
+    "heldout_new": {
+      "n": 18,
+      "recall@1": 0.5,
+      "recall@5": 0.833,
+      "recall@20": 0.833,
+      "mrr@20": 0.625,
+      "ndcg@10": 0.649,
+      "gold_in_candidates": 0.833
+    }
+  }
+}

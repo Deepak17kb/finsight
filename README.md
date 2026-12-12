@@ -390,6 +390,15 @@ so:
 - **Held-out `questions_new.csv`:** scored once after adoption, for reporting only (table above). Recall@5 is
   unchanged at 0.94, but recall@1 fell from 0.63 to 0.50 and MRR from 0.77 to 0.69. With n = 16 that is three
   questions moving down: N002 from rank 1 to 2, N012 from 1 to 3 and N018 from 2 to 3. None left the top 5.
+
+**Reranker v3: retrained for eval set 4 (2026-12-12).** Same reason and recipe: 9 of 990 training pairs sat on
+set-4 pages (±1), 4 of them exactly on one, including the McCamish settlement note. They were removed (981 left)
+and the reranker retrained. Measured by the training script's own reranking metric (hybrid top-50):
+- **Development:** recall@5 0.927 (v2 0.933, base 0.833); nDCG@10 0.745 (v2 0.745). That is a one-question
+  difference out of 150.
+- **Held-out `questions_new`** (reporting only): recall@5 0.833 (v2 0.833), recall@1 0.50 (v2 0.44).
+- **Adopted:** it clears the +0.02 rule over the base reranker, and v2 cannot stay in use once set 4 counts. v2 is
+  kept in `models/bge-reranker-finsight-v2/`.
   It may be noise or a real loss; set 3 will show more.
 - **Abstention threshold:** 0.30 kept. It flags 5/150 right-company development questions and 135/150 wrong-company
   ones. The score is only logged (ADR-011).

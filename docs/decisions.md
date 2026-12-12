@@ -512,6 +512,11 @@ including the exact table that H001 asks about.
 - **Consequence:** v1 is retired (kept in `models/bge-reranker-finsight-v1/`). The same day, 4 of 450 sentiment
   sentences were removed for the same reason and the sentiment model was retrained.
 
+**Addendum 2026-12-12: reranker v3.** The same procedure for eval set 4:
+- 9 of 990 pairs on set-4 pages (±1) were removed, leaving 981.
+- Development recall@5 0.927 (v2 0.933), nDCG@10 equal.
+- Adopted; v2 kept in `models/bge-reranker-finsight-v2/`.
+
 ## ADR-011: The Phase 5 multi-agent system (2026-12-09)
 
 **Context.** Phase 5 joins the data layer, the RAG pipeline and the engines into one system that answers a free
