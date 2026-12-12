@@ -17,7 +17,7 @@ DATA_DIR = ROOT / "data"
 # The hosted public demo (deploy/hf_space): figures, prices and governance only; no documents are shipped, so every
 # company has doc_coverage = false there and the coverage notes say why.
 DEMO = os.getenv("FINSIGHT_DEMO") == "1"
-DEMO_NOTE = ("the public demo ships figures, prices and governance data only (no annual reports or call transcripts)")
+DEMO_NOTE = "document search runs only in the full system"
 CACHE_DIR = DATA_DIR / "cache"
 MIGRATIONS_DIR = ROOT / "sql" / "migrations"
 

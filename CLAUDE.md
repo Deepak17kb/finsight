@@ -607,6 +607,12 @@ For each phase: short plan → implement → `pytest` → run on real data → u
     (export/load) and `scripts/build_demo_space.py` (stage + checks; `--push` creates a **private** Space).
     - Ships figures, prices and governance only; `doc_coverage = false` for all in the demo.
     - Gemini → Groq; capped at 30 runs an hour.
+    - **Checked locally in Docker** (the exact Space image, 2.35 GB): startup loads the snapshot. In the container:
+      - the INFY dashboard took 1.8 s;
+      - a revenue/profit question was answered and verified in 6.5 s;
+      - a commentary question was refused with `no_documents` and the demo reason;
+      - a Mphasis pledge question was answered;
+      - the note PDF returned 200.
   - 340 tests pass.
   - **Waiting on Deepak:** `HF_TOKEN` (write) in `.env`, then run `build_demo_space.py --push`; making the Space
     public is his call.

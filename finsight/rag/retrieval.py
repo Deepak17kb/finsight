@@ -64,7 +64,8 @@ class RetrievalResult(BaseModel):
 def no_documents_reason(name: str) -> str:
     if DEMO:
         return (f"This hosted demo of FinSight has financial and governance data for {name} but no annual reports or "
-                f"call transcripts ({DEMO_NOTE}), so it cannot answer document or management-commentary questions.")
+                f"call transcripts ({DEMO_NOTE}), so it cannot answer document or management-commentary questions "
+                "about it.")
     return (f"FinSight has financial and governance data for {name} but no annual reports or call "
             "transcripts, so it cannot answer document or management-commentary questions about it.")
 
