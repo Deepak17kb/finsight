@@ -15,7 +15,9 @@ from __future__ import annotations
 
 import os
 
-import pytest
+os.environ["FINSIGHT_TRACING"] = "0"          # never send test runs to Langfuse
+
+import pytest  # noqa: E402
 from sqlalchemy import create_engine, text
 
 from finsight.config import get_settings, load_universe

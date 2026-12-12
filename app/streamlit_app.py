@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import uuid
 
 import httpx
 import pandas as pd
@@ -144,6 +145,11 @@ def show_answer(a: dict) -> None:
 
 
 # ------------------------------------------------------------------------------------------------ Ask page --
+def session_id() -> str:
+    """One id per browser session, so Langfuse groups a conversation's questions."""
+    return st.session_state.setdefault("session_id", f"web-{uuid.uuid4().hex[:12]}")
+
+
 def ask_page() -> None:
     st.title("Ask FinSight")
     st.caption("Indian IT, AI and fintech companies. Every figure comes from a tool and is checked before you see "
@@ -168,7 +174,8 @@ def ask_page() -> None:
     with st.chat_message("assistant"):
         with st.status("Working…", expanded=True) as box:
             try:
-                with httpx.stream("GET", f"{API}/ask/stream", params={"question": q}, timeout=None) as r:
+                with httpx.stream("GET", f"{API}/ask/stream", params={"question": q, "session_id": session_id()},
+                                  timeout=None) as r:
                     r.raise_for_status()
                     for line in r.iter_lines():
                         if not line.startswith("data: "):

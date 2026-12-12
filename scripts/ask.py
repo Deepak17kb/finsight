@@ -20,6 +20,7 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
 from finsight.agents.graph import ask  # noqa: E402
+from finsight import tracing  # noqa: E402
 from finsight.audit.trail import load, replay  # noqa: E402
 from finsight.db import get_engine  # noqa: E402
 
@@ -70,6 +71,7 @@ def main() -> None:
         final = ask(conn, a.question, as_of=a.as_of)
         conn.commit()
         show(final, load(conn, final.answer_id) if a.trace else None)
+    tracing.flush()
 
 
 if __name__ == "__main__":

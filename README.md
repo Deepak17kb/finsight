@@ -865,8 +865,28 @@ Streamlit app (app/streamlit_app.py)  --HTTP-->  FastAPI (finsight/api/app.py)  
   downloaded, and pytest then runs offline, so no test can fetch a model. First green run: 329 passed.
   - The eval sets are not scored in CI. They need the private document index and database (`data/` is never
     committed), and every run would spend the free LLM quotas.
+- **Tracing (Langfuse, `finsight/tracing.py`).** With keys in `.env`, every question is one trace:
+
+  ```
+  answer-question (agent)        question in, verified answer out; session, tags (api | cli | eval), environment
+    plan-question (chain)          > plan-question-llm (generation, only when the local router runs)
+    quant-sql (tool)               > quant-sql-llm (generation: model, tokens)
+    quant-ratios / model-<tool> (tool)
+    research-retrieve (retriever)  output: evidence count and retrieval confidence
+    write-answer (agent)           > write-answer-llm (generation)
+    verify-draft (guardrail)       WARNING level with the problems when a draft is rejected
+  ```
+
+  - Parents are passed explicitly, not through OpenTelemetry's ambient context: `stream()` is a generator that
+    the API resumes on different threads.
+  - Replies served from FinSight's own LLM cache are recorded as zero-cost generations marked `cached`.
+  - The Streamlit app sends one session id per browser session, so a conversation groups in Langfuse.
+  - Tracing never breaks an answer: any SDK error is logged and skipped. It is off without keys and in the
+    tests (`FINSIGHT_TRACING=0`).
+  - Checked live: a Persistent FY2026 question gave one trace with the tree above, and Gemini token counts on
+    both generations. Langfuse shows no cost for `gemini-flash-lite-latest`: it has no price for that alias,
+    and the free tier costs nothing anyway.
 - **Not done yet:**
-  - Langfuse tracing (needs keys);
   - a Docker image for the app;
   - the hosted demo, which needs an account and a decision on which data may be shipped (raw NSE files and
     PDFs must not be).

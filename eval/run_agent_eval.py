@@ -36,6 +36,7 @@ sys.path.insert(0, str(ROOT / "eval"))
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
+from finsight import tracing  # noqa: E402
 from finsight.agents.graph import ask  # noqa: E402
 from finsight.audit.trail import load, versions  # noqa: E402
 from finsight.db import get_engine  # noqa: E402
@@ -68,6 +69,7 @@ def main() -> int:
     ap.add_argument("--limit", type=int)
     args = ap.parse_args()
     per = []
+    session = f"eval-{args.set}-{date.today().isoformat()}"
     with get_engine().connect() as conn:
         if args.set == "dev":
             rows = dev_rows(conn)
@@ -76,7 +78,7 @@ def main() -> int:
                 rows = list(csv.DictReader(f))
         conn.rollback()
         for r in rows[: args.limit]:
-            fa = ask(conn, r["question"])
+            fa = ask(conn, r["question"], source="eval", session_id=session)
             conn.commit()
             rec = {"id": r["id"], "question": r["question"], "answer_id": fa.answer_id, "status": fa.status,
                    "refusal_reason": fa.refusal_reason, "answer": fa.text, "attempts": fa.attempts, "seconds": fa.seconds,
@@ -151,6 +153,7 @@ def main() -> int:
     path.write_text(json.dumps(out, indent=2, ensure_ascii=False, default=str), encoding="utf-8", newline="\n")
     print(json.dumps(m, indent=2))
     print("wrote", path.relative_to(ROOT))
+    tracing.flush()
     return 0
 
 

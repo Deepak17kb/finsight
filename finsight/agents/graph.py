@@ -20,11 +20,12 @@ from typing import Any, TypedDict
 from langgraph.graph import END, StateGraph
 from sqlalchemy import Connection, text
 
+from finsight import tracing
 from finsight.agents import model as model_agent
 from finsight.agents import quant, research
 from finsight.agents.planner import latest_reported_year, plan as make_plan
 from finsight.agents.schemas import (Abstention, DraftRecord, Evidence, FinalAnswer, LLMCall, Plan, Task, ToolCall)
-from finsight.agents.verifier import sentences, unsupported_figures, verify
+from finsight.agents.verifier import VERIFIER_VERSION, sentences, unsupported_figures, verify
 from finsight.agents.writer import write
 from finsight.llm import LLMError
 from finsight.rag.answer import asks_future_year
@@ -57,12 +58,26 @@ def _numbered(existing: list[Evidence], new: list[Evidence]) -> list[Evidence]:
     return out
 
 
-def build(conn: Connection, *, use_llm_router: bool = True):
+def _tool_step(task: Task) -> tuple[str, str]:
+    """Langfuse name and observation type for one tool call (stable, low-cardinality names)."""
+    if task.agent == "research":
+        return "research-retrieve", "retriever"
+    return f"{task.agent}-{task.tool}", "tool"
+
+
+def build(conn: Connection, *, use_llm_router: bool = True, root: Any = None):
+    """The compiled graph. ``root`` is a tracing root (finsight.tracing.trace); each node becomes a child step."""
     names = dict(conn.execute(text("SELECT symbol, name FROM companies")).all())
     no_docs = {s for (s,) in conn.execute(text("SELECT symbol FROM companies WHERE NOT doc_coverage"))}
 
     def planner(s: State) -> dict:
-        p, rep = make_plan(conn, s["question"], as_of=s.get("as_of"), use_llm=use_llm_router)
+        with tracing.step(root, "plan-question", "chain", input=s["question"]) as obs:
+            p, rep = make_plan(conn, s["question"], as_of=s.get("as_of"), use_llm=use_llm_router)
+            if obs is not None:
+                obs.update(output={"symbols": p.symbols, "intents": list(p.intents), "router": p.router,
+                                   "tasks": [f"{k.agent}.{k.tool}:{','.join(k.symbols)}" for k in p.tasks],
+                                   "refusal": p.refusal.reason if p.refusal else None,
+                                   "abstentions": [a.reason for a in p.abstentions]})
         calls = list(s.get("llm_calls", []))
         if rep is not None:
             calls.append(LLMCall(step="router", provider=rep.provider, model=rep.model, seconds=rep.seconds,
@@ -73,12 +88,19 @@ def build(conn: Connection, *, use_llm_router: bool = True):
     def run_tool(s: State) -> dict:
         task, rest = s["pending"][0], s["pending"][1:]
         as_of = s.get("as_of")
-        if task.agent == "quant":
-            ev, call, llm = (quant.sql_tool(conn, task) if task.tool == "sql" else quant.ratios_tool(conn, task, as_of))
-        elif task.agent == "research":
-            ev, call, llm = research.research_tool(conn, task, as_of)
-        else:
-            ev, call, llm = model_agent.model_tool(conn, task, as_of)
+        name, kind = _tool_step(task)
+        with tracing.step(root, name, kind, input={"symbols": task.symbols, "question": task.question}) as obs:
+            if task.agent == "quant":
+                ev, call, llm = (quant.sql_tool(conn, task) if task.tool == "sql"
+                                 else quant.ratios_tool(conn, task, as_of))
+            elif task.agent == "research":
+                ev, call, llm = research.research_tool(conn, task, as_of)
+            else:
+                ev, call, llm = model_agent.model_tool(conn, task, as_of)
+            if obs is not None:
+                obs.update(output={"evidence": len(ev), "ok": call.ok, "error": call.error,
+                                   "detail": call.detail},
+                           **({} if call.ok else {"level": "WARNING", "status_message": (call.error or "")[:300]}))
         abst = list(s["abstentions"])
         evidence = _numbered(s["evidence"], ev)
         call.evidence_ids = [e.id for e in evidence[len(s["evidence"]):]]
@@ -89,7 +111,11 @@ def build(conn: Connection, *, use_llm_router: bool = True):
         drafts = list(s["drafts"])
         problems = drafts[-1].verdict.problems if drafts and drafts[-1].verdict else None
         try:
-            d, call = write(s["plan"], s["evidence"], names, problems)
+            with tracing.step(root, "write-answer", "agent",
+                              input={"evidence": [e.id for e in s["evidence"]], "problems": problems}) as obs:
+                d, call = write(s["plan"], s["evidence"], names, problems)
+                if obs is not None:
+                    obs.update(output=d.model_dump(mode="json"))
         except LLMError as e:
             return {"drafts": drafts, "writer_failed": True,
                     "abstentions": [*s["abstentions"], Abstention(symbols=[], reason="unverified",
@@ -100,7 +126,11 @@ def build(conn: Connection, *, use_llm_router: bool = True):
     def verifier(s: State) -> dict:
         drafts = list(s["drafts"])
         if drafts and drafts[-1].verdict is None and drafts[-1].draft.answerable:
-            v = verify(drafts[-1].draft, s["evidence"], question=s["question"], no_docs=no_docs)
+            with tracing.step(root, "verify-draft", "guardrail", input=drafts[-1].draft.answer) as obs:
+                v = verify(drafts[-1].draft, s["evidence"], question=s["question"], no_docs=no_docs)
+                if obs is not None:
+                    obs.update(output={"ok": v.ok, "problems": v.problems, "cited": v.cited},
+                               **({} if v.ok else {"level": "WARNING", "status_message": "; ".join(v.problems)[:300]}))
             drafts[-1] = drafts[-1].model_copy(update={"verdict": v})
         return {"drafts": drafts}
 
@@ -216,35 +246,48 @@ def _step_event(node: str, update: dict, t0: float) -> dict | None:
 
 
 def stream(conn: Connection, question: str, *, as_of: date | None = None, use_llm_router: bool = True,
-           record: bool = True, replay_of: int | None = None) -> Iterator[dict]:
+           record: bool = True, replay_of: int | None = None, session_id: str | None = None,
+           source: str = "cli") -> Iterator[dict]:
     """Run the graph step by step. Yields one event per finished step (plan, each tool call, each draft and verdict),
-    then ``{"event": "final", "answer": FinalAnswer}`` after the audit record is stored. The caller commits."""
+    then ``{"event": "final", "answer": FinalAnswer}`` after the audit record is stored. The caller commits.
+    With Langfuse keys set, the run is one trace (finsight/tracing.py); ``source`` (api, cli, eval) becomes a tag."""
     from finsight.audit.trail import record as save
 
-    graph = build(conn, use_llm_router=use_llm_router)
     t0 = time.time()
     q = re.sub(r"\s+", " ", question).strip()
-    state: dict[str, Any] = {}
-    for mode, chunk in graph.stream({"question": q, "as_of": as_of, "t0": t0}, {"recursion_limit": 60},
-                                    stream_mode=["updates", "values"]):
-        if mode == "values":
-            state = chunk
-            continue
-        for node, update in chunk.items():
-            ev = _step_event(node, update or {}, t0)
-            if ev:
-                yield ev
-    final: FinalAnswer = state["final"]
-    if record:
-        final.answer_id = save(conn, state, use_llm_router=use_llm_router, replay_of=replay_of)
+    tags = [source] + (["replay"] if replay_of else []) + (["as-of"] if as_of else [])
+    with tracing.trace("answer-question", input={"question": q, "as_of": as_of.isoformat() if as_of else None},
+                       session_id=session_id, tags=tags,
+                       metadata={"use_llm_router": use_llm_router, "replay_of": replay_of,
+                                 "verifier": VERIFIER_VERSION}) as root:
+        graph = build(conn, use_llm_router=use_llm_router, root=root)
+        state: dict[str, Any] = {}
+        for mode, chunk in graph.stream({"question": q, "as_of": as_of, "t0": t0}, {"recursion_limit": 60},
+                                        stream_mode=["updates", "values"]):
+            if mode == "values":
+                state = chunk
+                continue
+            for node, update in chunk.items():
+                ev = _step_event(node, update or {}, t0)
+                if ev:
+                    yield ev
+        final: FinalAnswer = state["final"]
+        if record:
+            final.answer_id = save(conn, state, use_llm_router=use_llm_router, replay_of=replay_of)
+        if root is not None:
+            root.update(output={"status": final.status, "text": final.text, "refusal_reason": final.refusal_reason,
+                                "sources": [e.id for e in final.sources]},
+                        metadata={"answer_id": final.answer_id, "attempts": final.attempts, "seconds": final.seconds})
     yield {"event": "final", "answer": final}
 
 
 def ask(conn: Connection, question: str, *, as_of: date | None = None, use_llm_router: bool = True,
-        record: bool = True, replay_of: int | None = None) -> FinalAnswer:
+        record: bool = True, replay_of: int | None = None, session_id: str | None = None,
+        source: str = "cli") -> FinalAnswer:
     """Answer a question and (by default) store its audit record. The caller commits."""
     final = None
-    for ev in stream(conn, question, as_of=as_of, use_llm_router=use_llm_router, record=record, replay_of=replay_of):
+    for ev in stream(conn, question, as_of=as_of, use_llm_router=use_llm_router, record=record, replay_of=replay_of,
+                     session_id=session_id, source=source):
         if ev["event"] == "final":
             final = ev["answer"]
     assert final is not None

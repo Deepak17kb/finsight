@@ -117,13 +117,13 @@ def test_llm_replies_are_validated_cached_and_think_text_removed(monkeypatch, tm
 
     def call(provider, model, system, prompt, schema, max_tokens):
         sent.append(prompt)
-        return "<think>I should say {nothing}</think>```json\n{\"queries\": [\"a\"]}\n```"
+        return "<think>I should say {nothing}</think>```json\n{\"queries\": [\"a\"]}\n```", {}
     monkeypatch.setattr(llm, "_call", call)
     obj, rep = llm.complete(rw.Queries, "sys", "prompt", provider="ollama", model="m")
     assert obj.queries == ["a"] and not rep.cached
     _, rep2 = llm.complete(rw.Queries, "sys", "prompt", provider="ollama", model="m")
     assert rep2.cached and len(sent) == 1
-    monkeypatch.setattr(llm, "_call", lambda *a: "not json")
+    monkeypatch.setattr(llm, "_call", lambda *a: ("not json", {}))
     with pytest.raises(llm.LLMError):
         llm.complete(rw.Queries, "sys", "other", provider="ollama", model="m")
 

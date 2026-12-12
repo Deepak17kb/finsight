@@ -20,6 +20,7 @@ from typing import Literal, TypeVar
 import requests
 from pydantic import BaseModel, ValidationError
 
+from finsight import tracing
 from finsight.config import CACHE_DIR, get_settings
 
 Provider = Literal["ollama", "gemini", "groq"]
@@ -120,9 +121,14 @@ def _raw_nothink(provider: str, model: str, schema: type[BaseModel] | None) -> b
     return provider == "ollama" and schema is None and model.startswith(QWEN3_RAW)
 
 
+def _usage(inp, out) -> dict:
+    return {k: int(v) for k, v in (("input", inp), ("output", out)) if v}
+
+
 def _call(provider: Provider, model: str, system: str, prompt: str, schema: type[BaseModel] | None,
-          max_tokens: int) -> str:
-    """One raw reply. schema=None asks for plain text (no JSON constraint)."""
+          max_tokens: int) -> tuple[str, dict]:
+    """One raw reply and its token usage ({"input": n, "output": n}, empty if unknown).
+    schema=None asks for plain text (no JSON constraint)."""
     get_settings()                                   # loads .env
     opts = {"temperature": 0, "seed": 7, "num_ctx": 8192, "num_predict": max_tokens}
     if _raw_nothink(provider, model, schema):
@@ -130,7 +136,8 @@ def _call(provider: Provider, model: str, system: str, prompt: str, schema: type
             "model": model, "stream": False, "raw": True, "prompt": qwen3_nothink_prompt(system, prompt),
             "options": {**opts, "stop": ["<|im_end|>", "<|im_start|>"]}})
         r.raise_for_status()
-        return r.json()["response"]
+        d = r.json()
+        return d["response"], _usage(d.get("prompt_eval_count"), d.get("eval_count"))
     if provider == "ollama":
         fmt = {"format": _schema(schema, False)} if schema else {}
         r = requests.post(f"{get_settings().ollama_host}/api/chat", timeout=300, json={
@@ -138,7 +145,8 @@ def _call(provider: Provider, model: str, system: str, prompt: str, schema: type
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}],
             "options": opts})
         r.raise_for_status()
-        return r.json()["message"]["content"]
+        d = r.json()
+        return d["message"]["content"], _usage(d.get("prompt_eval_count"), d.get("eval_count"))
     key = os.getenv("GEMINI_API_KEY" if provider == "gemini" else "GROQ_API_KEY")
     if not key:
         raise LLMError(f"no API key for {provider} in .env")
@@ -165,8 +173,12 @@ def _call(provider: Provider, model: str, system: str, prompt: str, schema: type
             d = r.json()
             try:
                 if provider == "gemini":
-                    return "".join(p.get("text", "") for p in d["candidates"][0]["content"]["parts"])
-                return d["choices"][0]["message"]["content"]
+                    u = d.get("usageMetadata") or {}
+                    return ("".join(p.get("text", "") for p in d["candidates"][0]["content"]["parts"]),
+                            _usage(u.get("promptTokenCount"),
+                                   (u.get("candidatesTokenCount") or 0) + (u.get("thoughtsTokenCount") or 0) or None))
+                u = d.get("usage") or {}
+                return d["choices"][0]["message"]["content"], _usage(u.get("prompt_tokens"), u.get("completion_tokens"))
             except (KeyError, IndexError) as e:
                 raise LLMError(f"{provider}: unexpected reply shape ({type(e).__name__})") from e
         if r.status_code in (429, 500, 502, 503, 504):
@@ -186,10 +198,15 @@ def complete(schema: type[M], system: str, prompt: str, *, provider: Provider = 
     path = CACHE / f"{key}.json"
     if use_cache and path.exists():
         d = json.loads(path.read_text(encoding="utf-8"))
+        with tracing.generation(provider=provider, model=model, system=system, prompt=prompt, cached=True) as g:
+            g.done(d["text"])
         return schema.model_validate_json(_json_part(d["text"])), Reply(**d, cached=True)
     t, ask, last = time.time(), prompt, ""
     for _ in range(2):
-        last = _call(provider, model, system, ask, schema, max_tokens)
+        with tracing.generation(provider=provider, model=model, system=system, prompt=ask,
+                                max_tokens=max_tokens) as g:
+            last, usage = _call(provider, model, system, ask, schema, max_tokens)
+            g.done(last, usage)
         try:
             obj = schema.model_validate_json(_json_part(last))
         except ValidationError as e:
@@ -211,9 +228,13 @@ def complete_text(system: str, prompt: str, *, provider: Provider = "ollama", mo
     path = CACHE / f"{key}.json"
     if use_cache and path.exists():
         d = json.loads(path.read_text(encoding="utf-8"))
+        with tracing.generation(provider=provider, model=model, system=system, prompt=prompt, cached=True) as g:
+            g.done(d["text"])
         return _strip_think(d["text"]), Reply(**d, cached=True)
     t = time.time()
-    raw = _call(provider, model, system, prompt, None, max_tokens)
+    with tracing.generation(provider=provider, model=model, system=system, prompt=prompt, max_tokens=max_tokens) as g:
+        raw, usage = _call(provider, model, system, prompt, None, max_tokens)
+        g.done(raw, usage)
     rep = Reply(provider=provider, model=model, text=raw, seconds=round(time.time() - t, 2))
     CACHE.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(rep.model_dump(exclude={"cached"})), encoding="utf-8")

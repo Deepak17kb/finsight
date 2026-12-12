@@ -20,6 +20,7 @@ import json
 import threading
 from collections.abc import Iterator
 from datetime import date
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query
@@ -37,7 +38,14 @@ CACHE_DIR = DATA_DIR / "cache" / "api"
 MAX_QUESTION = 600
 _RUN_LOCK = threading.Lock()
 
-app = FastAPI(title="FinSight", version="0.6.0",
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    yield
+    from finsight import tracing
+    tracing.flush()                                     # send buffered Langfuse spans before the process exits
+
+
+app = FastAPI(title="FinSight", version="0.6.0", lifespan=lifespan,
               description="Research copilot for Indian IT, AI and fintech companies: every figure verified, "
                           "every answer auditable.")
 
@@ -45,6 +53,7 @@ app = FastAPI(title="FinSight", version="0.6.0",
 class AskRequest(BaseModel):
     question: str = Field(min_length=3, max_length=MAX_QUESTION)
     as_of: date | None = None
+    session_id: str | None = Field(default=None, max_length=100)    # groups a chat's turns in Langfuse
 
 
 def _cache():
@@ -73,7 +82,7 @@ def ask(req: AskRequest) -> dict:
 
     q = _question(req.question)
     with _RUN_LOCK, get_engine().connect() as conn:
-        final = run_ask(conn, q, as_of=req.as_of)
+        final = run_ask(conn, q, as_of=req.as_of, session_id=req.session_id, source="api")
         conn.commit()
     return jsonable_encoder(final)
 
@@ -83,7 +92,8 @@ def _sse(ev: dict) -> str:
 
 
 @app.get("/ask/stream")
-def ask_stream(question: str = Query(..., max_length=MAX_QUESTION), as_of: date | None = None) -> StreamingResponse:
+def ask_stream(question: str = Query(..., max_length=MAX_QUESTION), as_of: date | None = None,
+               session_id: str | None = Query(None, max_length=100)) -> StreamingResponse:
     from finsight.agents.graph import stream
 
     q = _question(question)
@@ -91,7 +101,7 @@ def ask_stream(question: str = Query(..., max_length=MAX_QUESTION), as_of: date 
     def events() -> Iterator[str]:
         with _RUN_LOCK, get_engine().connect() as conn:
             try:
-                for ev in stream(conn, q, as_of=as_of):
+                for ev in stream(conn, q, as_of=as_of, session_id=session_id, source="api"):
                     if ev["event"] == "final":
                         conn.commit()                   # the audit record exists before the client sees its id
                     yield _sse(ev)
