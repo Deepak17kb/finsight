@@ -593,7 +593,34 @@ For each phase: short plan → implement → `pytest` → run on real data → u
     tokenizer files downloaded, then pytest offline. First green run 2026-12-11: 329 passed. Actions
     `checkout@v4` and `setup-uv@v6` run on Node 24 with a deprecation notice; bump them when newer majors are
     confirmed.
-  - **Next in Phase 6:**
-    - Langfuse tracing (needs Deepak's keys);
-    - Docker image for API + app;
-    - hosted demo (needs an account and a decision on what data may ship).
+  - (Superseded by the 2026-12-12 entry: tracing and the demo are built.)
+- 2026-12-12 (**Phase 6: Langfuse tracing + hosted demo**; ADR-014):
+  - Deepak added Langfuse keys (US cloud; `LANGFUSE_BASE_URL` in `.env`) and said "you can deploy on hugging face".
+  - **Tracing** (`finsight/tracing.py`, langfuse 5.3):
+    - one trace per question, a typed step per graph node, and a generation per LLM call with tokens;
+    - cached replies are zero-cost generations;
+    - the app sends a session id per browser session;
+    - off in tests (`FINSIGHT_TRACING=0` in conftest).
+    - Checked live: answer #296 → one trace with the full tree.
+    - The legacy `/api/public/traces` read endpoint returns 410; use `/api/public/v2/observations`.
+  - **Hosted demo:** `deploy/hf_space/` (Dockerfile, start.sh, requirements, Space card), `finsight/demo_data.py`
+    (export/load) and `scripts/build_demo_space.py` (stage + checks; `--push` creates a **private** Space).
+    - Ships figures, prices and governance only; `doc_coverage = false` for all in the demo.
+    - Gemini → Groq; capped at 30 runs an hour.
+  - 340 tests pass.
+  - **Waiting on Deepak:** `HF_TOKEN` (write) in `.env`, then run `build_demo_space.py --push`; making the Space
+    public is his call.
+- 2026-12-12 (later): **fourth eval set `eval/questions_set4.csv`** (R001–R025, all answerable: credit risk,
+  receivables, contract balances, provisions, contingencies, acquisitions; Infosys, HCLTech, Persistent, Paytm).
+  - Questions by Deepak; his answers read as AI-assisted. Every figure was checked by Claude against the PDFs
+    (real PDF pages, verbatim quotes); validator 0 errors. **Not signed off and not scored yet.**
+  - Flags for Deepak:
+    - R009: p.345 gives two "paid to statutory authorities" pairs (2,621/4,207 against all claims; 2,594/4,199
+      against the tax claims). Both accepted until he decides.
+    - R002, R016, R023: conceptual; the reference's worked amounts (lakh examples, 120/100/20) are hypothetical.
+      The Verifier only allows figures from tool outputs, so score these on the explanation.
+    - R001's FY2025 50.3% is in the FY2025 report (p.322); R024's "whole credit-impaired balance provided for"
+      was not checked.
+  - **Rule 5:** 9 of 990 embedder/reranker training pairs were on set-4 pages ±1 (4 exactly, including the McCamish
+    settlement). They were removed (981 left), and the reranker is being retrained as v3; v2 is kept in
+    `models/bge-reranker-finsight-v2/`. The sentiment sentences do not overlap.

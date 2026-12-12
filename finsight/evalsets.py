@@ -10,7 +10,8 @@ import csv
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-EVAL_FILES = [ROOT / "eval" / "questions.csv", ROOT / "eval" / "questions_new.csv", ROOT / "eval" / "questions_set3.csv"]
+EVAL_FILES = [ROOT / "eval" / "questions.csv", ROOT / "eval" / "questions_new.csv", ROOT / "eval" / "questions_set3.csv",
+              ROOT / "eval" / "questions_set4.csv"]
 
 
 def eval_pages(neighbours: int = 0) -> set[tuple[str, int]]:

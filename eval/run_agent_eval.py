@@ -6,7 +6,8 @@ to its agents, writes, verifies, and abstains on its own. Every answer is stored
 Sets
 - eval   eval/questions.csv        (Deepak's 30; the README's main table)
 - new    eval/questions_new.csv    (22; Claude has read these, so they are not blind)
-- set3   eval/questions_set3.csv   (20 annual-report questions by Deepak, 2026-12-09; not yet scored)
+- set3   eval/questions_set3.csv   (20 annual-report questions by Deepak, 2026-12-09; scored 2026-12-11)
+- set4   eval/questions_set4.csv   (25 credit-risk and disclosure questions by Deepak, 2026-12-12; not yet scored)
 - dev    a seeded sample of the machine-written development questions (document questions with a gold page, and
          text-to-SQL questions whose gold SQL gives the figures). Development checks only, never reported as eval.
 
@@ -45,7 +46,7 @@ from finsight.rag.figures import figure_set, figures  # noqa: E402
 from run_answers import figures_match, judge  # noqa: E402
 
 SETS = {"eval": ROOT / "eval" / "questions.csv", "new": ROOT / "eval" / "questions_new.csv",
-        "set3": ROOT / "eval" / "questions_set3.csv"}
+        "set3": ROOT / "eval" / "questions_set3.csv", "set4": ROOT / "eval" / "questions_set4.csv"}
 
 
 def dev_rows(conn, n_docs: int = 15, n_sql: int = 15, seed: int = 7) -> list[dict]:
