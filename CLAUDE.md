@@ -614,8 +614,10 @@ For each phase: short plan → implement → `pytest` → run on real data → u
       - a Mphasis pledge question was answered;
       - the note PDF returned 200.
   - 340 tests pass.
-  - **Waiting on Deepak:** `HF_TOKEN` (write) in `.env`, then run `build_demo_space.py --push`; making the Space
-    public is his call.
+  - **Hugging Face deploy ON HOLD (Deepak, 2026-12-12: "for now I haven't deployed, so don't consider Hugging
+    Face").** The Space files stay in the repo, unused. Do not ask for `HF_TOKEN` or push. He asked whether it could
+    instead be served from his laptop GPU (possible: local stack + a free tunnel, online only while the laptop
+    runs); nothing has been built for that.
 - 2026-12-12 (later): **fourth eval set `eval/questions_set4.csv`** (R001–R025, all answerable: credit risk,
   receivables, contract balances, provisions, contingencies, acquisitions; Infosys, HCLTech, Persistent, Paytm).
   - Questions by Deepak; his answers read as AI-assisted. Every figure was checked by Claude against the PDFs
