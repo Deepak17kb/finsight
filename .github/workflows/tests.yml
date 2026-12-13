@@ -58,7 +58,13 @@ jobs:
           .venv/bin/python -c "from huggingface_hub import snapshot_download;
           snapshot_download('BAAI/bge-small-en-v1.5', allow_patterns=['config.json', 'tokenizer.json',
           'tokenizer_config.json', 'vocab.txt', 'special_tokens_map.json'])"
+      # The eval subset CI can run without LLM keys or private documents: the refusals the planner decides in code,
+      # on every eval set's unanswerable questions.
+      - name: Eval subset (code-decided refusals)
+        env:
+          HF_HUB_OFFLINE: "1"
+        run: .venv/bin/python -m pytest -q -rs tests/test_eval_refusals.py
       - name: pytest
         env:
           HF_HUB_OFFLINE: "1"
-        run: .venv/bin/python -m pytest -q
+        run: .venv/bin/python -m pytest -q --deselect tests/test_eval_refusals.py

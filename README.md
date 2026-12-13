@@ -33,7 +33,7 @@ flowchart LR
 - **Every answer is replayable:** the plan, SQL, document versions, chunk ids, model versions and prompts are
   stored, and `replay(answer_id)` reproduces it.
 - **Engineering:** FastAPI with streaming, a Streamlit app with a live agent trace and clickable page citations,
-  Langfuse tracing per agent step, GitHub Actions CI (341 tests), and a nightly automatic data update.
+  Langfuse tracing per agent step, GitHub Actions CI (347 tests plus a code-decided eval subset), and a nightly automatic data update.
 
 ## Results at a glance
 
@@ -926,8 +926,14 @@ Streamlit app (app/streamlit_app.py)  --HTTP-->  FastAPI (finsight/api/app.py)  
 - **CI** (`.github/workflows/tests.yml`): every push runs the whole suite on GitHub Actions, using a pgvector
   service container and CPU PyTorch, with no secrets. Only the bge-small tokenizer files (about 1 MB) are
   downloaded, and pytest then runs offline, so no test can fetch a model. First green run: 329 passed.
-  - The eval sets are not scored in CI. They need the private document index and database (`data/` is never
+  - The full eval is not run in CI. It needs the private document index and database (`data/` is never
     committed), and every run would spend the free LLM quotas.
+  - **Eval subset in CI** (`tests/test_eval_refusals.py`, its own step): every eval set's unanswerable questions go
+    through the planner, with no LLM and no keys. 5 of the 8 are refused by code, and each must get the eval's
+    refusal reason (speculative, future period, no documents).
+    - The other 3 (Q028, Q029, Q030) are refused by the Writer, an LLM. They were refused for the right reason in
+      the full eval runs, so CI skips them and names each one.
+    - The planner's rules were not widened to cover them: that would be tuning on the eval.
 - **Tracing (Langfuse, `finsight/tracing.py`).** With keys in `.env`, every question is one trace:
 
   ```

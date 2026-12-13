@@ -644,3 +644,13 @@ For each phase: short plan → implement → `pytest` → run on real data → u
   12/15), right PDF 13/15 (12), gold page 11/15 (12), SQL 14/15 figures (same), 0 rejections. Gain on analytical
   questions unmeasured: needs new blind questions. README top rewritten (architecture diagram, results at a glance,
   limitations). 341 tests.
+- 2026-12-13 (later): **the working copy stays in C:** (Deepak). The project was copied to `F:\FinSight`, but work
+  continues in `C:\Users\deepa\OneDrive\Desktop\FinSight`. The scheduled task points back at C:. `F:\FinSight`
+  is an unused, stale copy at `50ed271`: do not edit it; Deepak decides whether to delete it. `HANDOFF.md` is the
+  short brief for a new session.
+- 2026-12-13: **Phase 6, CI eval subset** (`tests/test_eval_refusals.py`, its own CI step): the planner's
+  code-decided refusals on every eval set's unanswerable rows (Q026, Q027, N020, N021, N022). Q028, Q029 and Q030
+  are Writer-decided, so they are skipped with a named reason; the rules were not widened (that would be tuning on
+  the eval). 347 tests pass, 3 skipped.
+  - Phase 6 left: "Docker for all services" (only Postgres is in Docker). Building the app image needs several GB
+    in Docker's disk on C:, which had 12 GB free. Free space first (Deepak: delete the F: copy or C: caches).

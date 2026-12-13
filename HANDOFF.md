@@ -26,8 +26,8 @@ A question goes through these stages:
 
 ## 2. Where things are
 
-- **Code:** `F:\FinSight`. The project was just copied here from `C:\Users\deepa\OneDrive\Desktop\FinSight`, and
-  the move is not finished (see section 7).
+- **Code:** `C:\Users\deepa\OneDrive\Desktop\FinSight`. This is the working copy. `F:\FinSight` is an unused copy
+  (see section 7).
 - **GitHub:** https://github.com/Deepak17kb/finsight (private). Commit after each working step and push. Commit
   messages end with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 - **Machine:** Windows 11, 16 GB RAM, RTX 3050 with 6 GB of VRAM.
@@ -148,21 +148,17 @@ To run the app:
    - the Loughran–McDonald licence decision;
    - reviewing the sentiment labels Claude wrote.
 
-## 7. The move to F: (2026-12-13)
+## 7. The F: copy (2026-12-13)
 
-**Done and checked:**
-- all 56,085 files were copied to `F:\FinSight` with 0 failures;
-- `.venv` was re-pointed:
-  - the editable install now maps `finsight` to `F:\FinSight\finsight`;
-  - 33 command launchers were regenerated;
-  - PyTorch was left untouched, and CUDA is available;
-- the scheduled task "FinSight daily update" now runs `F:\FinSight\.venv\Scripts\pythonw.exe`;
-- 341 tests pass from F:.
-
-**Left:** delete the old `C:\Users\deepa\OneDrive\Desktop\FinSight` (C: is 96% full) and `F:\finsight_copy.log`,
-once Deepak confirms. If you move the project again, force the editable reinstall:
-`uv pip install --python .venv\Scripts\python.exe --reinstall --no-deps -e .`. A plain reinstall leaves the old path
-in place.
+- The project was copied to `F:\FinSight`, but Deepak decided to keep working in the C: folder. The C: folder is the
+  working copy: the scheduled task runs from it, and its `.venv` points at it.
+- `F:\FinSight` is an unused copy at commit `50ed271`, and it goes stale as work continues. Do not edit it. Deepak
+  decides whether to delete it.
+- If the project is ever moved for real:
+  - force the editable reinstall, because a plain reinstall leaves the old path:
+    `uv pip install --python .venv\Scripts\python.exe --reinstall --no-deps -e .`
+  - regenerate the command launchers;
+  - re-run `scripts\update_all.py --install-schedule`.
 
 ## 8. Practical tips
 
