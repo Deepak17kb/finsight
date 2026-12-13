@@ -75,8 +75,9 @@ Deepak wrote and Claude checked against the PDFs.
 - **Phase 4, analysis engines:** done except sizing promoter-group related-party transactions
   ([results](#phase-4-results)).
 - **Phase 5, multi-agent system:** done ([results](#phase-5-results)).
-- **Phase 6, app and engineering:** API, web app, tracing, CI and a hosted-demo build are done; the hosted demo
-  is not deployed.
+- **Phase 6, app and engineering:** API, web app, tracing, CI, Docker for all services and a hosted-demo build are
+  done; the hosted demo is not deployed, and the demo video is still to be recorded.
+- **Phase 7, model governance:** [model cards](docs/model_cards/README.md) for all six trained models.
 
 ## What works today
 

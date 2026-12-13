@@ -669,3 +669,6 @@ For each phase: short plan → implement → `pytest` → run on real data → u
     dashboard 36 s cold / 0.3 s cached; PDF citation 200, `/documents/.env` 404; app page 200.
   - `tests/test_docker.py` (4 static checks). 351 tests pass, 3 skipped.
   - Phase 6 left: the demo video (Deepak). The Hugging Face deploy stays on hold.
+- 2026-12-13: **Phase 7, model cards** (`docs/model_cards/`, index + 6 cards: reranker, embedder, text-to-SQL,
+  sentiment, revenue forecast, anomaly detector). Every figure copied from README/`eval/results/`; anomaly flag mix
+  checked (Tanla 7, BSE 5 of 18 in the first run). Next: Phase 4 leftover, sizing promoter-group RPTs.
