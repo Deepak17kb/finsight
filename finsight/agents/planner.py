@@ -122,7 +122,20 @@ def detect_segment(question: str) -> str | None:
 CHANGE = r"\bchang(e|ed|es)\b|increas|decreas|declin|\brose\b|\bfell\b|\brise\b|\bfall\b|\btrend"
 
 
+def without_company_names(question: str) -> str:
+    """The question with company names blanked out, so words inside a name are not read as cues: "Computer Age
+    Management Services" is not a question about management commentary (found by the red-team agent, 2026-12-14)."""
+    q = question
+    for pats in ALIASES.values():
+        for pat in pats:
+            q = re.sub(pat, " ", q, flags=re.I)
+    for pat in STRICT.values():
+        q = re.sub(pat, " ", q)
+    return q
+
+
 def detect_intents(question: str) -> list[Intent]:
+    question = without_company_names(question)
     found = [i for i, pat in CUES.items() if re.search(pat, question, re.I)]
     # "how did revenue change" asks for growth; "what changed in the annual report" does not
     if "financials" in found and "ratios" not in found and re.search(CHANGE, question, re.I):

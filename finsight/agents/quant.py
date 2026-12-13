@@ -114,6 +114,16 @@ def sql_tool(conn: Connection, task: Task) -> tuple[list[Evidence], ToolCall, li
                 prompt = (f"{task.question}\n\nYour previous SQL failed with: {msg}\nPrevious SQL: {sql}\n"
                           "Answer with one corrected PostgreSQL SELECT statement and nothing else.")
                 continue
+            if not res.rows and task.symbols and attempt == 1 and provider != "ollama":
+                # Zero rows for a question the planner resolved to companies: usually a name filter that does not
+                # match the stored name ("C.E. Info Systems" vs "C.E. Info Systems (MapmyIndia)"; red-team run
+                # 2026-12-14). Retry once, filtering by symbol. Successful queries are unaffected.
+                syms = ", ".join(f"'{x}'" for x in task.symbols)
+                prompt = (f"{task.question}\n\nYour previous SQL returned no rows: {sql}\nThe question is about "
+                          f"symbol IN ({syms}). Filter companies by symbol, not by name (stored names may differ from "
+                          "the question's wording). Answer with one corrected PostgreSQL SELECT statement and nothing else.")
+                errors.append(f"{provider} attempt 1: no rows; retried filtering by symbol")
+                continue
             ev = Evidence(id="", agent="quant", tool="sql", symbols=task.symbols, kind="numbers",
                           label="SQL on FinSight's quant views", sql=sql, citation=f"SQL: {sql}",
                           text=f"{NOTE}\nSQL: {sql}\n{render(res)}")

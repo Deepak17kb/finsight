@@ -39,6 +39,7 @@ services:
     volumes:
       - ./data:/app/data                 # PDFs (read), LLM and dashboard caches (write)
       - ./models:/app/models:ro          # tuned reranker, sentiment model
+      - ./eval/redteam:/app/eval/redteam:ro   # red-team runs for the app's Red team page
       - ${HF_CACHE:-${USERPROFILE:-~}/.cache/huggingface}:/hf   # bge models (no downloads: HF_HUB_OFFLINE=1)
     ports:
       - "8000:8000"

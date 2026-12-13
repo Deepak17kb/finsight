@@ -8,6 +8,7 @@
     GET  /companies/{symbol}       dashboard data, point in time (?as_of=YYYY-MM-DD), cached per data version
     GET  /companies/{symbol}/note.pdf   the research note (?summary=false skips the LLM summary)
     GET  /documents/{path}         a source PDF under data/pdfs, for clickable citations (#page=N works in browsers)
+    GET  /redteam/latest           the newest red-team run (scripts/red_team.py): trick questions and how FinSight did
     GET  /health
 
 Run: .venv\\Scripts\\python.exe -m uvicorn finsight.api.app:app --port 8000
@@ -157,6 +158,17 @@ def replay(answer_id: int) -> dict:
             raise HTTPException(404, f"no answer {answer_id}") from None
         conn.commit()
     return jsonable_encoder(rep)
+
+
+@app.get("/redteam/latest")
+def redteam_latest() -> dict:
+    """The newest red-team run (eval/redteam/, written by scripts/red_team.py)."""
+    from finsight.redteam import latest_run
+
+    run = latest_run(ROOT / "eval" / "redteam")
+    if run is None:
+        raise HTTPException(404, "no red-team run yet: run scripts/red_team.py")
+    return run
 
 
 @app.get("/companies")

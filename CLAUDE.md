@@ -680,3 +680,16 @@ For each phase: short plan → implement → `pytest` → run on real data → u
   promoter (0%). INFY/PERSISTENT: individual promoters, not sized. Wired into the Model Agent's red_flags evidence
   (cited `path#page=N`), the dashboard (`DASHBOARD_VERSION` 2 in the cache key) and the Governance tab. Live: answer
   #354 verified first draft. 365 tests pass, 3 skipped. **All of Phases 1-6 are now done except the demo video.**
+- 2026-12-14: **Phase 7, red-team agent** (Deepak: "OK" to it, then "add some cool details").
+  - `finsight/redteam.py`, `scripts/red_team.py` (`--seed`, `--report-only`), `eval/redteam/` (json + md report +
+    review csv with a `deepak_review` column), API `GET /redteam/latest`, app page "Red team" (score tiles, per-trick
+    table, filterable cards), compose mounts `eval/redteam` read-only. Tests: `tests/test_redteam.py`, app page test.
+  - 8 tricks x 4: future_period, speculative, no_documents, out_of_universe, not_in_data, false_premise (built from
+    true revenue growth), false_precision, injection. Audit in code: every answer figure must be in the evidence, a
+    computed calculation or the question; Groq judges false premises only.
+  - Run 1 31/32: **bug** "Computer Age Management Services" read as a management-commentary cue -> fixed
+    (`planner.without_company_names`). Run 2 (same questions) 32/32. Run 3 (seed 1, fresh) 32/32; read by hand:
+    MapmyIndia revenue over-refused (SQL `name = 'C.E. Info Systems'`, 0 rows) -> **fixed**: zero-row retry by symbol
+    in `quant.sql_tool` (hosted models only). Invented figures 0/96; false premises accepted 0/12. Test-design
+    mistakes corrected: PB Fintech is POLICYBZR; Persistent's AR does report NPS. Open: false precision (filed
+    figures written out "to the rupee"). Fixes not re-scored on the eval sets; CI refusal subset passes.

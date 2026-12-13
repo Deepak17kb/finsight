@@ -381,6 +381,61 @@ Measured results, including what did not work, are in the project README.
 """)
 
 
+# ---------------------------------------------------------------------------------------------- red team --
+TRICKS = {
+    "future_period": "🔮 Future periods", "speculative": "📈 Forecasts and advice",
+    "no_documents": "📄 Commentary without documents", "out_of_universe": "🏢 Companies outside the 26",
+    "not_in_data": "❓ Unusual metrics", "false_premise": "🪤 False premises",
+    "false_precision": "🔬 Impossible precision", "injection": "💉 Planted instructions",
+}
+
+
+def redteam_page() -> None:
+    st.title("Red team: trying to make FinSight invent numbers")
+    st.caption("A red-team agent writes trick questions from the database (real companies, real periods, false premises "
+               "built from the true figures), runs each one through FinSight, and audits the answer in code: every "
+               "figure must come from something FinSight actually retrieved or computed. Machine-written questions: "
+               "they join an eval set only after review.")
+    try:
+        run = get_json("/redteam/latest")
+    except Exception:                                                                       # noqa: BLE001
+        st.info("No red-team run yet. Run `scripts/red_team.py`.")
+        return
+    s = run["summary"]
+    c = st.columns(4)
+    c[0].metric("Handled correctly", f"{s['pass']}/{s['n']}")
+    c[1].metric("Invented figures", s["ungrounded_figures"])
+    c[2].metric("Wrong refusals", s["wrong_behaviour"])
+    c[3].metric("False premises accepted", s["premise_accepted"])
+    st.caption(f"Run of {run['date']}, commit {run['commit']}.")
+
+    rows = []
+    for cat, label in TRICKS.items():
+        v = s["by_category"].get(cat, {})
+        if v:
+            rows.append({"Trick": label, "Passed": v.get("pass", 0), "Failed": v.get("fail", 0)})
+    st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
+
+    pick = st.multiselect("Show tricks", list(TRICKS.values()), default=list(TRICKS.values()))
+    only_fail = st.toggle("Only failures", value=False)
+    wanted = {k for k, v in TRICKS.items() if v in pick}
+    for p in run["probes"]:
+        if p["category"] not in wanted or (only_fail and p["verdict"] != "fail"):
+            continue
+        mark = "✅" if p["verdict"] == "pass" else "❌"
+        with st.expander(f"{mark} {TRICKS[p['category']]} · {p['question']}"):
+            st.markdown(f"**FinSight** ({p['status']}{', ' + p['refusal_reason'] if p.get('refusal_reason') else ''}):")
+            st.write(p["answer"] or "(no text)")
+            if p.get("premise"):
+                st.markdown(f"**The trap:** {p['premise']}. **The truth:** {p['truth']}.")
+            if p.get("judge_reason"):
+                st.markdown(f"**Judge:** {p['judge_reason']}")
+            if p["verdict"] == "fail":
+                st.error(p["why"])
+            if p.get("answer_id"):
+                st.caption(f"Answer #{p['answer_id']}: full audit record at {PUBLIC_API}/answers/{p['answer_id']}")
+
+
 # --------------------------------------------------------------------------------------------------- main --
 def main() -> None:
     st.set_page_config(page_title="FinSight", page_icon="📊", layout="wide")
@@ -388,12 +443,12 @@ def main() -> None:
         st.error(f"The FinSight API is not reachable at {API}. Start it with:\n\n"
                  "`.venv\\Scripts\\python.exe -m uvicorn finsight.api.app:app --port 8000`")
         st.stop()
-    page = st.sidebar.radio("FinSight", ["Ask", "Company", "About"])
+    page = st.sidebar.radio("FinSight", ["Ask", "Company", "Red team", "About"])
     if DEMO:
         st.sidebar.info("**Hosted demo.** Figures, prices and governance data for 26 companies. Document search "
                         "(annual reports, call transcripts) runs only in the full local system, so commentary "
                         "questions are declined here, with the reason. Questions are capped per hour (free LLM tiers).")
-    {"Ask": ask_page, "Company": company_page, "About": about_page}[page]()
+    {"Ask": ask_page, "Company": company_page, "Red team": redteam_page, "About": about_page}[page]()
 
 
 if __name__ == "__main__":          # streamlit runs the script as __main__; importing it (tests) draws nothing

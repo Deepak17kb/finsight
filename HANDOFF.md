@@ -112,6 +112,8 @@ To run the app:
   - done: API, Streamlit app, Langfuse tracing, CI (with an eval-refusal subset), Docker for all services
     (`docker compose --profile app up -d --build`), and a Hugging Face Space build checked in local Docker.
   - left: the demo video (Deepak records it).
+- **Phase 7:** model cards (`docs/model_cards/`) and the red-team agent (`scripts/red_team.py`, app page
+  "Red team"; 0 invented figures in 96 trick answers). Evidently drift monitoring and shadow testing not started.
   - **The Hugging Face deploy is on hold** at Deepak's request: do not ask for `HF_TOKEN` or push.
   - Deepak asked about serving from his laptop GPU through a free tunnel; nothing has been built for that.
 - **Measured results** (the README's "Results at a glance" table):

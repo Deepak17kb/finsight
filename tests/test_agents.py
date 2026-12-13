@@ -57,6 +57,14 @@ def test_segments_and_intents():
     assert pl.fiscal_years("FY2026 vs FY25 and FY 2024") == [2026, 2025, 2024]
 
 
+def test_words_inside_a_company_name_are_not_cues():
+    """Red-team run 2026-12-14: "Computer Age Management Services" read as a management-commentary question, so a
+    future-period question about CAMS got a no_documents reason instead of future_period."""
+    assert "documents" not in pl.detect_intents("What will Computer Age Management Services's revenue be in FY2029?")
+    assert "documents" in pl.detect_intents("What did Computer Age Management Services's management say?")
+    assert pl.detect_companies("What will Computer Age Management Services's revenue be in FY2029?") == ["CAMS"]
+
+
 def test_commentary_on_company_without_documents_is_refused_by_code(conn):
     p, rep = pl.plan(conn, "What did Wipro's management say about deal wins?", use_llm=False)
     assert rep is None and p.refusal is not None and p.refusal.reason == "no_documents"
@@ -344,6 +352,22 @@ def test_sql_tool_repairs_once_with_the_error_then_falls_back(conn, monkeypatch)
     ev, call, llm = qa.sql_tool(conn, Task(agent="quant", tool="sql", symbols=["TCS"], question="TCS revenue?"))
     assert call.ok and len(asked) == 2 and "failed with: bad" in asked[1][1] and len(llm) == 2
     assert ev[0].sql == "SELECT 1" and ev[0].kind == "numbers"
+
+
+def test_sql_tool_retries_zero_rows_by_symbol(conn, monkeypatch):
+    """Red-team run 2026-12-14: SQL filtered on name = 'C.E. Info Systems' (stored with "(MapmyIndia)"), 0 rows."""
+    from finsight.llm import Reply
+    asked = []
+
+    def complete_text(system, prompt, *, provider, model=None, max_tokens=0):
+        asked.append(prompt)
+        return "SELECT 1", Reply(provider=provider, model="m", text="SELECT 1", seconds=0.1)
+    results = iter([(SQLResult(["v"], [], False), "x"), (SQLResult(["v"], [(1,)], False), "x")])
+    monkeypatch.setattr(qa, "complete_text", complete_text)
+    monkeypatch.setattr(qa, "_execute", lambda sql, fallback: next(results))
+    monkeypatch.setattr(qa, "sql_routes", lambda: [("gemini", None)])
+    ev, call, _ = qa.sql_tool(conn, Task(agent="quant", tool="sql", symbols=["MAPMYINDIA"], question="Revenue?"))
+    assert len(asked) == 2 and "symbol IN ('MAPMYINDIA')" in asked[1] and call.detail["rows"] == 1
 
 
 def test_sql_routes_keep_gemini_first_and_the_fine_tune_as_first_fallback(monkeypatch):
