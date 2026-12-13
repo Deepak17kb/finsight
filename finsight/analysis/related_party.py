@@ -7,8 +7,7 @@ Per annual report:
   - The declaration that all RPTs were at arm's length and in the ordinary course of business (quoted).
   - Pages that mention "material related party transactions" (SEBI LODR Reg. 23: above Rs 1,000 crore or 10% of
     consolidated turnover, which need shareholder approval). Listed for context; not a red flag by itself.
-NOT covered (TODO, stated in the README): the size of transactions with the promoter group from the related-party
-note tables, whose layouts differ by company.
+The size of transactions with the promoter group is read by finsight/analysis/promoter_rpt.py.
 """
 
 from __future__ import annotations

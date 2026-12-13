@@ -63,6 +63,11 @@ def company_row(conn: Connection, symbol: str) -> dict | None:
     return dict(r._mapping) if r else None
 
 
+# Bump when the dashboard's shape or contents change, so cached dashboards built by older code are not served.
+# 2: governance gains `promoter_rpt` (2026-12-13).
+DASHBOARD_VERSION = 2
+
+
 def data_stamp(conn: Connection) -> str:
     """Changes whenever a loader finishes, so cached dashboards never outlive the data they were built from."""
     return str(conn.execute(text("SELECT max(finished_at) FROM ingest_runs")).scalar())
@@ -130,8 +135,15 @@ def results_reactions(conn: Connection, symbol: str, d: date, n: int = 8) -> lis
 def governance(conn: Connection, symbol: str, d: date) -> dict:
     from finsight.analysis.governance_flags import RULES, red_flags
 
+    from finsight.analysis import promoter_rpt as pr
+
     flags = red_flags(conn, symbol, d)
+    rpt = pr.latest(conn, symbol, d)
     return {"rules": len(RULES),
+            "promoter_rpt": None if rpt is None else {
+                "fiscal_year": rpt.fiscal_year, "status": rpt.status, "text": pr.describe(rpt),
+                "path": rpt.path, "page": rpt.page,
+                "lines_crore": {k: float(v / pr.CRORE) for k, v in rpt.lines.items()}},
             "flags": [{"rule": f.rule, "severity": f.severity, "title": f.title,
                        "evidence": [{"date": e.date, "source": e.source, "ref": e.ref, "detail": e.detail}
                                     for e in f.evidence]} for f in flags]}

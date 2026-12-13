@@ -270,6 +270,16 @@ def company_page() -> None:
             with st.expander(f"{SEVERITY.get(f['severity'], '')} {f['severity'].upper()} · {f['title']}"):
                 for e in f["evidence"]:
                     st.markdown(f"- {e.get('date') or ''} · {e['source']}{' · ' + e['ref'] if e.get('ref') else ''}: {e['detail']}")
+        rpt = g.get("promoter_rpt")
+        if rpt:
+            st.markdown("**Related-party transactions with the promoter group**")
+            st.write(rpt["text"])
+            if rpt.get("page"):
+                st.markdown(f"[Open the note, page {rpt['page']}]({PUBLIC_API}/documents/{rpt['path']}#page={rpt['page']})")
+            if rpt.get("lines_crore"):
+                st.dataframe(pd.DataFrame({"Line": list(rpt["lines_crore"]),
+                                           "Promoter group (₹ crore)": list(rpt["lines_crore"].values())}),
+                             hide_index=True, width="stretch")
     with tabs[1]:
         rr = d["results_reactions"]
         if rr:

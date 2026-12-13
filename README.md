@@ -72,7 +72,7 @@ Deepak wrote and Claude checked against the PDFs.
 - **Phase 1, data foundation:** done.
 - **Phase 2, RAG + eval:** done ([results](#phase-2-results)).
 - **Phase 3, models and fine-tuning:** done ([results](#phase-3-results)).
-- **Phase 4, analysis engines:** done except sizing promoter-group related-party transactions
+- **Phase 4, analysis engines:** done, including the size of promoter-group related-party transactions
   ([results](#phase-4-results)).
 - **Phase 5, multi-agent system:** done ([results](#phase-5-results)).
 - **Phase 6, app and engineering:** API, web app, tracing, CI, Docker for all services and a hosted-demo build are
@@ -591,9 +591,30 @@ flag. The check also quotes the "all RPTs were at arm's length and in the ordina
 the pages that mention shareholder approval of material RPTs.
 - **Result:** all 10 reports (FY2025 and FY2026) are clean. Each has a nil AOC-2 answer or an explicit arm's-length
   declaration, cited by page, so the panel is unchanged.
-- **Not covered yet:** the size of transactions with the promoter group, from the related-party note tables. Their
-  layout differs by company, so they are not parsed. This rule therefore cannot catch large but arm's-length
-  promoter-group dealings.
+- **Promoter-group transactions, sized (2026-12-13; `finsight/analysis/promoter_rpt.py`, `config/promoter_rpt.yaml`).**
+  The consolidated related-party note is read straight from the PDF page (visual rows rebuilt from word positions;
+  the stored table rows split TCS's table in two). Each company's layout is described in the config. For TCS, every
+  row must satisfy Tata Sons + its subsidiaries + its associates/JVs + other related parties = Total; all 31 rows
+  over both years pass. Shown in the Governance tab and given to the Model Agent as cited evidence. It is
+  information, not a red flag: no threshold was invented.
+
+  | | FY2025 | FY2026 | Page (FY2026) |
+  |---|---|---|---|
+  | **TCS** (Tata Sons group): revenue from the group | ₹6,819 cr (2.67% of revenue) | ₹7,071 cr (2.65%) | 233 |
+  | TCS: purchases of goods and services | ₹8,391 cr | ₹1,244 cr | 233 |
+  | TCS: brand equity contribution | ₹348 cr | ₹368 cr | 233 |
+  | TCS: dividends paid to the group | ₹32,200 cr | ₹28,305 cr | 233 |
+  | **HCLTech** (entities under Shiv Nadar family's significant influence): revenue | ₹34 cr (0.03%) | ₹23 cr (0.02%) | 440 |
+  | HCLTech: interim dividends paid to them | ₹9,906 cr | ₹8,919 cr | 440 |
+
+  - **Paytm:** no promoter group (0% promoter holding in the shareholding pattern).
+  - **Infosys and Persistent:** the promoters are individuals, whose transactions sit in the key-management and
+    relatives tables. **Not sized**; stated as such wherever the result is shown.
+  - Checked live: "How large were TCS's related-party transactions with the Tata Sons group in FY2026?" was answered
+    with these figures, cited to page 233, and verified on the first draft (answer #354).
+  - Text defects handled: TCS FY2025's shifted-glyph digits are decoded, its split words ("Marc h 31") are matched
+    with spaces removed, and HCLTech FY2025's "related paries" is matched by a tolerant anchor. Labels such as
+    "ease rental" (a dropped glyph in TCS FY2025) are kept as printed.
 
 Panel today (score: high = 3, medium = 2, low = 1):
 

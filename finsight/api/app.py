@@ -172,7 +172,7 @@ def company(symbol: str, as_of: date | None = None) -> dict:
         sym = symbol.upper()
         if dash.company_row(conn, sym) is None:
             raise HTTPException(404, f"unknown company {symbol}")
-        key = ("dashboard", sym, d.isoformat(), dash.data_stamp(conn))
+        key = ("dashboard", dash.DASHBOARD_VERSION, sym, d.isoformat(), dash.data_stamp(conn))
         with _cache() as cache:
             hit = cache.get(key)
             if hit is not None:

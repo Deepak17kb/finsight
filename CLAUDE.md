@@ -148,7 +148,7 @@ Tiers: **Core** = must ship. **Strong** = build after Core works. **Stretch** = 
 - **Event study engine:** market model vs NIFTY IT, cumulative abnormal returns around results dates (statsmodels).
 - Each engine is exposed as a tool for the Model Agent.
 - **Carry-over TODOs from Phase 1** (Deepak's decision, 2026-11-26):
-  - [~] **Related-party transactions.** NSE has no API for them. Parse the RPT notes in the annual reports (and, if needed, the half-yearly RPT disclosure PDFs) for the 5 PDF companies, then feed them to the governance red-flag engine. *2026-12-08: AOC-2 arm's-length disclosures done (`related_party.py`, governance rule 9; all 10 reports clean). Still open: sizing promoter-group RPTs from the note tables (layouts differ by company).*
+  - [x] **Related-party transactions.** NSE has no API for them. Parse the RPT notes in the annual reports (and, if needed, the half-yearly RPT disclosure PDFs) for the 5 PDF companies, then feed them to the governance red-flag engine. *2026-12-08: AOC-2 arm's-length disclosures done (`related_party.py`, governance rule 9; all 10 reports clean). Still open: sizing promoter-group RPTs from the note tables (layouts differ by company).*
   - [x] **Verify the CAMS FY24 audit qualification against the PDF.** *Done 2026-12-08: an XBRL filing error. The FY24 results PDF declares unmodified opinions; recorded in `config/known_data_issues.yaml`, opinion corrected.* The results XBRL (filed 2024-05-09) declares a "Statement on impact of audit qualification" and was recorded as a `modified_audit_opinion` event.
 
 ### Phase 5 — Multi-agent system (Core)
@@ -672,3 +672,11 @@ For each phase: short plan → implement → `pytest` → run on real data → u
 - 2026-12-13: **Phase 7, model cards** (`docs/model_cards/`, index + 6 cards: reranker, embedder, text-to-SQL,
   sentiment, revenue forecast, anomaly detector). Every figure copied from README/`eval/results/`; anomaly flag mix
   checked (Tanla 7, BSE 5 of 18 in the first run). Next: Phase 4 leftover, sizing promoter-group RPTs.
+- 2026-12-13: **Phase 4 leftover done: promoter-group RPTs sized** (`finsight/analysis/promoter_rpt.py`,
+  `config/promoter_rpt.yaml`, `tests/test_promoter_rpt.py`). Visual rows rebuilt from PDF word positions (Calibri glyph
+  decode); per-company layout config; TCS rows must add to the Total (31/31 pass). TCS FY26 p.233: revenue 7,071 cr
+  (2.65%), purchases 1,244, brand 368, dividends 28,305; FY25 p.236: 6,819 / 8,391 / 348 / 32,200. HCLTech
+  (significant-influence entities) FY26 p.440: revenue 23 cr, dividends 8,919; FY25 p.403: 34 / 9,906. Paytm: no
+  promoter (0%). INFY/PERSISTENT: individual promoters, not sized. Wired into the Model Agent's red_flags evidence
+  (cited `path#page=N`), the dashboard (`DASHBOARD_VERSION` 2 in the cache key) and the Governance tab. Live: answer
+  #354 verified first draft. 365 tests pass, 3 skipped. **All of Phases 1-6 are now done except the demo video.**

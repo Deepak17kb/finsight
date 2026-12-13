@@ -3,7 +3,7 @@
 Every flag carries its evidence (date, source table, filing reference), so the Writer can cite it and the Verifier
 can check it. Rules only, no ML: with 26 companies and no labelled governance failures, a trained model would
 have nothing to learn from (stated in the README). Related-party transactions: AOC-2 arm's-length disclosures
-for the 5 companies with annual reports (related_party.py); the size of promoter-group RPTs is not covered yet.
+for the 5 companies with annual reports (related_party.py); their size is in promoter_rpt.py (information, not a flag).
 
 as_of(d): only rows public on or before d are used (known_at / event_date <= d), so a panel can be rebuilt
 exactly as it would have looked on any past day.

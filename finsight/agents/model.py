@@ -53,7 +53,20 @@ def red_flags_evidence(conn: Connection, symbols: list[str], as_of: date | None)
                 lines.append(f"[{f.severity}] {f.title}. Evidence: {ev}")
             body = f"{head}\n{s}: {len(fl)} flags.\n" + "\n".join(lines)
         out.append(_ev("red_flags", [s], f"governance red flags for {s}", body, cite))
+        out.extend(promoter_rpt_evidence(conn, s, as_of))
     return out
+
+
+def promoter_rpt_evidence(conn: Connection, symbol: str, as_of: date | None) -> list[Evidence]:
+    """Size of related-party transactions with the promoter group, from the newest annual report (5 companies with
+    documents only; finsight/analysis/promoter_rpt.py)."""
+    from finsight.analysis import promoter_rpt as pr
+
+    r = pr.latest(conn, symbol, as_of)
+    if r is None:
+        return []
+    return [_ev("red_flags", [symbol], f"promoter-group related-party transactions for {symbol}", pr.describe(r),
+                pr.citation(r))]
 
 
 # --------------------------------------------------------------------------------------- results reaction --

@@ -107,7 +107,7 @@ To run the app:
 ## 5. Where it stands
 
 - **Phases 1–5:** done.
-- **Phase 4:** one optional leftover, sizing promoter-group related-party transactions.
+- **Phase 4:** done (promoter-group related-party transactions sized 2026-12-13).
 - **Phase 6:**
   - done: API, Streamlit app, Langfuse tracing, CI (with an eval-refusal subset), Docker for all services
     (`docker compose --profile app up -d --build`), and a Hugging Face Space build checked in local Docker.
