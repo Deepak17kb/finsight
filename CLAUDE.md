@@ -634,3 +634,7 @@ For each phase: short plan → implement → `pytest` → run on real data → u
     settlement). They were removed (981 left), and the reranker was retrained as **v3** and adopted.
     - Development recall@5 0.927 (v2 0.933, base 0.833); nDCG@10 0.745 (equal); held-out recall@5 0.833 (equal).
     - v2 is kept in `models/bge-reranker-finsight-v2/`. The sentiment sentences do not overlap.
+- 2026-12-13: **set 4 scored once** at `2fb1f37` (`eval/results/2026-12-13_agents_set4.json`): 22/25 answered;
+  **11 correct, 1 partial, 10 incorrect** (accuracy when answered 0.50); key figures right 6/20; gold page cited 16/22;
+  3 wrongly refused (R006 unverified, R009 and R014 not_in_data). Multi-step calculation questions (ratios, growth
+  across several table lines) are the main failure. Set 4 is now used: never tune on it.

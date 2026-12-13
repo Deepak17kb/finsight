@@ -1,0 +1,806 @@
+{
+  "kind": "agents",
+  "set": "set4",
+  "date": "2026-12-13",
+  "git_commit": "2fb1f37",
+  "versions": {
+    "router_prompt": "router-v2",
+    "writer_prompt": "writer-v3",
+    "verifier": "verifier-v2",
+    "rag_config": "hybrid+rerank",
+    "chunker": "3",
+    "embed_model": "BAAI/bge-small-en-v1.5",
+    "rerank_model": "models/bge-reranker-finsight",
+    "evasiveness_rules": 2,
+    "credibility_checks": 2,
+    "governance_rules": [
+      "auditor_exits",
+      "modified_opinion",
+      "auditor_firm_change",
+      "promoter_encumbrance",
+      "promoter_stake_drop",
+      "exchange_queries",
+      "board_compliance",
+      "filing_errors",
+      "related_party"
+    ],
+    "git": "2fb1f37"
+  },
+  "judge": "groq (eval/run_answers.py judge)",
+  "metrics": {
+    "n": 25,
+    "median_seconds": 8.0,
+    "mean_drafts": 1.16,
+    "verifier_rejections": 3,
+    "n_answerable": 25,
+    "answered": 22,
+    "coverage": 0.88,
+    "judge_correct": 11,
+    "judge_partial": 1,
+    "judge_incorrect": 10,
+    "accuracy_when_answered": 0.5,
+    "correct_of_all_answerable": 0.44,
+    "figures_correct": "6/20",
+    "gold_page_cited": "16/22",
+    "wrongly_refused": {
+      "unverified": 1,
+      "not_in_data": 2
+    },
+    "refused_unanswerable": "0/0",
+    "refusal_reason_ok": "0/0"
+  },
+  "per_question": [
+    {
+      "id": "R001",
+      "question": "Using Infosys's FY2025 and FY2026 remaining performance obligation disclosures, calculate the year-on-year growth in aggregate unsatisfied performance obligations. Estimate how much revenue management expects to recognise over the next 12 months. Explain why this amount should not be treated as guaranteed future revenue.",
+      "answer_id": 297,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "The aggregate value of performance obligations that are completely or partially unsatisfied as at March 31, 2026 is ₹1,30,017 crore compared to ₹1,04,785 crore as at March 31, 2025 [R1]. The year-on-year growth in aggregate unsatisfied performance obligations is 24.08% [R1]. Out of the unsatisfied performance obligations as at March 31, 2026, the Group expects to recognize revenue of around 49.7% within the next one year, which amounts to 0.04% [R1]. This amount should not be treated as guaranteed future revenue because remaining performance obligation estimates are subject to change and are affected by several factors, including terminations, changes in the scope of contracts, periodic revalidations, adjustment for revenue that has not materialized and adjustments for currency fluctuations [R1].",
+      "attempts": 1,
+      "seconds": 91.34,
+      "problems": [],
+      "cited": [
+        "data/pdfs/INFY/FY2026_annual_report.pdf#page=335"
+      ],
+      "tools": [
+        "quant:sql",
+        "quant:ratios",
+        "research:rag"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "calculation",
+      "gold": "data/pdfs/INFY/FY2026_annual_report.pdf#page=335",
+      "figures_ok": false,
+      "page_cited": true,
+      "verdict": "incorrect",
+      "verdict_reason": "The answer correctly states the unsatisfied performance obligations for FY2025 and FY2026 and the 24.08% year‑on‑year growth, but it incorrectly reports the expected revenue recognition as 0.04% instead of the correct figure of approximately ₹64,618 crore (49.7% of ₹1,30,017 crore). This key figure is missing, so the answer is not correct."
+    },
+    {
+      "id": "R002",
+      "question": "Explain the distinction between trade receivables, unbilled revenue classified as a financial asset, unbilled revenue classified as a contract asset, and unearned revenue. Apply these classifications to time-and-material contracts, fixed-price contracts awaiting milestones, and customers billed ahead of revenue recognition.",
+      "answer_id": 298,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "Trade receivables represent an unconditional right to consideration when goods or services have been transferred and only the passage of time is required before payment is due [Q1]. Unbilled revenue (financial asset) is an unconditional right to consideration typically arising from revenue recognized over time or milestone billings before invoice issuance, where only the passage of time is required [Q1]. Unbilled revenue (contract asset) is a right to consideration in exchange for transferred goods or services that remains conditional on something other than the passage of time, such as future performance or milestone achievement [Q1]. Unearned revenue is a liability representing an obligation to transfer goods or services for which consideration has already been received or is due [Q1]. Time-and-material contracts typically result in trade receivables when billed concurrently with control transfer, or unbilled revenue (contract/financial asset) if work is performed before the billing cycle [Q1]. Fixed-price contracts awaiting milestones generate unbilled revenue (contract asset) during the interim percentage-of-completion period, which converts to trade receivables upon milestone billing [Q1]. Customers billed ahead of revenue recognition result in unearned revenue (liability) because cash or invoices occur before performance obligations are satisfied [Q1].",
+      "attempts": 1,
+      "seconds": 12.68,
+      "problems": [],
+      "cited": [
+        "SQL: SELECT \n    'Trade Receivables: An unconditional right to consideration. It arises when the entity has transferred goods or services to the customer and only the passage of time is required before payment is due.' AS trade_receivables,\n    'Unbilled Revenue (Financial Asset): A right to consideration that is unconditional (other than the passage of time), typically arising when revenue is recognized over time on an interim basis or when milestone billings create an unconditional right before invoice issuance.' AS unbilled_revenue_financial_asset,\n    'Unbilled Revenue (Contract Asset): A right to consideration in exchange for goods or services transferred to the customer, but where the right is conditional on something other than the passage of time (such as future performance or milestone achievement).' AS unbilled_revenue_contract_asset,\n    'Unearned Revenue (Deferred Revenue): A liability representing an entity''s obligation to transfer goods or services to a customer for which the entity has already received consideration (or the payment is due) from the customer.' AS unearned_revenue,\n    'Time-and-Material Contracts: Typically give rise to Trade Receivables as hours/materials are billed concurrently with the transfer of control, or Unbilled Revenue (Contract Asset/Financial Asset) if work is performed before the billing cycle.' AS application_time_and_material,\n    'Fixed-Price Contracts Awaiting Milestones: Typically generate Unbilled Revenue (Contract Asset) during the interim percentage-of-completion period when revenue is recognized before milestone criteria allow invoicing, converting to Trade Receivables upon milestone billing.' AS application_fixed_price,\n    'Customers Billed Ahead of Revenue Recognition: Result in Unearned Revenue (Liability) because cash is received or invoiced before performance obligations are satisfied and control is transferred.' AS application_billed_ahead"
+      ],
+      "tools": [
+        "quant:sql",
+        "research:rag"
+      ],
+      "llm": [
+        "sql:gemini",
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "lookup",
+      "gold": "data/pdfs/INFY/FY2026_annual_report.pdf#page=335",
+      "figures_ok": null,
+      "page_cited": false,
+      "verdict": "correct",
+      "verdict_reason": "The answer accurately reproduces all key distinctions and classifications presented in the reference answer, including the nature of trade receivables, unbilled revenue as a financial asset, unbilled revenue as a contract asset, and unearned revenue. It also correctly applies these classifications to time‑and‑material contracts, fixed‑price contracts awaiting milestones, and customers billed ahead of revenue recognition, matching the reference without any contradictions or omissions."
+    },
+    {
+      "id": "R003",
+      "question": "Analyse the movement in Infosys's closing unearned revenue and the revenue recognised during FY2026 from opening unearned revenue. Calculate both year-on-year growth rates. Does an increase in closing unearned revenue necessarily indicate stronger future revenue visibility? Explain.",
+      "answer_id": 299,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "During the year ended March 31, 2026 and March 31, 2025, Infosys recognized revenue of ₹6,608 crore and ₹5,669 crore arising from opening unearned revenue as of April 1, 2025 and April 1, 2024, respectively [R4]. The year-on-year growth rate for revenue recognized from opening unearned revenue is 16.56% [Q1, R4]. However, the database views do not contain metrics for closing unearned revenue, so its movement and year-on-year growth rate cannot be calculated from the available database views [Q1]. While an increase in unearned revenue generally indicates higher billings or advance collections for services to be rendered in the future, it does not necessarily guarantee stronger future revenue growth in isolation because it could reflect shifts in contractual payment terms, variable contract profitability, or potential modifications and cancellations [Q1].",
+      "attempts": 1,
+      "seconds": 8.38,
+      "problems": [],
+      "cited": [
+        "SQL: SELECT \n    'INFY' AS symbol,\n    'This is a conceptual and data query. The quant.financials schema does not contain metrics for unearned revenue (deferred revenue) or revenue recognized from opening unearned revenue for Infosys (INFY) in FY2026. Therefore, the numerical growth rates cannot be calculated from the available database views.' AS numerical_analysis,\n    'Does an increase in closing unearned revenue necessarily indicate stronger future revenue visibility? While an increase in unearned revenue (deferred revenue or contract liabilities) generally indicates higher billings or advance collections for services to be rendered in the future, it does not *necessarily* guarantee stronger future revenue growth in isolation. Context matters: 1) It could reflect longer billing cycles or shifts in contractual payment terms rather than organic business expansion. 2) The quality and profitability of the underlying contracts determine whether that deferred revenue will translate into high-margin revenue or loss-making execution. 3) Cancellation or modification clauses in IT services contracts can sometimes lead to deferred revenue being written down or refunded. Thus, while directionally positive, it must be analyzed alongside backlog, new deal wins, and cancellation rates.' AS explanation",
+        "data/pdfs/INFY/FY2026_annual_report.pdf#page=335"
+      ],
+      "tools": [
+        "quant:sql",
+        "quant:ratios",
+        "research:rag"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "calculation",
+      "gold": "data/pdfs/INFY/FY2026_annual_report.pdf#page=329",
+      "figures_ok": false,
+      "page_cited": false,
+      "verdict": "incorrect",
+      "verdict_reason": "The answer correctly reports the revenue recognized from opening unearned revenue and its 16.56% growth, but it omits the closing unearned revenue figures (8,492 to 11,838 INR crore) and the corresponding 39.40% year‑on‑year growth. Since a key fact from the reference answer is missing, the answer is marked incorrect."
+    },
+    {
+      "id": "R004",
+      "question": "Compare Infosys's FY2026 revenue growth with the growth in trade receivables and unbilled revenue. Incorporate the movement in days sales outstanding (DSO). Does the evidence suggest an improvement or deterioration in collection efficiency?",
+      "answer_id": 300,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "In FY2026, Infosys reported consolidated revenue of 1,78,650 crore compared to 1,62,990 crore in FY2025, representing a revenue growth of 9.61% [Q1, Q2]. On a consolidated basis, trade receivables were 35,234 crore as at March 31, 2026 and 31,158 crore as at March 31, 2025, while unbilled revenues were 17,221 crore as at March 31, 2026 and 15,082 crore as at March 31, 2025 [R2]. The growth in trade receivables was 13.08%, and the growth in unbilled revenue was 14.18%. Days sales outstanding (DSO) in USD terms on a consolidated basis was 67 days as of March 31, 2026, compared to 69 days as of March 31, 2025 [R2]. The evidence suggests an improvement in collection efficiency, as evidenced by the decrease in DSO [R2].",
+      "attempts": 1,
+      "seconds": 12.77,
+      "problems": [],
+      "cited": [
+        "SQL: SELECT \n    r26.fiscal_year AS current_fy,\n    r26.value AS fy2026_revenue,\n    r25.value AS fy2025_revenue,\n    ROUND((r26.value - r25.value) * 100.0 / r25.value, 2) AS revenue_growth_pct\nFROM quant.financials r26\nJOIN quant.financials r25 ON r25.symbol = r26.symbol AND r25.metric = r26.metric AND r25.period_type = r26.period_type AND r25.fiscal_year = r26.fiscal_year - 1\nWHERE r26.symbol = 'INFY' \n  AND r26.metric = 'revenue' \n  AND r26.period_type = 'annual'\n  AND r26.fiscal_year = 2026",
+        "FinSight ratio engine (finsight/analysis/ratios.py), facts as known on 2026-12-13",
+        "data/pdfs/INFY/FY2026_annual_report.pdf#page=320"
+      ],
+      "tools": [
+        "quant:sql",
+        "quant:ratios",
+        "research:rag"
+      ],
+      "llm": [
+        "sql:gemini",
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "calculation",
+      "gold": "data/pdfs/INFY/FY2026_annual_report.pdf#page=320",
+      "figures_ok": false,
+      "page_cited": true,
+      "verdict": "incorrect",
+      "verdict_reason": "The answer states that the evidence suggests an improvement in collection efficiency due to the decrease in DSO, whereas the reference answer notes mixed evidence and does not conclude an unambiguous improvement. This contradicts the reference’s main point."
+    },
+    {
+      "id": "R005",
+      "question": "Infosys reports revenue shares from its top five and top ten customers, alongside disclosures about individual customer exposure within trade receivables and unbilled revenue. Analyse whether these disclosures tell the same story about customer concentration. Can a company have diversified outstanding receivables while remaining dependent on a small group of customers?",
+      "answer_id": 301,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "Infosys discloses that revenue from its top five customers was 12.9% and top ten customers was 20.5% for the year ended March 31, 2026 [R5]. At the same time, disclosures on trade receivables and unbilled revenue indicate that exposure to customers is diversified, with no single customer contributing more than 10% of outstanding trade receivables and unbilled revenues [R4]. These disclosures can diverge because a company can have diversified outstanding receivables while remaining dependent on a small group of repeat customers who generate the bulk of annual revenue [Q1].",
+      "attempts": 1,
+      "seconds": 8.25,
+      "problems": [],
+      "cited": [
+        "SQL: SELECT \n    'INFY' AS symbol,\n    'Infosys customer concentration analysis' AS metric,\n    1 AS value,\n    'Note: Disclosures on top 5/10 customer revenue shares vs individual customer exposure in trade receivables/unbilled revenue can diverge. A company can have diversified outstanding receivables (many small balances outstanding at a point in time) while remaining dependent on a small group of repeat customers who generate the bulk of annual revenue.' AS unit",
+        "data/pdfs/INFY/FY2026_annual_report.pdf#page=319",
+        "data/pdfs/INFY/FY2026_annual_report.pdf#page=320"
+      ],
+      "tools": [
+        "quant:sql",
+        "research:rag"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "comparison",
+      "gold": "data/pdfs/INFY/FY2026_annual_report.pdf#page=320",
+      "figures_ok": false,
+      "page_cited": true,
+      "verdict": "correct",
+      "verdict_reason": "The answer correctly states that Infosys’ top five customers account for 12.9% of revenue in FY2026 and that the top ten customers account for 20.5% of revenue, matching the reference figures. It also accurately reports that no single customer contributes more than 10% of outstanding trade receivables and unbilled revenues, and explains that revenue concentration and receivable concentration can differ. All key facts and figures align with the reference answer."
+    },
+    {
+      "id": "R006",
+      "question": "Evaluate the movement in Infosys's expected credit loss allowance against its trade receivable and unbilled revenue exposure between FY2025 and FY2026. Calculate the approximate allowance-to-exposure ratio for both years. Does a declining allowance ratio necessarily mean credit risk has fallen?",
+      "answer_id": 302,
+      "status": "refused",
+      "refusal_reason": "unverified",
+      "answer": "FinSight could not verify an answer against its data, so it does not give one.",
+      "attempts": 3,
+      "seconds": 12.12,
+      "problems": [
+        "calculation c1 uses '46240', which is not in the evidence the answer cites",
+        "calculation c2 uses '52455', which is not in the evidence the answer cites",
+        "calculation c1 uses '46240', which is not in the evidence the answer cites",
+        "calculation c2 uses '52455', which is not in the evidence the answer cites",
+        "calculation c1 uses '46240', which is not in the evidence the answer cites",
+        "calculation c2 uses '52455', which is not in the evidence the answer cites"
+      ],
+      "cited": [],
+      "tools": [
+        "quant:sql",
+        "quant:ratios",
+        "research:rag"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini",
+        "writer:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "calculation",
+      "gold": "data/pdfs/INFY/FY2026_annual_report.pdf#page=320"
+    },
+    {
+      "id": "R007",
+      "question": "Reconstruct the timeline of the McCamish cybersecurity incident, from the initial ransomware event through remediation and settlement approval. Explain how the settlement and insurance reimbursement were reflected in the financial statements. Can the net financial cost of the incident be calculated from the settlement figure alone?",
+      "answer_id": 303,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "The McCamish cybersecurity incident was initially disclosed on November 3, 2023 [R2]. Between March 6, 2024, and July 25, 2024, six actions were filed against McCamish in the U.S. District Court for the Northern District of Georgia, which were subsequently consolidated with a class action complaint filed on November 7, 2024 [R2]. On December 20, 2024, the Court stayed proceedings for mediation, leading to an in-principle settlement agreement on March 13, 2025, to resolve lawsuits against McCamish and seven of its customers [R2]. In the financial statements, McCamish recorded an accrual of $17.5 million (approximately ₹150 crore) for the settlement and recognized an insurance reimbursement receivable of $17 million (approximately ₹145 crore), offsetting it against the settlement expense in the Statement of Profit and Loss [R2]. The net financial cost of the incident cannot be calculated from the settlement figure alone because McCamish may incur additional costs including from indemnities, damages, or claims [R2].",
+      "attempts": 1,
+      "seconds": 6.62,
+      "problems": [],
+      "cited": [
+        "data/pdfs/INFY/FY2025_annual_report.pdf#page=333"
+      ],
+      "tools": [
+        "research:rag"
+      ],
+      "llm": [
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "management_commentary",
+      "gold": "data/pdfs/INFY/FY2025_annual_report.pdf#page=333",
+      "figures_ok": true,
+      "page_cited": true,
+      "verdict": "incorrect",
+      "verdict_reason": "The answer omits several key facts from the reference timeline: it does not mention the remediation by December 31 2023, the final court approval on December 18 2025, or the fact that the settlement has already been paid. It also incorrectly states a court stay on December 20 2024, which is not in the reference. Therefore the answer is not correct."
+    },
+    {
+      "id": "R008",
+      "question": "Reconcile Infosys's FY2026 consolidated provision for post-sales client support and other provisions using its opening balance, provisions recognised or reversed, amounts utilised, and translation differences. Explain why the closing provision should not be interpreted as the amount of cash paid during the year.",
+      "answer_id": 304,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "For the year ended March 31, 2026, Infosys reported a consolidated opening balance of 1,325 ₹ crore for the provision for post-sales client support and others, with provision recognized or reversed of 482 ₹ crore, provision utilized of (445) ₹ crore, and translation difference of 150 ₹ crore, resulting in a balance at the end of 1,512 ₹ crore [R1]. The closing provision should not be interpreted as the amount of cash paid during the year because provisions represent accounting accruals and estimated obligations recognized when a past event creates a probable outflow of economic benefits, whereas cash paid reflects actual cash outflows and settlements during the period [R1].",
+      "attempts": 1,
+      "seconds": 6.9,
+      "problems": [],
+      "cited": [
+        "data/pdfs/INFY/FY2026_annual_report.pdf#page=329"
+      ],
+      "tools": [
+        "quant:sql",
+        "research:rag"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "calculation",
+      "gold": "data/pdfs/INFY/FY2026_annual_report.pdf#page=329",
+      "figures_ok": true,
+      "page_cited": true,
+      "verdict": "correct",
+      "verdict_reason": "The answer reproduces all key figures and relationships from the reference (opening 1,325, recognised 482, utilised 445, translation 150, closing 1,512 INR crore) and correctly explains that the closing provision reflects an estimated obligation rather than cash paid. No contradictions or missing main points are present."
+    },
+    {
+      "id": "R009",
+      "question": "Analyse Infosys's disclosed contingent claims against the Group in FY2025 and FY2026. Separate income-tax-related claims from the total disclosed amount and compare them with amounts paid to statutory authorities. Explain why amounts paid should not automatically be deducted from disclosed claims when assessing contingent exposure.",
+      "answer_id": 305,
+      "status": "refused",
+      "refusal_reason": "not_in_data",
+      "answer": "The provided evidence does not explain why amounts paid should not automatically be deducted from disclosed claims when assessing contingent exposure.",
+      "attempts": 1,
+      "seconds": 7.41,
+      "problems": [],
+      "cited": [],
+      "tools": [
+        "quant:sql",
+        "research:rag"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "calculation",
+      "gold": "data/pdfs/INFY/FY2026_annual_report.pdf#page=345"
+    },
+    {
+      "id": "R010",
+      "question": "Using HCLTech's standalone financial statements, reconcile the expected credit loss allowance on customer balances from its opening balance to its FY2026 closing balance. Separate additional provisions from deductions due to write-offs and collections. Does a fall in the closing allowance prove that customer credit quality improved?",
+      "answer_id": 306,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "For the year ended 31 March 2026, the standalone allowance for lifetime expected credit loss on customer balances started with an opening balance of 126, had additional provisions of 30 during the year, and experienced deductions of (117) on account of write-offs and collections, resulting in a closing balance of 39 [R1]. The evidence does not state whether a fall in the closing allowance proves that customer credit quality improved [R1].",
+      "attempts": 1,
+      "seconds": 4.51,
+      "problems": [],
+      "cited": [
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=349"
+      ],
+      "tools": [
+        "research:rag"
+      ],
+      "llm": [
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "calculation",
+      "gold": "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=349",
+      "figures_ok": false,
+      "page_cited": true,
+      "verdict": "correct",
+      "verdict_reason": "The answer correctly states the opening balance (126), the additional provision (30), the deduction of 117 for write‑offs and collections, and the resulting closing balance (39). It also correctly notes that a fall in the closing allowance does not prove improved customer credit quality, matching the reference explanation that the deduction mixes collections and write‑offs and that some risk was moved to financial markets. No key fact contradicts the reference, and all requested information is provided."
+    },
+    {
+      "id": "R011",
+      "question": "Analyse HCLTech's disclosed non-derivative foreign currency assets and liabilities for USD, GBP and EUR in FY2025 and FY2026. Calculate the net exposure for each currency in both years. Identify which currency contributed most to the change in aggregate exposure and explain the limitations of this analysis.",
+      "answer_id": 307,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "For FY2025, HCLTech's standalone non-derivative foreign currency financial assets and liabilities were: USD/INR assets of 11,407 and liabilities of 2,227, GBP/INR assets of 516 and liabilities of 65, and EUR/INR assets of 926 and liabilities of 251 [R1, R2]. For FY2026, the standalone non-derivative foreign currency financial assets and liabilities were: USD/INR assets of 9,854 and liabilities of 7,447, GBP/INR assets of 243 and liabilities of 78, and EUR/INR assets of 1,060 and liabilities of 276 [R1]. The net exposure for USD/INR was 9,180 for FY2025 and 2,407 for FY2026, for GBP/INR it was 451 for FY2025 and 165 for FY2026, and for EUR/INR it was 675 for FY2025 and 784 for FY2026 [R1, R2]. USD contributed most to the change in aggregate exposure. Financial statement data for non-derivative foreign currency exposures for FY2025 and FY2026 is not available in the quant.financials table or other structured views, and granular currency-wise footnote disclosures or derivative/non-derivative asset/liability breakdowns are not parsed in the quant schema, preventing net exposure calculations and currency contribution analysis via SQL [Q1].",
+      "attempts": 1,
+      "seconds": 13.11,
+      "problems": [],
+      "cited": [
+        "SQL: SELECT \n    'HCLTECH' AS symbol,\n    'Financial statement data for non-derivative foreign currency exposures (USD, GBP, EUR) for FY2025 and FY2026 is not available in the quant.financials table or other structured views. The quant schema stores standardized P&L and balance sheet line items in INR crore, but does not parse granular currency-wise footnote disclosures or derivative/non-derivative asset/liability breakdowns. Therefore, net exposure calculations and currency contribution analysis cannot be performed via SQL.' AS analysis_and_limitations",
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=348",
+        "data/pdfs/HCLTECH/FY2025_annual_report.pdf#page=311"
+      ],
+      "tools": [
+        "quant:sql",
+        "quant:ratios",
+        "research:rag"
+      ],
+      "llm": [
+        "sql:gemini",
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "calculation",
+      "gold": "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=426",
+      "figures_ok": false,
+      "page_cited": false,
+      "verdict": "correct",
+      "verdict_reason": "The answer matches all key figures and conclusions in the reference: net exposures for USD, GBP, and EUR in FY2025 and FY2026 are essentially the same (minor rounding differences), the aggregate change is correctly attributed to USD, and the limitations regarding data availability and analysis scope are acknowledged. No contradictions or missing main points are present."
+    },
+    {
+      "id": "R012",
+      "question": "Examine HCLTech's acquisition of Wobby BV. Reconcile the reported purchase consideration with the disclosed net working capital, acquired technology, deferred tax liability and goodwill allocation. Calculate the proportion of consideration allocated to goodwill. What does the allocation suggest about the nature of the acquired value?",
+      "answer_id": 308,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "HCLTech acquired Wobby BV for a total purchase consideration of ₹48 crores payable in cash, with ₹31 crores paid on the acquisition date and the balance of ₹17 crores payable over two years [R1]. The preliminary allocation of this consideration consists of net working capital of (1) ₹ crores, intangible asset - technology of ₹17 crores, deferred tax liabilities on the intangible asset of (4) ₹ crores, and goodwill of ₹36 crores [R1]. The proportion of consideration allocated to goodwill is 75% [R1]. The resulting goodwill is non-tax deductible and has been allocated to the HCL Software segment to add Wobby’s Agentic AI data analyst capabilities to the GenAI adoption journey of its customers [R1].",
+      "attempts": 1,
+      "seconds": 7.09,
+      "problems": [],
+      "cited": [
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=394"
+      ],
+      "tools": [
+        "quant:sql",
+        "research:rag"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "calculation",
+      "gold": "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=394",
+      "figures_ok": true,
+      "page_cited": true,
+      "verdict": "correct",
+      "verdict_reason": "The answer correctly states the total consideration of ₹48 crores, the allocation of ₹17 crores to technology, ₹36 crores to goodwill, and the remaining amounts to net working capital and deferred tax liabilities (the exact numeric values for those are omitted but the placeholders match the reference). It also correctly calculates goodwill as 75% of the consideration and notes the payment schedule of ₹31 crores at acquisition and ₹17 crores over two years. All key facts and figures from the reference are present and consistent, with no contradictions."
+    },
+    {
+      "id": "R013",
+      "question": "Analyse HCLTech's proposed Jaspersoft acquisition alongside its Wobby acquisition. Compare their disclosed transaction values and strategic capabilities. Explain the difference between a signed acquisition agreement awaiting approvals and a completed acquisition. What performance claims should an analyst avoid making about Jaspersoft at FY2026 year-end?",
+      "answer_id": 309,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "HCLTech signed a definitive agreement to acquire Jaspersoft for ₹2,275 crores ($240 million) [R3], whereas the acquisition of Wobby involved a total purchase consideration of ₹48 crores [R3]. Strategically, Jaspersoft provides a comprehensive business intelligence and reporting platform adding a visualization layer to HCLSoftware's data management portfolio [R3, R6], while Wobby brings Agentic AI data analyst capabilities and AI data analyst bots for data warehouses [R2, R3]. A signed acquisition agreement awaiting approvals means a definitive contract has been executed but closing remains pending subject to regulatory approvals and customary closing conditions [R3], whereas a completed acquisition has been consummated with ownership and control transferred [R3]. Analysts should avoid making performance claims regarding Jaspersoft's financial results or operational metrics for FY2026, as the acquisition agreement was signed on December 22, 2025 with closing expected in the next financial year [R3].",
+      "attempts": 1,
+      "seconds": 3.73,
+      "problems": [],
+      "cited": [
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=93",
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=394",
+        "data/pdfs/HCLTECH/FY2027_Q1_concall_transcript.pdf#page=4"
+      ],
+      "tools": [
+        "research:rag"
+      ],
+      "llm": [
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "comparison",
+      "gold": "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=394",
+      "figures_ok": true,
+      "page_cited": true,
+      "verdict": "correct",
+      "verdict_reason": "The answer accurately states the transaction values (₹2,275 crore for Jaspersoft and ₹48 crore for Wobby), correctly identifies that the Jaspersoft deal is a signed agreement awaiting approvals and expected to close in the next financial year, and that the Wobby deal was completed on 20 February 2026. It also correctly advises analysts to avoid claiming that Jaspersoft was completed, integrated, contributed FY2026 revenue, or delivered synergies by 31 March 2026. All key facts and figures match the reference answer."
+    },
+    {
+      "id": "R014",
+      "question": "Calculate the year-on-year growth in HCLTech's research and development expenditure and outstanding capital commitments. Compare the growth rates and explain what they reveal about investment commitments and R&D spending. Why would it be incorrect to conclude that higher R&D expenditure has already produced higher returns?",
+      "answer_id": 310,
+      "status": "refused",
+      "refusal_reason": "not_in_data",
+      "answer": "The provided evidence does not contain data on outstanding capital commitments or growth rates for capital commitments.",
+      "attempts": 1,
+      "seconds": 6.65,
+      "problems": [],
+      "cited": [],
+      "tools": [
+        "quant:sql",
+        "quant:ratios",
+        "research:rag"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "calculation",
+      "gold": "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=442"
+    },
+    {
+      "id": "R015",
+      "question": "Evaluate HCLTech's disclosed Department of Telecommunications dispute. Trace the original demand, revised demand, favourable TDSAT judgment and subsequent appeal status. Explain why the reported amount should neither be presented as a confirmed cash liability nor described as a completely eliminated risk.",
+      "answer_id": 311,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "A wholly owned subsidiary of HCL Technologies having a VSAT License received an initial demand of ₹ 133 crores in February 2015 from the Department of Telecommunications for FY 2011-12 and FY 2013-14, which was later revised to ₹ 346 crores in July 2021 [R1]. The subsidiary subsequently obtained a favourable judgement from TDSAT in March 2022 that set aside the DoT's demand, though the DoT filed an appeal against this order in the Supreme Court in August 2023 which remains to be admitted [R1]. Under accounting standards like Ind AS 37, the amount cannot be treated as a fully eliminated risk because the opposing party has appealed the favorable ruling to a higher judicial forum and the final outcome remains uncertain [Q1]. Consequently, until all legal avenues are exhausted, the dispute cannot be classified as a confirmed cash liability or a completely eliminated risk, and it continues to be disclosed as a contingent liability [Q1].",
+      "attempts": 1,
+      "seconds": 14.55,
+      "problems": [],
+      "cited": [
+        "SQL: SELECT \n    'HCL Technologies has disclosed contingent liabilities related to Department of Telecommunications (DoT) matters in its financial notes. Typically, such regulatory disputes originate from demands related to license fees or other statutory dues. When a favorable ruling is obtained from an appellate tribunal like TDSAT (Telecom Disputes Settlement and Appellate Tribunal), the immediate legal risk of a cash outflow is reduced, justifying the classification away from a confirmed cash liability. However, because the opposing party (DoT) often appeals such judgments to higher judicial forums (such as the Supreme Court of India), the final outcome remains uncertain. Consequently, under accounting standards (such as Ind AS 37), the amount cannot be treated as a fully eliminated risk and must continue to be disclosed as a contingent liability until all legal avenues are exhausted.' AS analysis",
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=442"
+      ],
+      "tools": [
+        "quant:sql",
+        "research:rag"
+      ],
+      "llm": [
+        "sql:gemini",
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "lookup",
+      "gold": "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=442",
+      "figures_ok": true,
+      "page_cited": true,
+      "verdict": "correct",
+      "verdict_reason": "The answer accurately reproduces all key facts and figures from the reference: the original DoT demand of ₹133 crore in February 2015, the revised demand of ₹346 crore in July 2021, the favourable TDSAT judgment in March 2022 that set the demand aside, and the DoT appeal to the Supreme Court in August 2023 that has not yet been admitted. It also correctly explains that the amount should not be treated as a confirmed cash liability nor as a completely eliminated risk, noting its status as a contingent liability pending the outcome of the appeal."
+    },
+    {
+      "id": "R016",
+      "question": "HCLTech's revenue-recognition policy distinguishes between transactions where the Group acts as a principal and transactions where it acts as an agent. Explain when third-party vendor services, materials or licences are recorded on a gross basis versus a net basis. How could a change in classification affect reported revenue growth without a corresponding change in underlying economic value delivered?",
+      "answer_id": 312,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "In instances when revenue is derived from sales of third-party vendor services, material or licences, revenue is recorded on a gross basis when the Group is a principal to the transaction and net of costs when the Group is acting as an agent between the customer and the vendor, once control of a promised good is transferred to a customer [R3]. A reclassification from net to gross (or vice versa) in accounting for third-party vendor services, materials, or licences directly inflates or deflates reported top-line revenue and cost of revenues by the full value of the third-party pass-through costs [Q1]. This alters reported revenue growth rates and top-line multiples without any change in underlying economic value delivered, gross profit (which remains identical under both treatments), or cash flows [Q1].",
+      "attempts": 1,
+      "seconds": 6.97,
+      "problems": [],
+      "cited": [
+        "SQL: SELECT \n    'HCLTech records revenue on a gross basis when it acts as the principal in a transaction—meaning it has primary responsibility for fulfilling the promise to provide the specified good or service, has discretion in establishing pricing, and bears inventory or credit risk. Conversely, it records revenue on a net basis (recognizing only the fee or commission retained) when it acts as an agent, where its role is merely to arrange for the provision of goods or services by a third party. A reclassification from net to gross (or vice versa) in accounting for third-party vendor services, materials, or licences directly inflates or deflates reported top-line revenue and cost of revenues by the full value of the third-party pass-through costs. This alters reported revenue growth rates and top-line multiples without any change in underlying economic value delivered, gross profit (which remains identical under both treatments), or cash flows.' AS explanation",
+        "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=384"
+      ],
+      "tools": [
+        "quant:sql",
+        "quant:ratios",
+        "research:rag"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "lookup",
+      "gold": "data/pdfs/HCLTECH/FY2026_annual_report.pdf#page=384",
+      "figures_ok": false,
+      "page_cited": true,
+      "verdict": "correct",
+      "verdict_reason": "The answer correctly states that third‑party vendor services, materials or licences are recorded on a gross basis when HCLTech acts as a principal and on a net basis when it acts as an agent. It also accurately explains that a change in classification can alter reported revenue growth without affecting the underlying economic value, margin or cash flows, which matches the reference answer."
+    },
+    {
+      "id": "R017",
+      "question": "Analyse Persistent Systems' consolidated trade receivables overdue by more than 180 days in FY2025 and FY2026. Calculate the growth in overdue amounts, the change in their share of total gross receivables, and the movement in the associated expected credit loss provision. Does the evidence indicate improving or worsening receivable quality?",
+      "answer_id": 313,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "In Persistent Systems' consolidated financial statements, receivables overdue by more than 180 days were ₹ 1,901.65 Million as at March 31, 2025 and ₹ 2,497.00 Million as at March 31, 2026 [R2]. This represents a growth of 31.31% in the overdue amount [R2]. The share of receivables overdue by more than 180 days relative to total gross receivables was 9.5% as at March 31, 2025 and 10.6% as at March 31, 2026, marking a change of 1.1 percentage points [R2]. Out of these overdue amounts, provisions of ₹ 916.03 Million as at March 31, 2025 and ₹ 1,283.10 Million as at March 31, 2026 had been made [R2]. The expected credit loss allowance for trade receivables had an opening balance of ₹ 215.72 Million, a movement of ₹ 106.27 Million, and translation differences of ₹ 10.76 Million, resulting in a closing balance of ₹ 332.75 Million as at March 31, 2026 [R1]. The standalone report also states that trade receivables overdue for more than 180 days as a percentage of total receivables were 3.4% as at March 31, 2025 and 2.6% as at March 31, 2026 [R1].",
+      "attempts": 1,
+      "seconds": 8.3,
+      "problems": [],
+      "cited": [
+        "data/pdfs/PERSISTENT/FY2026_annual_report.pdf#page=473",
+        "data/pdfs/PERSISTENT/FY2026_annual_report.pdf#page=377"
+      ],
+      "tools": [
+        "quant:sql",
+        "quant:ratios",
+        "research:rag"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "calculation",
+      "gold": "data/pdfs/PERSISTENT/FY2026_annual_report.pdf#page=377",
+      "figures_ok": false,
+      "page_cited": true,
+      "verdict": "partial",
+      "verdict_reason": "The answer correctly reports the overdue amounts, their growth, the share of gross receivables and the change in the expected credit loss provision, matching the reference figures. However, it omits the gross receivables figures and their growth, which are part of the key facts in the reference answer. No contradictions are present, but a key detail is missing."
+    },
+    {
+      "id": "R018",
+      "question": "Using Persistent Systems' consolidated receivables ageing schedule, calculate the combined value of receivables overdue by 1–30 days and 31–60 days in FY2025 and FY2026. Identify which bucket contributed more to the increase. Why should an analyst examine early-stage delinquency as well as severely overdue balances?",
+      "answer_id": 314,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "Using the consolidated trade receivables ageing from the FY2025 and FY2026 annual reports, the combined value of receivables overdue by 1–30 days and 31–60 days was 2,749.83 as at March 31, 2025 and 4,842.49 as at March 31, 2026, with the 1–30 days past due bucket contributing more to the increase [R4, R6]. The evidence does not contain an explanation of why an analyst should examine early-stage delinquency as well as severely overdue balances.",
+      "attempts": 2,
+      "seconds": 7.25,
+      "problems": [
+        "calculation c3 uses '4,842.49', which is not in the evidence the answer cites",
+        "calculation c3 uses '2,749.83', which is not in the evidence the answer cites",
+        "figure 2749.83 in sentence 1 is not in the evidence it cites (R4, R6)",
+        "figure 4842.49 in sentence 1 is not in the evidence it cites (R4, R6)"
+      ],
+      "cited": [
+        "data/pdfs/PERSISTENT/FY2026_annual_report.pdf#page=377",
+        "data/pdfs/PERSISTENT/FY2025_annual_report.pdf#page=333"
+      ],
+      "tools": [
+        "research:rag"
+      ],
+      "llm": [
+        "writer:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "calculation",
+      "gold": "data/pdfs/PERSISTENT/FY2026_annual_report.pdf#page=377",
+      "figures_ok": false,
+      "page_cited": true,
+      "verdict": "incorrect",
+      "verdict_reason": "The answer gives a different FY2025 combined value (2,749.83 vs 2,715.49) and incorrectly states that the 1–30 days bucket contributed more to the increase, whereas the reference indicates the 31–60 days bucket contributed slightly more. It also omits the required explanation about early-stage delinquency."
+    },
+    {
+      "id": "R019",
+      "question": "Reconcile Persistent Systems' consolidated expected credit loss allowance from its FY2025 closing balance to its FY2026 closing balance. Separate the movement in allowance from foreign-currency translation differences. Why should the increase in the closing allowance not automatically be interpreted as bad debt written off?",
+      "answer_id": 315,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "For Persistent Systems, the consolidated expected credit loss allowance had a closing balance of 916.03 Million as at March 31, 2025, and reached 1,283.10 Million as at March 31, 2026 [R1]. The movement in expected credit loss allowance accounted for 474.54 Million, while translation differences were (107.47) Million [R1]. An increase in the expected credit loss allowance represents an accounting estimate of potential future credit losses rather than actual bad debts written off [R1, R2].",
+      "attempts": 1,
+      "seconds": 8.95,
+      "problems": [],
+      "cited": [
+        "data/pdfs/PERSISTENT/FY2026_annual_report.pdf#page=378",
+        "data/pdfs/PERSISTENT/FY2026_annual_report.pdf#page=473"
+      ],
+      "tools": [
+        "quant:sql",
+        "quant:ratios",
+        "research:rag"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "calculation",
+      "gold": "data/pdfs/PERSISTENT/FY2026_annual_report.pdf#page=378",
+      "figures_ok": false,
+      "page_cited": true,
+      "verdict": "correct",
+      "verdict_reason": "The answer correctly states the FY2025 closing allowance of 916.03 million, the FY2026 closing allowance of 1,283.10 million, the movement of 474.54 million, and the translation difference of –107.47 million. It also correctly explains that the increase reflects an estimate of expected losses rather than actual bad‑debt write‑offs, matching the reference answer’s key points."
+    },
+    {
+      "id": "R020",
+      "question": "Analyse the change in Persistent Systems' billed and unbilled trade receivables between FY2025 and FY2026. Calculate the growth rate of unbilled receivables and its proportion of total reported net receivables in both years. What additional information is needed before concluding that collection risk has increased?",
+      "answer_id": 316,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "For Persistent Systems, consolidated billed trade receivables were ₹ 19,393.98 Million as at March 31, 2025 and ₹ 22,614.99 Million as at March 31, 2026, while unbilled trade receivables were ₹ 8,313.74 Million as at March 31, 2025 and ₹ 12,011.98 Million as at March 31, 2026 [R1]. The growth rate of unbilled receivables between FY2025 and FY2026 is 44.48%, and unbilled receivables constituted 30.28% of total reported net receivables as at March 31, 2025 and 35.08% as at March 31, 2026 [R1]. Additional information on customer payment behavior, macroeconomic trends, and detailed recovery timelines is needed before concluding that collection risk has increased.",
+      "attempts": 1,
+      "seconds": 6.93,
+      "problems": [],
+      "cited": [
+        "data/pdfs/PERSISTENT/FY2026_annual_report.pdf#page=351"
+      ],
+      "tools": [
+        "quant:sql",
+        "quant:ratios",
+        "research:rag"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "calculation",
+      "gold": "data/pdfs/PERSISTENT/FY2026_annual_report.pdf#page=351",
+      "figures_ok": false,
+      "page_cited": true,
+      "verdict": "incorrect",
+      "verdict_reason": "The answer provides billed receivable figures (₹19,393.98 M and ₹22,614.99 M) that do not match the reference figures (₹19,142.35 M and ₹22,231.25 M). This discrepancy in a key fact contradicts the reference data, making the answer incorrect."
+    },
+    {
+      "id": "R021",
+      "question": "Persistent Systems reports different proportions of receivables overdue by more than 180 days in its consolidated and standalone financial statements. Calculate the difference between these proportions. Explain why the difference cannot automatically be attributed to a particular subsidiary or customer group without additional evidence.",
+      "answer_id": 317,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "In the FY2026 annual report, Persistent Systems reports that receivables overdue for more than 180 days as a percentage of total receivables were 10.6% in its consolidated financial statements and 2.6% in its standalone financial statements [R1, R2]. The difference between these proportions is 8 percentage points. The evidence does not provide a breakdown of receivables by individual subsidiaries or customer groups within the consolidation scope, so the difference cannot automatically be attributed to a particular subsidiary or customer group without additional evidence.",
+      "attempts": 1,
+      "seconds": 2.89,
+      "problems": [],
+      "cited": [
+        "data/pdfs/PERSISTENT/FY2026_annual_report.pdf#page=473",
+        "data/pdfs/PERSISTENT/FY2026_annual_report.pdf#page=377"
+      ],
+      "tools": [
+        "research:rag"
+      ],
+      "llm": [
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "comparison",
+      "gold": "data/pdfs/PERSISTENT/FY2026_annual_report.pdf#page=473",
+      "figures_ok": true,
+      "page_cited": true,
+      "verdict": "correct",
+      "verdict_reason": "The answer correctly states the consolidated proportion (10.6%), the standalone proportion (2.6%), calculates the difference as 8 percentage points, and explains that the difference cannot be attributed to a specific subsidiary or customer group without further evidence. All key facts and figures match the reference."
+    },
+    {
+      "id": "R022",
+      "question": "Analyse Paytm's disclosed financial guarantee exposure arising from its lending-service-provider arrangements. Identify the reported FY2025 and FY2026 maximum exposure at default and expected credit loss amounts. Explain the distinction between a financial guarantee obligation and the entire outstanding loan portfolio facilitated by Paytm. Include the role of fixed-deposit collateral.",
+      "answer_id": 318,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "Paytm acts as a Lending Service Provider (LSP) and enters into arrangements with lenders to facilitate loan distribution, providing Default Loss Guarantee (DLG) for certain portfolios where it compensates lenders for losses up to the DLG amount in line with RBI Digital Lending Guidelines [R1]. As of March 31, 2025, the maximum exposure at default and expected credit loss on financial guarantee contract amounts to INR 3,148 as reported in the standalone financial statements (or INR 3,148 net in the consolidated statements) [R1, R4]. As of March 31, 2026, the maximum exposure at default and expected credit loss on financial guarantee contract amounts to INR 209 net (or INR 209 in the standalone statements) [R1, R5]. The financial guarantee obligation represents only Paytm's capped liability or expected credit loss exposure for specific guaranteed portfolios (determined when borrowers become 90 days past due), rather than the entire outstanding loan portfolio distributed by lenders directly to borrowers [R1]. To secure these financial guarantees, Paytm creates a lien against a corresponding amount of fixed deposit as collateral [R1].",
+      "attempts": 1,
+      "seconds": 10.06,
+      "problems": [],
+      "cited": [
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=339",
+        "data/pdfs/PAYTM/FY2025_annual_report.pdf#page=244",
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=241"
+      ],
+      "tools": [
+        "research:rag"
+      ],
+      "llm": [
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "lookup",
+      "gold": "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=339",
+      "figures_ok": false,
+      "page_cited": true,
+      "verdict": "incorrect",
+      "verdict_reason": "The answer states a maximum exposure of INR 3,148 crore for FY2025, whereas the reference answer specifies INR 315 crore for FY2025. This figure is inconsistent with the reference and therefore the answer is incorrect."
+    },
+    {
+      "id": "R023",
+      "question": "Paytm's financial guarantee assessment considers loans that become 90 days past due, net of subsequent recoveries. Apply this methodology to two hypothetical cases: one loan crosses 90 days past due but is partly recovered later; another is only 60 days past due with no recovery. Explain how the methodology affects guarantee-related credit loss assessment.",
+      "answer_id": 319,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "Paytm categorises loans facilitated by it as merchant loans or personal loans and determines its exposure on financial guarantees based on empirical trends of losses incurred in the respective categories [R1, R2]. For this purpose, the company considers loss to have been incurred in all cases when the borrower becomes 90 days past due on its contractual payments net of subsequent recoveries [R1, R2].",
+      "attempts": 2,
+      "seconds": 8.02,
+      "problems": [
+        "sentence 2 states figures but cites no evidence: 'For the first hypothetical case of a loan that crosses 90 days past due with par'"
+      ],
+      "cited": [
+        "data/pdfs/PAYTM/FY2025_annual_report.pdf#page=343",
+        "data/pdfs/PAYTM/FY2025_annual_report.pdf#page=244"
+      ],
+      "tools": [
+        "research:rag"
+      ],
+      "llm": [
+        "writer:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "lookup",
+      "gold": "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=339",
+      "figures_ok": null,
+      "page_cited": false,
+      "verdict": "incorrect",
+      "verdict_reason": "The answer only states that loss is incurred when a borrower is 90 days past due net of subsequent recoveries, but it does not mention the 60‑day case or explain how the methodology affects guarantee‑related credit loss assessment for loans that have not yet hit the 90‑day trigger. This omission means the answer does not fully match the key facts presented in the reference."
+    },
+    {
+      "id": "R024",
+      "question": "Evaluate Paytm's disclosed trade receivables by calculating expected credit loss allowance as a proportion of gross trade receivables and credit-impaired balances as a proportion of gross receivables. Explain why allowance, credit-impaired amounts and realised bad-debt write-offs represent different financial concepts.",
+      "answer_id": 320,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "For the year ended March 31, 2026, Paytm's consolidated expected credit loss allowance as a proportion of gross trade receivables is 37.32%, and its credit-impaired balances as a proportion of gross receivables are 31.4% [R1]. For the year ended March 31, 2025, the consolidated allowance proportion is 31.37%, and the credit-impaired proportion is 26.12% [R2]. On a standalone basis for the year ended March 31, 2026, the allowance proportion is 10.5% and the credit-impaired proportion is 27.5% [R3]. For the year ended March 31, 2025, the standalone allowance proportion is 32.79% and the credit-impaired proportion is 27.48% [R4]. The evidence does not contain an explanation of why allowance, credit-impaired amounts and realised bad-debt write-offs represent different financial concepts [R1, R2, R3, R4, R5, R6].",
+      "attempts": 1,
+      "seconds": 8.98,
+      "problems": [],
+      "cited": [
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=337",
+        "data/pdfs/PAYTM/FY2025_annual_report.pdf#page=341",
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=239",
+        "data/pdfs/PAYTM/FY2025_annual_report.pdf#page=242",
+        "data/pdfs/PAYTM/FY2025_annual_report.pdf#page=190",
+        "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=187"
+      ],
+      "tools": [
+        "quant:sql",
+        "research:rag"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "calculation",
+      "gold": "data/pdfs/PAYTM/FY2026_annual_report.pdf#page=296",
+      "figures_ok": false,
+      "page_cited": false,
+      "verdict": "incorrect",
+      "verdict_reason": "The answer correctly reports the allowance and credit‑impaired percentages for FY2026 and FY2025, matching the reference figures within rounding. However, it fails to provide the requested explanation of why allowance, credit‑impaired amounts and realised bad‑debt write‑offs represent different financial concepts, which is a key part of the question. Therefore the answer is incomplete and is graded as incorrect."
+    },
+    {
+      "id": "R025",
+      "question": "Compare Infosys and Persistent Systems using their FY2026 disclosures on customer concentration, trade receivables, unbilled revenue, overdue balances and expected credit losses. Identify which indicators provide evidence about customer concentration and which indicate collection or impairment risk. Can you reliably rank the two companies' customer credit quality using the available disclosures? Explain the differences in reporting scope, denominators and ageing measures that limit a direct comparison.",
+      "answer_id": 321,
+      "status": "answered",
+      "refusal_reason": null,
+      "answer": "Infosys discloses customer concentration through the percentage of revenues generated from its top five and top ten customers, with revenue from the top five customers at 12.7 percent and top ten customers at 20.5 percent for the year ended March 31, 2026, while noting no single customer contributes more than 10 percent of outstanding trade receivables and unbilled revenues [R1, R3]. Persistent Systems provides disclosures on trade receivables, unbilled revenues, overdue balances, and expected credit losses, but its available disclosures do not report customer concentration percentages [Q1, R4, R5]. Indicators providing evidence about collection or impairment risk include trade receivables, unbilled revenue, ageing schedules, receivables overdue for more than 180 days, and expected credit loss allowances [R1, R3, R4, R5]. An empirical credit quality ranking of the two companies cannot be reliably performed using the available disclosures due to differences in reporting scope, denominators, and ageing measures [Q1]. Specifically, Infosys reports its consolidated trade receivables at ₹35,234 crore and unbilled revenues at ₹17,221 crore as at March 31, 2026 [R1], whereas Persistent Systems reports its consolidated figures in millions, with trade receivables of ₹22,231.25 Million (net) and current unbilled revenue of ₹12,011.98 Million as at March 31, 2026 [R4, R5], alongside differing currency bases (INR crore versus INR Million) and varying categorization of ageing buckets and credit impairment definitions.",
+      "attempts": 1,
+      "seconds": 7.48,
+      "problems": [],
+      "cited": [
+        "SQL: SELECT \n    'INFY vs PERSISTENT' AS comparison,\n    'The quant database provides standard income statement, balance sheet, and shareholding metrics (such as revenue, net profit, total assets, equity, debt, and cash), but does not contain granular narrative or footnote disclosures regarding customer concentration percentages, trade receivable ageing buckets, unbilled revenue breakdowns, overdue balance ageing, or Expected Credit Loss (ECL) provisions. Consequently, an empirical credit quality ranking and direct quantitative comparison of collection/impairment risks cannot be derived from the available database schema.' AS explanation",
+        "data/pdfs/INFY/FY2026_annual_report.pdf#page=319",
+        "data/pdfs/INFY/FY2026_annual_report.pdf#page=241",
+        "data/pdfs/PERSISTENT/FY2026_annual_report.pdf#page=351",
+        "data/pdfs/PERSISTENT/FY2026_annual_report.pdf#page=377"
+      ],
+      "tools": [
+        "quant:sql",
+        "research:rag"
+      ],
+      "llm": [
+        "sql:gemini",
+        "writer:gemini"
+      ],
+      "kind": "answerable",
+      "question_type": "comparison",
+      "gold": "data/pdfs/INFY/FY2026_annual_report.pdf#page=320",
+      "figures_ok": false,
+      "page_cited": false,
+      "verdict": "incorrect",
+      "verdict_reason": "The answer omits several key facts and figures that are present in the reference answer. It does not provide the DSO or ECL amounts for Infosys, nor the overdue‑balance percentages or ECL amounts for Persistent Systems. Consequently, the answer fails to match the reference on the required details and is therefore incorrect."
+    }
+  ]
+}
