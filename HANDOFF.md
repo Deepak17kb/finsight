@@ -80,7 +80,8 @@ A question goes through these stages:
 
 To run the app:
 - API: `.venv\Scripts\python.exe -m uvicorn finsight.api.app:app --port 8000`
-- UI: `.venv\Scripts\python.exe -m streamlit run app\streamlit_app.py`, then open http://localhost:8501.
+- Web UI (main front end): open http://localhost:8000/ once the API runs. Files in `web/`; no build step.
+- Older Streamlit UI: `.venv\Scripts\python.exe -m streamlit run app\streamlit_app.py`, then http://localhost:8501.
 
 ## 4. Rules you must not break (short form; full text in CLAUDE.md section 3)
 
@@ -116,6 +117,9 @@ To run the app:
   "Red team"; 0 invented figures in 96 trick answers). Evidently drift monitoring and shadow testing not started.
 - **App extras (2026-12-14):** evidence viewer (cited page with the answer's figures highlighted), a sidebar time
   machine (`as_of`) for Ask/Company/Screener, a peer screener and a data-trust page (README "Check it yourself").
+- **Web UI (2026-12-14):** `web/` (plain HTML/CSS/ES modules, served at `/ui/`, `/` redirects there): animated
+  agent pipeline, citation drawer with highlighted pages, command palette, themes, price-range switch. README
+  "The web UI". Check it in a real browser: headless Chrome screenshots can miss the Ask page.
   - **The Hugging Face deploy is on hold** at Deepak's request: do not ask for `HF_TOKEN` or push.
   - Deepak asked about serving from his laptop GPU through a free tunnel; nothing has been built for that.
 - **Measured results** (the README's "Results at a glance" table):

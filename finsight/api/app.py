@@ -13,6 +13,7 @@
     GET  /trust                    how FinSight checks its figures, and every data error those checks caught
     GET  /redteam/latest           the newest red-team run (scripts/red_team.py): trick questions and how FinSight did
     GET  /health
+    GET  /                         the web UI (web/, served at /ui/): ask, companies, screener, data trust, red team
 
 Run: .venv\\Scripts\\python.exe -m uvicorn finsight.api.app:app --port 8000
 Agent runs are serialised by a lock: they share one GPU (reranker, sentiment model) and the local LLM.
@@ -21,6 +22,7 @@ Agent runs are serialised by a lock: they share one GPU (reranker, sentiment mod
 from __future__ import annotations
 
 import json
+import mimetypes
 import os
 import threading
 import time
@@ -32,7 +34,8 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.encoders import jsonable_encoder
-from fastapi.responses import FileResponse, Response, StreamingResponse
+from fastapi.responses import FileResponse, RedirectResponse, Response, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from sqlalchemy import text
 
@@ -41,6 +44,7 @@ from finsight.config import DATA_DIR, DEMO, ROOT
 from finsight.db import get_engine
 
 PDF_ROOT = (DATA_DIR / "pdfs").resolve()
+WEB_DIR = ROOT / "web"
 CACHE_DIR = DATA_DIR / "cache" / "api"
 MAX_QUESTION = 600
 _RUN_LOCK = threading.Lock()
@@ -274,3 +278,27 @@ def document(path: str) -> FileResponse:
     """Only PDFs under data/pdfs (the indexed source documents); nothing else on disk is reachable."""
     p = _pdf_path(path)
     return FileResponse(p, media_type="application/pdf", headers={"Content-Disposition": f'inline; filename="{p.name}"'})
+
+
+# ------------------------------------------------------------------------------------------------ web UI --
+# Windows can map .js to text/plain in the registry, which breaks ES modules: register the types explicitly.
+mimetypes.add_type("text/javascript", ".js")
+mimetypes.add_type("text/css", ".css")
+
+
+@app.get("/", include_in_schema=False)
+def home() -> RedirectResponse:
+    return RedirectResponse("/ui/")
+
+
+class _UIFiles(StaticFiles):
+    """The UI's files, revalidated on every load (cheap 304s), so a new version shows without a hard refresh."""
+
+    async def get_response(self, path: str, scope):  # type: ignore[no-untyped-def]
+        resp = await super().get_response(path, scope)
+        resp.headers["Cache-Control"] = "no-cache"
+        return resp
+
+
+if WEB_DIR.is_dir():
+    app.mount("/ui", _UIFiles(directory=WEB_DIR, html=True), name="ui")

@@ -29,6 +29,7 @@ COPY --chown=finsight config config
 COPY --chown=finsight sql sql
 COPY --chown=finsight finsight finsight
 COPY --chown=finsight app app
+COPY --chown=finsight web web
 
 USER finsight
 EXPOSE 8000 8501

@@ -1010,6 +1010,35 @@ Streamlit app (app/streamlit_app.py)  --HTTP-->  FastAPI (finsight/api/app.py)  
   - `build_demo_space.py` stages the Space and checks it (forbidden file types, size, secrets); `--push`
     uploads it as a private Space.
 
+## The web UI (`web/`, served at http://localhost:8000/)
+
+The main front end since 2026-12-14. The API serves it, so one process is enough. It is a single page in plain
+HTML, CSS and JavaScript modules: no build step, no new Python or npm package, and no request leaves the machine
+(no CDN, no web fonts; a test checks this). The Streamlit app still works and shows the same data.
+
+- **Ask.** Each question streams through an animated diagram of the agents (`GET /ask/stream`): the planner's
+  route lights up, each tool call shows its time, a rejected draft loops back to the writer, and the verdict ends
+  the run. The answer appears word by word, with every checked figure highlighted. Each citation chip (`R2`, `M1`,
+  `Q1`) opens a side drawer with the cited page, the figures highlighted on it, plus the passage, the SQL or the
+  engine output. A question keeps running when you switch pages.
+- **Companies and company pages.** The 26 companies are filterable by segment and name. Each company page has
+  counting KPI tiles, revenue/profit and margin charts, share price against NIFTY IT with a 6M / 1Y / 2Y / All
+  switch (each range rebased to 100, with the gap to the index), the reaction to each results day, and tabs for
+  governance, the guidance record, the latest call and report changes.
+- **Screener.** Bars re-rank in an animated race when the measure or period changes; a growth-vs-margin bubble
+  map and a sortable table sit below it.
+- **Data trust, Red team, How it works.** The same checks as the Streamlit pages, as cards with the filing value
+  struck through next to the audited PDF value, a one-click page view, and an animated architecture diagram.
+- **Throughout.** A time machine in the top bar (all pages answer "as known on" that date), a command palette
+  (Ctrl+K or `/`), page transitions, a dark and a light theme, a table view behind every chart, and reduced
+  motion respected. All text from the API and documents is escaped before display: document text is data.
+- **Chart colours** for the three segments were checked with the dataviz palette validator in both themes; light
+  mode passes with contrast warnings, so every chart also has labels and a table view.
+
+Tests: `tests/test_web_ui.py` (redirect, content types, files revalidated on each load, no path outside `web/`,
+every page module routed and every import resolving, no outside URLs, no `eval`). Docker ships `web/` in the
+`finsight-app` image, so http://localhost:8000/ works from the compose stack too.
+
 ## Check it yourself: evidence viewer, time machine, screener, data trust
 
 A chatbot asks to be trusted. These four features (2026-12-14) let a reader check FinSight instead.
@@ -1177,7 +1206,7 @@ docker compose up -d
 .venv\Scripts\python.exe scripts\update_all.py
 .venv\Scripts\python.exe scripts\update_all.py --install-schedule --at 21:00
 
-# 8. The web app: the API first, then the Streamlit front end (http://localhost:8501)
+# 8. The web app: start the API, then open http://localhost:8000/ (the older Streamlit app: http://localhost:8501)
 uv pip install --python .venv\Scripts\python.exe -e ".[app]"
 .venv\Scripts\python.exe -m uvicorn finsight.api.app:app --port 8000
 .venv\Scripts\python.exe -m streamlit run app\streamlit_app.py

@@ -702,3 +702,12 @@ For each phase: short plan → implement → `pytest` → run on real data → u
   - data trust (`finsight/analysis/trust.py`, `GET /trust`, read-only): 330 pairs / 296 match / 0 open flags,
     5 filing errors, 1 own OCR error, 6 restatements.
   - 15 new tests; 399 pass, 3 skipped. README section "Check it yourself".
+- 2026-12-14: **new web UI** (Deepak: "make an interactive and beautiful mindblowing ui", then "professional level
+  dynamic project not a simple dashboard"). `web/` holds a single-page app in plain HTML/CSS/ES modules, served by
+  FastAPI at `/ui/` (`/` redirects there; files sent with `Cache-Control: no-cache`). No new dependencies, no build
+  step, no outside requests. Pages: Ask (animated agent pipeline fed by `/ask/stream`, word-by-word answer,
+  highlighted figures, citation drawer with the cited page), Companies, company page (KPI count-ups, charts with
+  table views, price vs NIFTY IT with a 6M/1Y/2Y/All switch rebased per range), Screener (bar race, bubble map),
+  Data trust, Red team, How it works; time machine, command palette, dark/light themes, view transitions, reduced
+  motion. Checked live in Chrome: TCS related-party question verified (answer #453), drawer showed p.233 with the
+  figures highlighted. `tests/test_web_ui.py` (5); Docker image ships `web/`. Streamlit app kept.

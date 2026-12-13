@@ -5,6 +5,7 @@
 !sql/
 !finsight/
 !app/
+!web/
 !docker/requirements.txt
 **/__pycache__
 **/*.pyc

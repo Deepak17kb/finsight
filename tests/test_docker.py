@@ -52,7 +52,8 @@ def test_build_context_has_no_secrets_or_data():
     for path in [".env", "data/pdfs/TCS/FY2026_annual_report.pdf", "data/xbrl/TCS/x.xml", "models/sentiment/model.safetensors",
                  ".venv/Scripts/python.exe", ".git/config", "eval/questions.csv", "notebooks/text_to_sql_qlora.ipynb"]:
         assert _ignored(path, rules), path
-    for path in ["finsight/api/app.py", "app/streamlit_app.py", "config/companies.yaml", "docker/requirements.txt"]:
+    for path in ["finsight/api/app.py", "app/streamlit_app.py", "config/companies.yaml", "docker/requirements.txt",
+                 "web/index.html", "web/js/main.js"]:
         assert not _ignored(path, rules), path
 
 
