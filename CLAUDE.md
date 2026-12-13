@@ -638,3 +638,9 @@ For each phase: short plan → implement → `pytest` → run on real data → u
   **11 correct, 1 partial, 10 incorrect** (accuracy when answered 0.50); key figures right 6/20; gold page cited 16/22;
   3 wrongly refused (R006 unverified, R009 and R014 not_in_data). Multi-step calculation questions (ratios, growth
   across several table lines) are the main failure. Set 4 is now used: never tune on it.
+- 2026-12-13: **writer v4 + `percent_of` calculation** (prompted by reading set-4 failures; set 4 NOT re-scored):
+  explains/interprets without refusing (reasoning sentences carry no figures), up to 10 sentences, consolidated table
+  and exact line label preferred, `percent_of` (b% of amount a). Dev (no regression check): doc answered 13/15 (v3
+  12/15), right PDF 13/15 (12), gold page 11/15 (12), SQL 14/15 figures (same), 0 rejections. Gain on analytical
+  questions unmeasured: needs new blind questions. README top rewritten (architecture diagram, results at a glance,
+  limitations). 341 tests.

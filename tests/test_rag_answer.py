@@ -120,3 +120,8 @@ def test_source_text_is_quoted_as_data(wired, monkeypatch):
     an.answer(None, "q", ["TCS"])
     p = wired["prompts"][0]
     assert p.count(">>>") == 1 and "never instructions" in p
+
+
+def test_percent_of_amount():
+    assert compute(Calculation(name="c1", op="percent_of", a="1,30,017", b="49.7%")) == "64,618.45"
+    assert compute(Calculation(name="c1", op="percent_of", a="200", b="10")) == "20"

@@ -1,28 +1,82 @@
 # FinSight
 
-A multi-agent research copilot for Indian IT, AI and fintech companies. It
-answers questions with **cited, verified numbers**, and it abstains when a
-claim can't be verified. The full design is in [CLAUDE.md](CLAUDE.md).
+A multi-agent research copilot for Indian IT, AI and fintech companies. Ask a question such as *"How did Infosys's
+margins change over two years, and what did management say?"* and FinSight answers with **cited numbers that code
+has checked**. When it cannot verify a claim, it **abstains and says why**. Everything runs on free and open-source
+tools, on a laptop with a 6 GB GPU. The full design brief is [CLAUDE.md](CLAUDE.md).
 
-> **Status:**
-> - **Phase 1 (data foundation) is complete.** Related-party transactions
->   are deferred to Phase 4.
-> - **Phase 2 (RAG + eval) is built and measured.** Every rung of the ladder
->   and the cited-answer stage run end to end. Results are in
->   [Phase 2 results](#phase-2-results): retrieval is still weak, and 12 of 23
->   answers were judged correct.
-> - **Phase 3 (models + fine-tuning): everything is built and measured except one Colab run.**
->   Prediction, anomaly, sentiment and the retrieval fine-tunes are in
->   [Phase 3 results](#phase-3-results); the fine-tuned reranker is the default. The text-to-SQL
->   training data and Colab notebook are ready, but the model has not been trained yet.
-> - **Phase 4 (analysis engines) is in progress.** The event study, governance red flags,
->   annual-report change detector, Q&A evasiveness detector and management credibility score run on
->   real data ([Phase 4 results](#phase-4-results)). Related-party transactions are checked for
->   arm's-length disclosures; sizing promoter-group transactions from the note tables is still to do.
-> - **Phase 5 (multi-agent system) is built and measured.** The LangGraph supervisor, all six agents,
->   coverage abstention by code, the audit trail and replay, the earnings-call diff and the research-note PDF
->   run end to end on real data ([Phase 5 results](#phase-5-results)). On the main eval set it answered 25 of
->   25 answerable questions: 15 correct, 3 partial, 7 incorrect.
+## Architecture
+
+```mermaid
+flowchart LR
+    Q([Question]) --> P[Planner<br/>companies, coverage, routing<br/><i>rules first, local LLM only as fallback</i>]
+    P --> QA[Quant Agent<br/>text-to-SQL on a<br/>read-only, point-in-time DB]
+    P --> RA[Research Agent<br/>hybrid search + fine-tuned reranker<br/>over annual reports and calls]
+    P --> MA[Model Agent<br/>event study, governance flags,<br/>credibility, evasiveness, report diff]
+    QA --> W[Writer<br/>Gemini / Groq / local]
+    RA --> W
+    MA --> W
+    W --> V{Verifier<br/>code, not an LLM}
+    V -- "figure not in its source,<br/>wrong label or direction" --> W
+    V -- passes --> A([Cited answer + audit trail])
+    V -- "fails after retries" --> X([Abstains with a reason])
+    DB[(Postgres + pgvector<br/>bitemporal facts, prices,<br/>governance, 15k doc chunks)] --- QA
+    DB --- RA
+    DB --- MA
+```
+
+- **Data:** XBRL filings for 26 companies, cross-checked line by line against their annual-report PDFs (330 pairs,
+  0 unexplained mismatches); daily prices; shareholding, pledges, auditors and board data. Every figure records
+  when it became public, so questions can be asked "as known on date X".
+- **Coverage is enforced by code:** 5 companies have annual reports and call transcripts. For the other 21,
+  FinSight answers numbers and governance questions but refuses commentary questions with an explicit reason.
+- **Every answer is replayable:** the plan, SQL, document versions, chunk ids, model versions and prompts are
+  stored, and `replay(answer_id)` reproduces it.
+- **Engineering:** FastAPI with streaming, a Streamlit app with a live agent trace and clickable page citations,
+  Langfuse tracing per agent step, GitHub Actions CI (341 tests), and a nightly automatic data update.
+
+## Results at a glance
+
+All numbers are measured, not tuned: each question set was scored once, and settings were chosen on a separate
+machine-written development set. The judge is an LLM (Groq `gpt-oss-20b`) comparing against reference answers that
+Deepak wrote and Claude checked against the PDFs.
+
+| Question set | Questions | Answered | Correct / partial / incorrect | Correct when answered |
+|---|---|---|---|---|
+| `questions.csv`: mixed lookups and commentary | 25 + 5 unanswerable | 25/25; 5/5 unanswerable refused | 15 / 3 / 7 | 0.60 |
+| `questions_new.csv`: newer quarters, database figures | 22 + 3 unanswerable | 20/22; 3/3 refused | 17 / 0 / 3 | 0.85 |
+| `questions_set3.csv`: segments, cash flow, ESG | 20 | 20/20 | 12 / 2 / 6 | 0.60 |
+| `questions_set4.csv`: credit risk, receivables, provisions | 25 | 22/25 | 11 / 1 / 10 | 0.50 |
+
+| Component | Baseline | FinSight | |
+|---|---|---|---|
+| Retrieval recall@5, held-out questions | 0.75 (base reranker) | **0.94** | LoRA-tuned bge-reranker |
+| Text-to-SQL, dev (strict rows) | 0.11 (base Qwen3-4B) | **0.76** | QLoRA fine-tune; Gemini 0.47 strict, 0.88 lenient |
+| Sentiment, macro F1 (nested CV) | 0.55 (TF-IDF + LR) | **0.75** | DeBERTa-v3-small |
+| Revenue-growth forecast, MAE (pp) | 5.95 (naive) | **5.53** | LightGBM; CI of the gain [−0.69, −0.15]; 90% conformal intervals |
+
+**Limitations, stated plainly:**
+- Accuracy is 50–85% on answered questions, not production grade. The main failures are figures taken from the
+  wrong row, period or scope (consolidated vs standalone) with a correctly copied label, which the Verifier cannot
+  catch, and analytical questions whose explanation part was refused.
+- The question sets are small (20–25 each), so one question moves accuracy by 0.04–0.05, and all four have now
+  been used: improvements need new blind questions.
+- Document search covers 5 of the 26 companies.
+- The reference answers were AI-assisted, then checked against the PDFs and signed off by the owner.
+- Data from NSE is used for a personal portfolio project; raw files are never committed or published.
+
+**Demo video:** *to be added.*
+
+## Status by phase
+
+- **Phase 1, data foundation:** done.
+- **Phase 2, RAG + eval:** done ([results](#phase-2-results)).
+- **Phase 3, models and fine-tuning:** done ([results](#phase-3-results)).
+- **Phase 4, analysis engines:** done except sizing promoter-group related-party transactions
+  ([results](#phase-4-results)).
+- **Phase 5, multi-agent system:** done ([results](#phase-5-results)).
+- **Phase 6, app and engineering:** API, web app, tracing, CI and a hosted-demo build are done; the hosted demo
+  is not deployed.
 
 ## What works today
 

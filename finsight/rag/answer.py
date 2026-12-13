@@ -46,7 +46,7 @@ class Source(BaseModel):
 
 class Calculation(BaseModel):
     name: str = Field(description="c1, c2, ... as used in the answer text")
-    op: Literal["difference", "percent_change", "ratio_percent", "sum"]
+    op: Literal["difference", "percent_change", "ratio_percent", "sum", "percent_of"]
     a: str = Field(description="figure copied from a source (the later or larger-scope value)")
     b: str = Field(description="figure copied from a source (the earlier or base value)")
 
@@ -79,7 +79,7 @@ Rules for an answer:
 - Say whether figures are consolidated or standalone when the source says so; prefer consolidated unless asked otherwise.
 - If the question needs arithmetic (a change, a growth rate, a share, a total), do not do it yourself: add an entry to \
 "calculations" with both figures copied from the sources, and write its name in braces where the result belongs, \
-like {c1}. percent_change is the change from b to a, as a percentage of b. ratio_percent is a as a percentage of b.
+like {c1}. percent_change is the change from b to a, as a percentage of b. ratio_percent is a as a percentage of b. percent_of is b per cent of the amount a (a the amount, b the percentage).
 - Only management's own words count as what management said; an analyst's question is not management's view.
 - Answer in 1 to 5 sentences. No advice, no forecasts of your own.
 
@@ -186,6 +186,8 @@ def compute(c: Calculation) -> str | None:
         return _indian(a - b)
     if c.op == "sum":
         return _indian(a + b)
+    if c.op == "percent_of":       # b per cent of the amount a, e.g. 49.7% of 1,30,017
+        return _indian((a * b / 100).quantize(Decimal("0.01")).normalize())
     if b <= 0:
         return None            # a percentage of zero or of a loss is not meaningful
     v = (a - b) / b * 100 if c.op == "percent_change" else a / b * 100
