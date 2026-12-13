@@ -24,10 +24,12 @@ def _module():
 
 
 class Resp:
-    def __init__(self, data=None, status: int = 200, lines: list[str] | None = None):
+    def __init__(self, data=None, status: int = 200, lines: list[str] | None = None, content: bytes | None = None,
+                 headers: dict | None = None):
         self.status_code, self._data, self._lines = status, data, lines or []
         self.text = json.dumps(data)
-        self.content = b"%PDF synthetic"
+        self.content = content or b"%PDF synthetic"
+        self.headers = headers or {}
 
     def json(self):
         return self._data
@@ -90,14 +92,63 @@ REDTEAM = {"date": "2026-12-14", "commit": "abc1234", "summary": {
                 "why": "figures not in any tool output: 72.5", "answer_id": 2}]}
 
 
+def _png() -> bytes:
+    import pymupdf
+
+    return pymupdf.Pixmap(pymupdf.csRGB, pymupdf.IRect(0, 0, 4, 4), False).tobytes("png")
+
+
+SCREEN = {"metric": "operating_margin", "label": "Operating (EBIT) margin", "unit": "%", "higher_is_better": True,
+          "period": "annual:2026", "period_label": "FY2026", "as_of": "2026-12-01",
+          "periods": [{"key": "annual:2026", "label": "FY2026"}, {"key": "quarter:2027:2", "label": "Q2 FY2027"}],
+          "metrics": {"revenue": "Revenue", "operating_margin": "Operating (EBIT) margin", "roe": "Return on equity"},
+          "rows": [{"symbol": "ACME", "name": "Acme Tech", "segment": "IT Services", "value": 21.5, "rank": 1,
+                    "rank_in_segment": 1, "segment_median": 18.0},
+                   {"symbol": "BETA", "name": "Beta Soft", "segment": "IT Services", "value": 14.5, "rank": 2,
+                    "rank_in_segment": 2, "segment_median": 18.0}],
+          "missing": ["GAMMA"], "note": "synthetic",
+          "scatter": [{"symbol": "ACME", "name": "Acme Tech", "segment": "IT Services", "revenue_growth": 4.2,
+                       "operating_margin": 21.5, "revenue_cr": 1000.0},
+                      {"symbol": "BETA", "name": "Beta Soft", "segment": "IT Services", "revenue_growth": 9.0,
+                       "operating_margin": 14.5, "revenue_cr": 400.0}]}
+TRUST = {"facts": {"total": 1200, "by_source": {"xbrl": 1100, "pdf": 100}, "companies": 2},
+         "crosscheck": {"compared": 40, "matched": 38, "mismatched": 2, "companies": 2},
+         "flags": {"by_type": {"xbrl_pdf_mismatch": 2}, "open": 0, "open_by_type": {}},
+         "issues": [{"symbol": "ACME", "kind": "filing_error", "kind_label": "Error in the company's own filing",
+                     "period": "FY2025", "metrics": ["net_profit_owners"], "found_by": "XBRL vs annual-report cross-check",
+                     "action": "Readers use the annual-report value.", "note": "Synthetic: filed as 0.",
+                     "citation": None, "resolved": True,
+                     "examples": [{"metric": "net_profit_owners", "period": "FY2025", "xbrl": 0.0, "other": 1.5e11,
+                                   "other_source": "pdf", "citation": "data/pdfs/ACME/FY2026_annual_report.pdf#page=9",
+                                   "gap_pct": -100.0}]},
+                    {"symbol": "BETA", "kind": "classification", "kind_label": "Classification difference",
+                     "period": "all years", "metrics": ["employee_cost"], "found_by": "XBRL vs annual-report cross-check",
+                     "action": "Both values kept.", "note": "Synthetic: tagged differently.", "citation": None,
+                     "resolved": True, "examples": []}],
+         "issue_counts": {"filing_error": 1, "classification": 1},
+         "restatements": [{"symbol": "ACME", "metric": "eps_basic", "source": "xbrl", "period": "Q2 FY2020",
+                           "first_value": 0.0, "first_known": "2019-11-20", "new_value": 11.28,
+                           "new_known": "2019-11-21", "change_pct": None, "citation": None}],
+         "price_anomalies": [{"symbol": "ACME", "date": "2017-06-30", "kind": "listing_day_unadjusted",
+                              "detail": "synthetic", "exclude": True}],
+         "note": "synthetic"}
+
+
 @pytest.fixture()
 def fake_api(monkeypatch):
-    st = {"up": True, "final": final(), "posts": []}
+    st = {"up": True, "final": final(), "posts": [], "gets": []}
 
     def get(url, params=None, timeout=None):
         if not st["up"]:
             raise httpx.ConnectError("down")
         path = url.split("8000", 1)[1]
+        st["gets"].append((path, dict(params or {})))
+        if path == "/screener":
+            return Resp(SCREEN)
+        if path == "/trust":
+            return Resp(TRUST)
+        if path == "/evidence/page.png":
+            return Resp(content=_png(), headers={"X-Highlights": "1"})
         if path == "/health":
             return Resp({"ok": True})
         if path == "/companies":
@@ -179,3 +230,45 @@ def test_redteam_page(fake_api):
     assert at.metric[0].value == "1/2" and at.metric[1].value == "1"
     assert any("Why did Acme" in e.label for e in at.expander)
     assert any("72.5" in e.value for e in at.error)
+
+
+def test_answer_offers_the_cited_page_with_figures_highlighted(fake_api):
+    at = run()
+    at.chat_input[0].set_value("What was Acme's revenue?").run()
+    assert not at.exception and len(at.toggle) == 1
+    at.toggle[0].set_value(True).run()
+    assert not at.exception and len(at.get("image")) == 1
+    path, params = [g for g in fake_api["gets"] if g[0] == "/evidence/page.png"][-1]
+    assert params == {"doc": "data/pdfs/ACME/FY2026_annual_report.pdf", "page": 12, "values": "1234"}
+    assert any("1 highlighted" in m.value for m in at.markdown)
+
+
+def test_time_machine_reaches_the_api(fake_api):
+    from datetime import date
+
+    at = run("Screener")
+    at.sidebar.date_input[0].set_value(date(2025, 6, 30)).run()
+    assert not at.exception and "2025-06-30" in at.sidebar.warning[0].value
+    assert fake_api["gets"][-1][1].get("as_of") == "2025-06-30"
+    at.sidebar.radio[0].set_value("Ask").run()
+    at.chat_input[0].set_value("What was Acme's revenue?").run()
+    assert not at.exception and any("as known on 2025-06-30" in c.value for c in at.caption)
+
+
+def test_screener_page(fake_api):
+    at = run("Screener")
+    assert not at.exception
+    assert [m.value for m in at.metric] == ["21.5%", "18.0%", "14.5%"]
+    assert len(at.get("plotly_chart")) == 2 and len(at.dataframe) == 1
+    assert any("GAMMA" in c.value for c in at.caption)
+    at.selectbox[0].set_value("roe").run()
+    assert at.selectbox[1].options == ["FY2026"]                # ROE: full years only
+
+
+def test_trust_page(fake_api):
+    at = run("Data trust")
+    assert not at.exception
+    assert [m.value for m in at.metric] == ["1,200", "38 of 40", "1", "0"]
+    heads = [h.value for h in at.subheader]
+    assert any("own filings" in h for h in heads) and any("Restatements" in h for h in heads)
+    assert any("BETA" in e.label for e in at.expander) and len(at.dataframe) >= 2

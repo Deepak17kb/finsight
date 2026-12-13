@@ -693,3 +693,12 @@ For each phase: short plan → implement → `pytest` → run on real data → u
     in `quant.sql_tool` (hosted models only). Invented figures 0/96; false premises accepted 0/12. Test-design
     mistakes corrected: PB Fintech is POLICYBZR; Persistent's AR does report NPS. Open: false precision (filed
     figures written out "to the rupee"). Fixes not re-scored on the eval sets; CI refusal subset passes.
+- 2026-12-14: **check-it-yourself features** (Deepak: "add more useful things so it doesn't look like ChatGPT"):
+  - evidence viewer (`finsight/api/evidence.py`, `GET /evidence/page.png`): each cited page as an image with the
+    answer's figures highlighted, matched by value. Live: TCS FY2026 p.233, 5 highlights for 4 figures;
+  - time machine: one sidebar date for Ask, Company and Screener (`as_of` was already in the API);
+  - peer screener (`finsight/analysis/screener.py`, `GET /screener`): 7 measures, periods with >= 20 companies,
+    growth-vs-margin map;
+  - data trust (`finsight/analysis/trust.py`, `GET /trust`, read-only): 330 pairs / 296 match / 0 open flags,
+    5 filing errors, 1 own OCR error, 6 restatements.
+  - 15 new tests; 399 pass, 3 skipped. README section "Check it yourself".

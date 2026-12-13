@@ -120,3 +120,33 @@ def test_documents_serves_only_pdfs_under_data_pdfs(client, monkeypatch, tmp_pat
     for bad in ("data/pdfs/../../.env", "data/.env", "ACME/notes.txt", "../.env", "data/pdfs/ACME/missing.pdf",
                 "data/pdfs/%2e%2e/%2e%2e/.env"):
         assert client.get(f"/documents/{bad}").status_code == 404, bad
+
+
+def test_evidence_page_highlights_and_stays_inside_data_pdfs(client, monkeypatch, tmp_path):
+    import pymupdf
+
+    root = tmp_path / "repo"
+    (root / "data" / "pdfs" / "ACME").mkdir(parents=True)
+    doc = pymupdf.open()
+    doc.new_page().insert_text((72, 72), "Revenue 1,78,650 and 2,345")
+    doc.save(root / "data" / "pdfs" / "ACME" / "FY2026_annual_report.pdf")
+    (root / ".env").write_text("SECRET=1")
+    monkeypatch.setattr(api, "ROOT", root)
+    monkeypatch.setattr(api, "PDF_ROOT", (root / "data" / "pdfs").resolve())
+    ok = client.get("/evidence/page.png", params={"doc": "data/pdfs/ACME/FY2026_annual_report.pdf", "page": 1,
+                                                    "values": "178650"})
+    assert ok.status_code == 200 and ok.content.startswith(b"\x89PNG") and ok.headers["X-Highlights"] == "1"
+    assert client.get("/evidence/page.png", params={"doc": "data/pdfs/ACME/FY2026_annual_report.pdf",
+                                                    "page": 2}).status_code == 404
+    for bad in ("data/pdfs/../../.env", ".env", "../.env", "data/pdfs/ACME/missing.pdf"):
+        assert client.get("/evidence/page.png", params={"doc": bad, "page": 1}).status_code == 404, bad
+
+
+def test_screener_and_trust(client):
+    assert client.get("/screener", params={"metric": "price_to_book"}).status_code == 422
+    r = client.get("/screener", params={"metric": "revenue", "as_of": "2026-12-01"})
+    assert r.status_code == 200 and r.json()["as_of"] == "2026-12-01"
+    t = client.get("/trust").json()
+    assert {"facts", "crosscheck", "issues", "restatements"} <= set(t)
+    assert all(i["kind"] in ("filing_error", "our_extraction", "classification", "regrouping", "restatement",
+                             "explained") for i in t["issues"])

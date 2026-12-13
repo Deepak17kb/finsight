@@ -14,11 +14,14 @@ import json
 import os
 import re
 import uuid
+from datetime import date
 
 import httpx
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+
+from finsight.api.evidence import cited_figures
 
 API = os.getenv("FINSIGHT_API_URL", "http://localhost:8000").rstrip("/")
 DEMO = os.getenv("FINSIGHT_DEMO") == "1"
@@ -29,6 +32,8 @@ REASONS = {"no_documents": "FinSight has no documents for this company",
            "speculative": "it asks for advice or a forecast, which FinSight does not give",
            "unverified": "no answer could be verified against the data"}
 SEVERITY = {"high": "🔴", "medium": "🟠", "low": "🟡"}
+# Segment identity colours: the first three slots of the dataviz reference palette (validated all-pairs, light mode).
+SEGMENT_COLORS = {"IT Services": "#257de0", "AI & Engineering": "#f47230", "Fintech": "#00b894"}
 
 # ------------------------------------------------------------------------------------------------ helpers --
 def indian(v: float | None, nd: int = 0) -> str:
@@ -69,6 +74,19 @@ def get_json(path: str, **params) -> dict | list:
     r = httpx.get(f"{API}{path}", params={k: v for k, v in params.items() if v is not None}, timeout=300)
     r.raise_for_status()
     return r.json()
+
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def evidence_png(path: str, page: int, values: str) -> tuple[bytes, int]:
+    r = httpx.get(f"{API}/evidence/page.png", params={"doc": path, "page": page, "values": values}, timeout=60)
+    r.raise_for_status()
+    return r.content, int(r.headers.get("X-Highlights", 0))
+
+
+def as_of_param() -> str | None:
+    """The sidebar time machine: None means today (the live data)."""
+    d = st.session_state.get("as_of")
+    return None if d is None or d >= date.today() else d.isoformat()
 
 
 def api_ok() -> bool:
@@ -139,10 +157,40 @@ def show_answer(a: dict) -> None:
                     st.code(s["sql"], language="sql")
                 else:
                     st.markdown(f"**{s['id']}** · {s['citation']}")
+    show_evidence(a)
     meta = f"answer #{a['answer_id']} · {a['seconds']:.1f} s · {a['attempts']} draft(s)"
     if a.get("problems"):
         meta += f" · {len(a['problems'])} Verifier objection(s) on the way"
     st.caption(meta)
+
+
+def show_evidence(a: dict) -> None:
+    """The cited pages as images, every figure the answer attributes to that source highlighted on the page."""
+    docs = [s for s in a.get("sources", []) if doc_link(s["citation"]) and "#page=" in s["citation"]]
+    if not docs or a.get("answer_id") is None:
+        return
+    if not st.toggle("🔍 Check it on the page: the cited pages, with the answer's figures highlighted",
+                     key=f"ev-{a['answer_id']}"):
+        return
+    backed = cited_figures(a["text"])
+    cols = st.columns(min(len(docs), 2))
+    for k, s in enumerate(docs):
+        path, page = s["citation"].split("#page=")
+        vals = backed.get(s["id"], [])
+        with cols[k % len(cols)]:
+            try:
+                png, hits = evidence_png(path, int(page), ",".join(vals))
+            except httpx.HTTPError as err:
+                st.caption(f"**{s['id']}** · page not available ({err})")
+                continue
+            if hits:
+                note = f"{hits} highlighted: where the answer's figures appear on the page"
+            elif vals:
+                note = "the answer's figures for this source are computed from it, so none is printed as is"
+            else:
+                note = "cited for what it says, not for a figure"
+            st.markdown(f"**{s['id']}** · [{doc_name(s['citation'])}]({doc_link(s['citation'])}) · {note}")
+            st.image(png, width="stretch")
 
 
 # ------------------------------------------------------------------------------------------------ Ask page --
@@ -159,6 +207,8 @@ def ask_page() -> None:
     for i, t in enumerate(turns):
         with st.chat_message("user"):
             st.markdown(t["question"])
+            if t.get("as_of"):
+                st.caption(f"🕰️ asked as known on {t['as_of']}")
         with st.chat_message("assistant"):
             with st.expander("Agent trace", expanded=False):
                 for e in t["events"]:
@@ -169,14 +219,18 @@ def ask_page() -> None:
     q = st.chat_input("e.g. How did HCLTech's revenue and margins change in FY2026, and what did management say?")
     if not q:
         return
-    turn = {"question": q, "events": [], "final": None}
+    turn = {"question": q, "events": [], "final": None, "as_of": as_of_param()}
     with st.chat_message("user"):
         st.markdown(q)
+        if turn["as_of"]:
+            st.caption(f"🕰️ asked as known on {turn['as_of']}")
     with st.chat_message("assistant"):
         with st.status("Working…", expanded=True) as box:
             try:
-                with httpx.stream("GET", f"{API}/ask/stream", params={"question": q, "session_id": session_id()},
-                                  timeout=None) as r:
+                params = {"question": q, "session_id": session_id()}
+                if as_of_param():
+                    params["as_of"] = as_of_param()
+                with httpx.stream("GET", f"{API}/ask/stream", params=params, timeout=None) as r:
                     if r.status_code == 429:                 # the demo's hourly cap
                         r.read()
                         raise httpx.HTTPError(r.json().get("detail", "Too many questions; try again later."))
@@ -226,7 +280,7 @@ def company_page() -> None:
     pick = st.sidebar.selectbox("Company", list(labels), index=list(labels.values()).index("INFY") if "INFY" in labels.values() else 0)
     sym = labels[pick]
     with st.spinner("Loading (the first load of a company runs the analysis engines; later loads are cached)…"):
-        d = get_json(f"/companies/{sym}")
+        d = get_json(f"/companies/{sym}", as_of=as_of_param())
     c = d["company"]
     st.title(c["name"])
     st.caption(f"{c['segment']} · {sym} · as of {d['as_of']} · documents: "
@@ -377,8 +431,200 @@ FinSight is a multi-agent research copilot for 26 Indian IT, AI and fintech comp
   and claim against the cited evidence and sends failures back. If nothing can be verified, FinSight abstains.
 
 Every answer is stored with its plan, SQL, document versions, prompts and model versions, and can be replayed.
+
+**Check it yourself:** open the cited page of any answer with its figures highlighted; set the time machine in
+the sidebar to see what FinSight would have said on an earlier date; rank all 26 companies in the **Screener**;
+and see every error FinSight's checks found in the companies' own filings on **Data trust**.
 Measured results, including what did not work, are in the project README.
 """)
+
+
+# ---------------------------------------------------------------------------------------------- screener --
+def fmt_metric(v: float | None, unit: str) -> str:
+    if v is None:
+        return "n/a"
+    return {"%": pct(v), "x": f"{v:.2f}x", "INR crore": f"₹{indian(v)} cr"}.get(unit, f"{v}")
+
+
+def screener_page() -> None:
+    st.title("Peer screener")
+    st.caption("All 26 companies ranked on one measure, computed by the ratio engine from checked filings, as known "
+               "on the date in the sidebar. Hover a bar or dot for its value; the table below lists every company.")
+    base = get_json("/screener", as_of=as_of_param())
+    metrics, periods = base["metrics"], base["periods"]
+    if not periods:
+        st.info("No period has enough companies reported on this date.")
+        return
+    c1, c2 = st.columns(2)
+    mk = c1.selectbox("Measure", list(metrics), format_func=metrics.get, index=list(metrics).index("operating_margin"))
+    offered = [p for p in periods if mk != "roe" or p["key"].startswith("annual")]
+    labels = {p["key"]: p["label"] for p in offered}
+    pk = c2.selectbox("Period", list(labels), format_func=labels.get)
+    d = get_json("/screener", metric=mk, period=pk, as_of=as_of_param())
+    rows = pd.DataFrame(d["rows"])
+    if rows.empty:
+        st.info("No company has this measure for this period.")
+        return
+    unit, better = d["unit"], d["higher_is_better"]
+    best, worst = rows.iloc[0], rows.iloc[-1]
+    t = st.columns(3)
+    t[0].metric("Best" + ("" if better else " (lowest)"), fmt_metric(best.value, unit), best["name"], delta_color="off")
+    t[1].metric("Median of all companies", fmt_metric(float(rows.value.median()), unit),
+                f"{len(rows)} companies, {d['period_label']}", delta_color="off")
+    t[2].metric("Weakest", fmt_metric(worst.value, unit), worst["name"], delta_color="off")
+
+    order = rows.sort_values("value", ascending=better)              # the best ends up at the top of the bars
+    fig = go.Figure()
+    for seg, color in SEGMENT_COLORS.items():
+        part = order[order.segment == seg]
+        fig.add_bar(y=part["name"], x=part.value, orientation="h", name=seg, marker_color=color,
+                    marker_cornerradius=4, customdata=part[["rank", "rank_in_segment", "segment_median"]],
+                    hovertemplate="<b>%{y}</b><br>" + d["label"] + ": %{x}" + (" %" if unit == "%" else "") +
+                                  "<br>rank %{customdata[0]} of " + str(len(rows)) +
+                                  " · %{customdata[1]} in segment (median %{customdata[2]})<extra></extra>")
+    fig.update_layout(height=26 * len(rows) + 90, barmode="overlay", bargap=0.25, plot_bgcolor="white",
+                      margin=dict(t=30, b=10, l=10, r=20),
+                      legend=dict(orientation="h", y=1.0, yanchor="bottom", x=0),
+                      yaxis=dict(categoryorder="array", categoryarray=list(order["name"]), title=None, automargin=True),
+                      xaxis=dict(gridcolor="#ececec", zerolinecolor="#999999", title=None, automargin=True,
+                                 ticksuffix="%" if unit == "%" else ""))
+    st.markdown(f"**{d['label']}, {d['period_label']} ({unit})**" + ("" if better else " · lower is better"))
+    st.plotly_chart(fig, width="stretch")
+
+    sc = pd.DataFrame(d["scatter"])
+    if not sc.empty:
+        st.subheader(f"Growth vs margin, {d['period_label']}")
+        st.caption("Each dot is a company: across = revenue growth on a year earlier, up = operating margin, size = "
+                   "revenue. The dashed lines are the medians, so the top-right quarter grows faster and earns more "
+                   "than the typical company here. The largest companies and the extremes are labelled.")
+        label = set(sc.nlargest(6, "revenue_cr").symbol) | {sc.loc[sc[c].idxmax(), "symbol"] for c in
+                                                             ("revenue_growth", "operating_margin")} \
+            | {sc.loc[sc[c].idxmin(), "symbol"] for c in ("revenue_growth", "operating_margin")}
+        size = 10 + 34 * (sc.revenue_cr / sc.revenue_cr.max()) ** 0.5
+        fig = go.Figure()
+        for seg, color in SEGMENT_COLORS.items():
+            m = sc.segment == seg
+            part = sc[m]
+            fig.add_scatter(x=part.revenue_growth, y=part.operating_margin, name=seg, mode="markers+text",
+                            text=[x if x in label else "" for x in part.symbol], textposition="top center",
+                            textfont=dict(color="#333333", size=11),
+                            marker=dict(color=color, size=size[m], opacity=0.85, line=dict(color="white", width=2)),
+                            customdata=part[["name", "revenue_cr"]],
+                            hovertemplate="<b>%{customdata[0]}</b><br>revenue growth %{x:.1f}%<br>operating margin "
+                                          "%{y:.1f}%<br>revenue ₹%{customdata[1]:,.0f} cr<extra></extra>")
+        fig.add_vline(x=float(sc.revenue_growth.median()), line_dash="dash", line_color="#bbbbbb", line_width=1)
+        fig.add_hline(y=float(sc.operating_margin.median()), line_dash="dash", line_color="#bbbbbb", line_width=1)
+        fig.update_layout(height=540, margin=dict(t=30, b=10, l=10, r=20), plot_bgcolor="white",
+                          legend=dict(orientation="h", y=1.0, yanchor="bottom", x=0),
+                          xaxis=dict(title="Revenue growth, % on a year earlier", gridcolor="#ececec",
+                                     zerolinecolor="#999999", automargin=True, ticksuffix="%"),
+                          yaxis=dict(title="Operating margin, %", gridcolor="#ececec", zerolinecolor="#999999",
+                                     automargin=True, ticksuffix="%"))
+        st.plotly_chart(fig, width="stretch")
+
+    st.subheader("Every company")
+    table = rows.rename(columns={"rank": "Rank", "name": "Company", "symbol": "Symbol", "segment": "Segment",
+                                 "value": f"{d['label']} ({unit})", "rank_in_segment": "Rank in segment",
+                                 "segment_median": f"Segment median ({unit})"})
+    st.dataframe(table[["Rank", "Company", "Symbol", "Segment", f"{d['label']} ({unit})", "Rank in segment",
+                        f"Segment median ({unit})"]], hide_index=True, width="stretch")
+    if d["missing"]:
+        st.caption("Not ranked (no figure for this period): " + ", ".join(d["missing"]))
+    st.caption(d["note"] + f" As known on {d['as_of']}.")
+
+
+# -------------------------------------------------------------------------------------------- data trust --
+KIND_ICONS = {"filing_error": "🚨", "our_extraction": "🛠️", "classification": "🔀", "regrouping": "🔁",
+              "restatement": "✏️", "explained": "ℹ️"}
+
+
+def fmt_fact(metric: str, v: float | None) -> str:
+    if v is None:
+        return "n/a"
+    if metric.startswith("eps"):
+        return f"₹{v:.2f}"
+    return f"₹{indian(v / 1e7, 1 if abs(v) < 1e9 else 0)} cr"
+
+
+def trust_page() -> None:
+    st.title("Data trust: how FinSight checks its own numbers")
+    st.caption("Every figure is loaded twice where it can be: from the exchange's XBRL filing and from the annual "
+               "report or results PDF. The two are compared, quarters must add up to the year, and an anomaly model "
+               "looks for strange movements. This page shows what those checks found. Values are never edited.")
+    t = get_json("/trust")
+    cc, issues = t["crosscheck"], t["issues"]
+    caught = [i for i in issues if i["kind"] == "filing_error"]
+    m = st.columns(4)
+    m[0].metric("Fact versions stored", indian(t["facts"]["total"]),
+                f"{indian(t['facts']['by_source'].get('xbrl'))} XBRL · {indian(t['facts']['by_source'].get('pdf'))} PDF",
+                delta_color="off")
+    m[1].metric("XBRL vs PDF figures that match", f"{cc['matched']} of {cc['compared']}",
+                f"{cc['mismatched']} differences, every one explained", delta_color="off")
+    m[2].metric("Errors found in companies' own filings", len(caught), "kept out of every answer", delta_color="off")
+    m[3].metric("Open data-quality flags", t["flags"]["open"], "nothing unexplained", delta_color="off")
+
+    st.subheader("🚨 Errors caught in the companies' own filings")
+    st.caption("These are mistakes in what the companies filed with the exchange. FinSight does not fix them by hand: "
+               "it uses the audited PDF figure, or leaves the period out.")
+    for i in caught:
+        trust_card(i)
+    ours = [i for i in issues if i["kind"] == "our_extraction"]
+    if ours:
+        st.subheader("🛠️ FinSight's own mistakes, caught by the same checks")
+        for i in ours:
+            trust_card(i)
+    rest = [i for i in issues if i["kind"] not in ("filing_error", "our_extraction")]
+    if rest:
+        st.subheader("Differences that are not errors")
+        st.caption("Both values are right; the company presents them differently. FinSight keeps both and never "
+                   "mixes versions within a period.")
+        for i in rest:
+            with st.expander(f"{KIND_ICONS[i['kind']]} {i['symbol']} · {', '.join(i['metrics'][:3])}"
+                             f"{' …' if len(i['metrics']) > 3 else ''} · {i['period']} · {i['kind_label']}"):
+                trust_body(i)
+
+    rs = t["restatements"]
+    if rs:
+        st.subheader("✏️ Restatements: what was known, and when")
+        st.caption("FinSight stores every version of a figure with the date it became public, so a question can be "
+                   "answered as it would have been on any day (the time machine in the sidebar of the Ask, Company "
+                   "and Screener pages).")
+        st.dataframe(pd.DataFrame([{"Company": r["symbol"], "Figure": r["metric"].replace("_", " "),
+                                    "Period": r["period"], "First value": fmt_fact(r["metric"], r["first_value"]),
+                                    "Known from": r["first_known"], "Replaced by": fmt_fact(r["metric"], r["new_value"]),
+                                    "Known from ": r["new_known"],
+                                    "Change": "n/a" if r["change_pct"] is None else f"{r['change_pct']:+.2f}%"}
+                                   for r in rs]), hide_index=True, width="stretch")
+    if t["price_anomalies"]:
+        st.subheader("📉 Price checks")
+        for a in t["price_anomalies"]:
+            st.markdown(f"- **{a['symbol']}** {a['date']}: {a['detail']} "
+                        f"({'excluded from returns' if a['exclude'] else 'kept: genuine'})")
+    st.caption(t["note"])
+
+
+def trust_card(i: dict) -> None:
+    metrics = i["metrics"]
+    more = f" and {len(metrics) - 4} more" if len(metrics) > 4 else ""
+    with st.container(border=True):
+        st.markdown(f"**{i['symbol']}** · {i['period']} · {', '.join(metrics[:4])}{more}")
+        trust_body(i)
+
+
+def trust_body(i: dict) -> None:
+    st.markdown(i["note"])
+    st.markdown(f"**Found by:** {i['found_by']} · **What FinSight does:** {i['action']}")
+    if i["examples"]:
+        st.dataframe(pd.DataFrame([{"Figure": e["metric"].replace("_", " "), "Period": e["period"],
+                                    "XBRL filing": fmt_fact(e["metric"], e["xbrl"]),
+                                    "PDF": fmt_fact(e["metric"], e["other"]),
+                                    "Gap": "n/a" if e["gap_pct"] is None else f"{e['gap_pct']:+.1f}%",
+                                    "PDF page": doc_link(e["citation"]) if e["citation"] else None}
+                                   for e in i["examples"]]),
+                     hide_index=True, width="stretch",
+                     column_config={"PDF page": st.column_config.LinkColumn("PDF page", display_text="open")})
+    elif i["citation"] and doc_link(i["citation"]):
+        st.markdown(f"Source: [{doc_name(i['citation'])}]({doc_link(i['citation'])})")
 
 
 # ---------------------------------------------------------------------------------------------- red team --
@@ -443,12 +689,21 @@ def main() -> None:
         st.error(f"The FinSight API is not reachable at {API}. Start it with:\n\n"
                  "`.venv\\Scripts\\python.exe -m uvicorn finsight.api.app:app --port 8000`")
         st.stop()
-    page = st.sidebar.radio("FinSight", ["Ask", "Company", "Red team", "About"])
+    page = st.sidebar.radio("FinSight", ["Ask", "Company", "Screener", "Data trust", "Red team", "About"])
+    if page in ("Ask", "Company", "Screener"):
+        st.session_state.setdefault("as_of", date.today())
+        st.sidebar.date_input("🕰️ Time machine: as known on", key="as_of", min_value=date(2018, 4, 1),
+                              max_value=date.today(),
+                              help="FinSight then uses only what had been filed by that date: later results, "
+                                   "restatements and documents are invisible to every agent.")
+        if as_of_param():
+            st.sidebar.warning(f"Time machine on: FinSight sees only what was public on {as_of_param()}.")
     if DEMO:
         st.sidebar.info("**Hosted demo.** Figures, prices and governance data for 26 companies. Document search "
                         "(annual reports, call transcripts) runs only in the full local system, so commentary "
                         "questions are declined here, with the reason. Questions are capped per hour (free LLM tiers).")
-    {"Ask": ask_page, "Company": company_page, "Red team": redteam_page, "About": about_page}[page]()
+    {"Ask": ask_page, "Company": company_page, "Screener": screener_page, "Data trust": trust_page,
+     "Red team": redteam_page, "About": about_page}[page]()
 
 
 if __name__ == "__main__":          # streamlit runs the script as __main__; importing it (tests) draws nothing

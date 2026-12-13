@@ -76,7 +76,9 @@ Deepak wrote and Claude checked against the PDFs.
   ([results](#phase-4-results)).
 - **Phase 5, multi-agent system:** done ([results](#phase-5-results)).
 - **Phase 6, app and engineering:** API, web app, tracing, CI, Docker for all services and a hosted-demo build are
-  done; the hosted demo is not deployed, and the demo video is still to be recorded.
+  done; the hosted demo is not deployed, and the demo video is still to be recorded. The app also has
+  [check-it-yourself features](#check-it-yourself-evidence-viewer-time-machine-screener-data-trust): highlighted
+  source pages, a time machine, a peer screener and a data-trust page.
 - **Phase 7, model governance:** [model cards](docs/model_cards/README.md) for all six trained models, and a
   [red-team agent](#phase-7-red-team-trying-to-make-finsight-invent-numbers) that tries to make FinSight invent numbers.
 
@@ -930,6 +932,9 @@ Streamlit app (app/streamlit_app.py)  --HTTP-->  FastAPI (finsight/api/app.py)  
        clickable page citations, replay           GET /answers/{id}, POST /answers/{id}/replay,
   Company: dashboard, governance, guidance,       GET /companies[/{symbol}[/note.pdf]], GET /documents/{path}
        call diff, report changes, note PDF
+  Screener, Data trust, Red team                  GET /screener, GET /trust, GET /redteam/latest,
+  (time machine: one date for Ask, Company,       GET /evidence/page.png (a cited page, figures highlighted)
+       Screener)
 ```
 
 - **Streaming.** `graph.stream()` yields one event per finished agent step (the plan, each tool call, each
@@ -1004,6 +1009,50 @@ Streamlit app (app/streamlit_app.py)  --HTTP-->  FastAPI (finsight/api/app.py)  
   - Gemini is the LLM, with Groq as the fallback, capped at 30 questions an hour.
   - `build_demo_space.py` stages the Space and checks it (forbidden file types, size, secrets); `--push`
     uploads it as a private Space.
+
+## Check it yourself: evidence viewer, time machine, screener, data trust
+
+A chatbot asks to be trusted. These four features (2026-12-14) let a reader check FinSight instead.
+
+- **Evidence viewer** (`finsight/api/evidence.py`, `GET /evidence/page.png`). Under every answer, "Check it on the
+  page" shows each cited PDF page as an image, with the answer's figures highlighted where they are printed.
+  - `cited_figures()` reads which figures each sentence attributes to which source (`[R2]`, `[M1]`), and the page
+    words are matched **by value**, so "₹1,78,650 crore" in the answer finds "1,78,650" or "(1,78,650)" in a table.
+  - A figure FinSight computed (a growth rate, a share) is not printed on the page, so it is not highlighted, and
+    the caption says so instead of pretending.
+  - Live check: "How large were TCS's related-party transactions with the Tata Sons group in FY2026?" opens p.233
+    of the FY2026 annual report with 5 highlights for the 4 cited figures (revenue 7,071, purchases 1,244, brand
+    fee 368, dividends 28,305 crore); the 2.65% share was computed, so it is not marked.
+  - The page is drawn on an in-memory copy (the PDF is never modified). The route serves only PDFs under
+    `data/pdfs`, like the document route; `.env`, path traversal and out-of-range pages return 404 (tested).
+- **Time machine.** One sidebar date drives the Ask, Company and Screener pages. Every agent, the dashboard and the
+  screener then see only what had been filed by that date (`known_at`), using the bitemporal fact table from
+  Phase 1. Example: the screener run as of 2025-06-30 offers FY2025 as its latest year and cannot see FY2026.
+- **Peer screener** (`finsight/analysis/screener.py`, `GET /screener`): all 26 companies ranked on one of seven
+  measures (revenue, revenue and profit growth, operating and net margin, ROE, debt to equity), for the latest
+  four years and four quarters that at least 20 companies have reported. It adds a growth-vs-margin map sized by
+  revenue, and a full table with segment ranks and medians.
+  - It uses the same ratio engine as the dashboard and the research note, over all 26 companies in 1.3 s; results
+    are cached per data version.
+  - Real result, FY2026 operating margin: BSE is highest at 60.4% and Paytm lowest at -0.8%; the median is 15.7%.
+    Exchanges and depositories are not comparable with IT services on this measure, and the page says so.
+  - Charts use the three validated segment colours (blue, orange, aqua) and come with a table view, because two
+    of the colours are below 3:1 contrast on white.
+- **Data trust** (`finsight/analysis/trust.py`, `GET /trust`): what FinSight's own checks found, read-only.
+
+  | | Real data, 2026-12-14 |
+  |---|---|
+  | Fact versions stored | 14,432 (14,097 from XBRL, 335 from PDFs), 26 companies |
+  | XBRL vs PDF figures compared | 330; 296 match, 34 differ, every difference explained |
+  | Open data-quality flags | 0 |
+  | Errors found in the companies' own filings | 5: Paytm Q2 FY2024 and Q3 FY2023 filed 10× too small, HCLTech FY2024 owners' profit filed as 0, Paytm FY2024 EPS rounded to -22.00, CAMS FY2024 audit "qualification" that the results PDF contradicts |
+  | FinSight's own reading errors caught by the same checks | 1: a Coforge Q4 FY2026 tax figure misread by OCR |
+  | Restatements stored with both dates | 6 (for example, Mphasis Q2 FY2020 EPS filed as 0.00, corrected the next day) |
+
+  Each case shows how it was found (cross-check, quarters-add-up check or anomaly detector), what FinSight does
+  about it, and the PDF page. Values are never edited by hand.
+- **Tests:** 9 unit tests (figure mapping, highlighting on a synthetic PDF, issue sorting, restatements on the
+  test database, screener ranking and periods), 2 API tests and 4 app tests. 399 tests pass.
 
 ## Phase 7: red team, trying to make FinSight invent numbers
 

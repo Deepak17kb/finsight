@@ -8,6 +8,9 @@
     GET  /companies/{symbol}       dashboard data, point in time (?as_of=YYYY-MM-DD), cached per data version
     GET  /companies/{symbol}/note.pdf   the research note (?summary=false skips the LLM summary)
     GET  /documents/{path}         a source PDF under data/pdfs, for clickable citations (#page=N works in browsers)
+    GET  /evidence/page.png?doc=..&page=N&values=..   a cited page as an image, the answer's figures highlighted
+    GET  /screener?metric=..&period=..&as_of=..       all 26 companies ranked on one ratio, point in time
+    GET  /trust                    how FinSight checks its figures, and every data error those checks caught
     GET  /redteam/latest           the newest red-team run (scripts/red_team.py): trick questions and how FinSight did
     GET  /health
 
@@ -29,7 +32,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.encoders import jsonable_encoder
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.responses import FileResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import text
 
@@ -208,10 +211,66 @@ def note(symbol: str, summary: bool = True, as_of: date | None = None) -> FileRe
     return FileResponse(n.path, media_type="application/pdf", filename=Path(n.path).name)
 
 
-@app.get("/documents/{path:path}")
-def document(path: str) -> FileResponse:
+def _pdf_path(path: str) -> Path:
     """Only PDFs under data/pdfs (the indexed source documents); nothing else on disk is reachable."""
     p = (ROOT / path).resolve() if path.startswith("data/") else (PDF_ROOT / path).resolve()
     if not p.is_relative_to(PDF_ROOT) or p.suffix.lower() != ".pdf" or not p.is_file():
         raise HTTPException(404, "no such document")
+    return p
+
+
+@app.get("/evidence/page.png")
+def evidence_page(doc: str = Query(..., max_length=300), page: int = Query(..., ge=1, le=2000),
+                  values: str = Query("", max_length=400), dpi: int = Query(110, ge=60, le=160)) -> Response:
+    """Page ``page`` of a source PDF as a PNG, every word whose value is in ``values`` (comma separated) highlighted."""
+    from finsight.api.evidence import page_png, parse_values
+
+    p = _pdf_path(doc)
+    key = ("evidence", str(p), p.stat().st_mtime, page, values, dpi)
+    with _cache() as cache:
+        hit = cache.get(key)
+        if hit is None:
+            try:
+                hit = page_png(p, page, parse_values(values), dpi)
+            except IndexError as e:
+                raise HTTPException(404, str(e)) from None
+            cache.set(key, hit, expire=30 * 24 * 3600)
+    png, hits = hit
+    return Response(png, media_type="image/png", headers={"X-Highlights": str(hits), "Cache-Control": "max-age=86400"})
+
+
+@app.get("/screener")
+def screener(metric: str = "operating_margin", period: str | None = None, as_of: date | None = None) -> dict:
+    import pandas as pd
+
+    from finsight.analysis.screener import ratios_as_of, screen
+
+    d = as_of or date.today()
+    with get_engine().connect() as conn:
+        key = ("screener", metric, period, d.isoformat(), dash.data_stamp(conn))
+        with _cache() as cache:
+            hit = cache.get(key)
+            if hit is not None:
+                return hit
+            try:
+                out = screen(ratios_as_of(conn, d), pd.DataFrame(dash.companies(conn)), metric, period)
+            except ValueError as e:
+                raise HTTPException(422, str(e)) from None
+            out["as_of"] = d.isoformat()
+            cache.set(key, out, expire=7 * 24 * 3600)
+    return out
+
+
+@app.get("/trust")
+def trust() -> dict:
+    from finsight.analysis.trust import trust_report
+
+    with get_engine().connect() as conn:
+        return jsonable_encoder(trust_report(conn))
+
+
+@app.get("/documents/{path:path}")
+def document(path: str) -> FileResponse:
+    """Only PDFs under data/pdfs (the indexed source documents); nothing else on disk is reachable."""
+    p = _pdf_path(path)
     return FileResponse(p, media_type="application/pdf", headers={"Content-Disposition": f'inline; filename="{p.name}"'})
