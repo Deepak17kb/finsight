@@ -478,7 +478,7 @@ For each phase: short plan → implement → `pytest` → run on real data → u
   - **Reranker v2** (default; ADR-010 addendum):
     - development recall@5 0.933 (v1 0.927, base 0.833);
     - held-out `questions_new` recall@5 0.94 (unchanged), but recall@1 0.63 → 0.50;
-    - v1 kept in `models/bge-reranker-finsight-v1/`.
+    - v1 kept in `F:\FinSight\models\bge-reranker-finsight-v1\` (backup; removed from C: 2026-12-13).
   - **Sentiment v4:** nested CV macro F1 0.747 (v3 0.750); the final model was trained on 446 sentences
     (lr 2e-5, 8 epochs).
   - 275 tests pass.
@@ -633,7 +633,7 @@ For each phase: short plan → implement → `pytest` → run on real data → u
   - **Rule 5:** 9 of 990 embedder/reranker training pairs were on set-4 pages ±1 (4 exactly, including the McCamish
     settlement). They were removed (981 left), and the reranker was retrained as **v3** and adopted.
     - Development recall@5 0.927 (v2 0.933, base 0.833); nDCG@10 0.745 (equal); held-out recall@5 0.833 (equal).
-    - v2 is kept in `models/bge-reranker-finsight-v2/`. The sentiment sentences do not overlap.
+    - v2 is kept in `F:\FinSight\models\bge-reranker-finsight-v2\` (backup; removed from C: 2026-12-13). The sentiment sentences do not overlap.
 - 2026-12-13: **set 4 scored once** at `2fb1f37` (`eval/results/2026-12-13_agents_set4.json`): 22/25 answered;
   **11 correct, 1 partial, 10 incorrect** (accuracy when answered 0.50); key figures right 6/20; gold page cited 16/22;
   3 wrongly refused (R006 unverified, R009 and R014 not_in_data). Multi-step calculation questions (ratios, growth
@@ -654,3 +654,18 @@ For each phase: short plan → implement → `pytest` → run on real data → u
   the eval). 347 tests pass, 3 skipped.
   - Phase 6 left: "Docker for all services" (only Postgres is in Docker). Building the app image needs several GB
     in Docker's disk on C:, which had 12 GB free. Free space first (Deepak: delete the F: copy or C: caches).
+- 2026-12-13: **disk cleanup + Phase 6 "Docker for all services" done.**
+  - Cleanup (Deepak: "clean unnecessary data"; C: 13 → 19 GB free): `uv cache clean` (5.7 GB); the old rerankers v1/v2
+    deleted from `models/` (**only copies now in `F:\FinSight\models\`**); 3 unused Ollama test variants
+    (qwen3-4b-local, qwen3:4b-instruct, qwen3-4b-16k); the on-hold `finsight-demo` image and Docker build cache.
+  - `docker/Dockerfile` (python:3.11-slim, CPU torch 2.11.0, 2.7 GB image `finsight-app`), `.dockerignore` (allow-list:
+    code + config only), compose services `api` (8000) and `app` (8501) under profile `app`; Postgres alone by default.
+    Ollama stays on the host GPU (`host.docker.internal`). `data/`, `models/`, the HF cache are mounted; `.env` via
+    `env_file`. `scripts/docker_requirements.py` pins 130 packages from the `.venv` (`docker/requirements.txt`).
+  - The `.venv`'s finsight metadata was stale (old pyproject); refreshed with `--reinstall-package finsight --no-deps`.
+  - Ops: in Git Bash `docker compose build` fails to find `docker-credential-desktop`; build from PowerShell with
+    `%LOCALAPPDATA%\Programs\DockerDesktop\resources\bin` on PATH.
+  - Checked live: HCLTech question answered + verified in 25 s with the tuned reranker, replay identical; INFY
+    dashboard 36 s cold / 0.3 s cached; PDF citation 200, `/documents/.env` 404; app page 200.
+  - `tests/test_docker.py` (4 static checks). 351 tests pass, 3 skipped.
+  - Phase 6 left: the demo video (Deepak). The Hugging Face deploy stays on hold.

@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 BASE_RERANK_MODEL = "BAAI/bge-reranker-base"
 # Phase 3: the LoRA fine-tune (scripts/train_reranker.py) passed the dev-set adoption rule (recall@5 0.833 -> 0.927)
 # and is the default when its files exist. 2026-12-09: retrained (v2) without the pages of eval set 3, which the first
-# version had trained on (rule 5); dev recall@5 0.933. The first version is kept in models/bge-reranker-finsight-v1/. models/ is not in git: without them, the base model is used, and every
+# version had trained on (rule 5); dev recall@5 0.933. The first version is kept in F:\FinSight\models\bge-reranker-finsight-v1\ (backup copy). models/ is not in git: without them, the base model is used, and every
 # result file records which one (rerank_model). FINSIGHT_RERANK_MODEL overrides both (e.g. =BAAI/bge-reranker-base).
 TUNED_RERANK_MODEL = "models/bge-reranker-finsight"
 RERANK_MODEL = os.getenv("FINSIGHT_RERANK_MODEL") or (

@@ -1,0 +1,10 @@
+# Build context for docker/Dockerfile: code only. Data, models and secrets are mounted or passed at run time.
+*
+!pyproject.toml
+!config/
+!sql/
+!finsight/
+!app/
+!docker/requirements.txt
+**/__pycache__
+**/*.pyc

@@ -509,13 +509,13 @@ including the exact table that H001 asks about.
 - **Result:** development recall@5 0.933 (v1 0.927, base 0.833); adopted under the unchanged rule. On held-out
   `questions_new`, scored once for reporting: recall@5 unchanged at 0.94, but recall@1 fell from 0.63 to 0.50.
   Recorded in the README, not hidden.
-- **Consequence:** v1 is retired (kept in `models/bge-reranker-finsight-v1/`). The same day, 4 of 450 sentiment
+- **Consequence:** v1 is retired (kept in `F:\FinSight\models\bge-reranker-finsight-v1\` (backup; removed from C: 2026-12-13)). The same day, 4 of 450 sentiment
   sentences were removed for the same reason and the sentiment model was retrained.
 
 **Addendum 2026-12-12: reranker v3.** The same procedure for eval set 4:
 - 9 of 990 pairs on set-4 pages (±1) were removed, leaving 981.
 - Development recall@5 0.927 (v2 0.933), nDCG@10 equal.
-- Adopted; v2 kept in `models/bge-reranker-finsight-v2/`.
+- Adopted; v2 kept in `F:\FinSight\models\bge-reranker-finsight-v2\` (backup; removed from C: 2026-12-13).
 
 ## ADR-011: The Phase 5 multi-agent system (2026-12-09)
 

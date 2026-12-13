@@ -452,11 +452,11 @@ and the reranker retrained. Measured by the training script's own reranking metr
   difference out of 150.
 - **Held-out `questions_new`** (reporting only): recall@5 0.833 (v2 0.833), recall@1 0.50 (v2 0.44).
 - **Adopted:** it clears the +0.02 rule over the base reranker, and v2 cannot stay in use once set 4 counts. v2 is
-  kept in `models/bge-reranker-finsight-v2/`.
+  kept in `F:\FinSight\models\bge-reranker-finsight-v2\` (backup; removed from C: 2026-12-13).
   It may be noise or a real loss; set 3 will show more.
 - **Abstention threshold:** 0.30 kept. It flags 5/150 right-company development questions and 135/150 wrong-company
   ones. The score is only logged (ADR-011).
-- **v1 is kept** in `models/bge-reranker-finsight-v1/` for reference. The unadopted tuned embedder
+- **v1 is kept** in `F:\FinSight\models\bge-reranker-finsight-v1\` (backup; removed from C: 2026-12-13) for reference. The unadopted tuned embedder
   (`models/bge-small-finsight/`) was trained on the old 1,000 pairs, so do not score set 3 with it.
 
 Sources: `eval/results/2026-12-07_embedder.json`, `2026-12-07_reranker.json`, `2026-12-09_reranker.json`,
@@ -955,6 +955,24 @@ Streamlit app (app/streamlit_app.py)  --HTTP-->  FastAPI (finsight/api/app.py)  
   - Checked live: a Persistent FY2026 question gave one trace with the tree above, and Gemini token counts on
     both generations. Langfuse shows no cost for `gemini-flash-lite-latest`: it has no price for that alias,
     and the free tier costs nothing anyway.
+- **Docker for all services** (`docker/Dockerfile`, `docker-compose.yml`, profile `app`):
+  `docker compose --profile app up -d --build` runs Postgres, the API (port 8000) and the app (port 8501).
+  Plain `docker compose up -d` still starts Postgres alone, as the daily update expects.
+  - **One image, 2.7 GB,** with CPU PyTorch. The CUDA build would be about 6 GB, too much for this laptop's disk.
+    Embeddings and the reranker run on CPU in the container. The LLM still runs on the host GPU through Ollama
+    (`host.docker.internal:11434`).
+  - **Only code is in the image.** `data/`, `models/` and the Hugging Face model cache are mounted at run time, and
+    `.env` is passed by compose. A test checks that `.env`, PDFs, NSE files and models can never enter the build
+    context.
+  - **Pinned to the tested versions:** `scripts/docker_requirements.py` writes `docker/requirements.txt` (130
+    packages) from the `.venv`, and a test fails if `pyproject.toml` gains a dependency the file lacks.
+  - **Checked on real data (2026-12-13):**
+    - 26 companies listed;
+    - a full HCLTech question (annual-report commentary plus FY2026 revenue) answered and verified in 25 s, with
+      the tuned reranker, and replayed identically;
+    - the Infosys dashboard took 36 s the first time and 0.3 s cached;
+    - a cited PDF opens, and `/documents/.env` returns 404;
+    - the app page loads.
 - **Hosted demo** (`deploy/hf_space/`, `scripts/build_demo_space.py`; ADR-014): a Hugging Face Docker Space that
   runs Postgres, the API and the app in one container.
   - **Ships:** figures, prices and governance data for all 26 companies.

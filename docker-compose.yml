@@ -1,3 +1,7 @@
+# Postgres starts on its own:            docker compose up -d
+# The whole stack (Postgres + API + app): docker compose --profile app up -d --build
+#   API  http://localhost:8000   app  http://localhost:8501
+# The LLM runs in Ollama on the host GPU (start Ollama first); Gemini/Groq keys come from .env.
 services:
   postgres:
     image: pgvector/pgvector:pg17
@@ -16,6 +20,53 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+
+  api:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: finsight-app:latest
+    container_name: finsight-api
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      OLLAMA_HOST: http://host.docker.internal:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./data:/app/data                 # PDFs (read), LLM and dashboard caches (write)
+      - ./models:/app/models:ro          # tuned reranker, sentiment model
+      - ${HF_CACHE:-${USERPROFILE:-~}/.cache/huggingface}:/hf   # bge models (no downloads: HF_HUB_OFFLINE=1)
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=5)"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 30s
+
+  app:
+    profiles: ["app"]
+    image: finsight-app:latest
+    container_name: finsight-app
+    restart: unless-stopped
+    environment:
+      FINSIGHT_API_URL: http://api:8000             # server-side calls from the app
+      FINSIGHT_PUBLIC_API_URL: http://localhost:8000  # links the browser opens (PDF pages, note PDFs)
+    command: ["streamlit", "run", "app/streamlit_app.py", "--server.port", "8501", "--server.address", "0.0.0.0",
+              "--server.headless", "true", "--browser.gatherUsageStats", "false"]
+    ports:
+      - "8501:8501"
+    depends_on:
+      api:
+        condition: service_healthy
 
 volumes:
   pgdata:

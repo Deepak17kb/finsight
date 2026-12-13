@@ -109,7 +109,9 @@ To run the app:
 - **Phases 1–5:** done.
 - **Phase 4:** one optional leftover, sizing promoter-group related-party transactions.
 - **Phase 6:**
-  - done: API, Streamlit app, Langfuse tracing, CI, and a Hugging Face Space build checked in local Docker.
+  - done: API, Streamlit app, Langfuse tracing, CI (with an eval-refusal subset), Docker for all services
+    (`docker compose --profile app up -d --build`), and a Hugging Face Space build checked in local Docker.
+  - left: the demo video (Deepak records it).
   - **The Hugging Face deploy is on hold** at Deepak's request: do not ask for `HF_TOKEN` or push.
   - Deepak asked about serving from his laptop GPU through a free tunnel; nothing has been built for that.
 - **Measured results** (the README's "Results at a glance" table):
@@ -154,6 +156,8 @@ To run the app:
   working copy: the scheduled task runs from it, and its `.venv` points at it.
 - `F:\FinSight` is an unused copy at commit `50ed271`, and it goes stale as work continues. Do not edit it. Deepak
   decides whether to delete it.
+- **`F:\FinSight\models\bge-reranker-finsight-v1\` and `-v2\` are now the only copies** of the old rerankers
+  (removed from C: on 2026-12-13 to free space). Deleting the F: copy loses them.
 - If the project is ever moved for real:
   - force the editable reinstall, because a plain reinstall leaves the old path:
     `uv pip install --python .venv\Scripts\python.exe --reinstall --no-deps -e .`
