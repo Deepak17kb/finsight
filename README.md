@@ -1,5 +1,7 @@
 # FinSight
 
+**Live demo:** https://finsight-demo-g4a2.onrender.com (figures and governance only; may take a minute to wake up)
+
 A multi-agent research copilot for Indian IT, AI and fintech companies. Ask a question such as *"How did Infosys's
 margins change over two years, and what did management say?"* and FinSight answers with **cited numbers that code
 has checked**. When it cannot verify a claim, it **abstains and says why**. Everything runs on free and open-source
@@ -1216,9 +1218,12 @@ docker compose up -d                           # Postgres alone, as the nightly 
   from this laptop at http://localhost:8000/. Checked after the rebuild: `/health`, every page, and the HCLTech
   question in the screenshot (SQL, ratio engine and three earnings calls) answered and verified in 39.8 s with the
   reranker on CPU (answer #489).
-- **Hosted demo (built, not published):** `deploy/hf_space/` and `scripts/build_demo_space.py` build a Hugging Face
-  Docker Space with figures, prices and governance only (no documents, raw NSE files, models or audit records;
-  Gemini/Groq instead of the local LLM; 30 questions an hour). Publishing is on hold by the owner's decision.
+- **Public demo (live): https://finsight-demo-g4a2.onrender.com** on Render's free tier (deployed 2026-12-17 from
+  the private repo staged by `scripts/build_demo_space.py --github`; Blueprint `deploy/hf_space/render.yaml`).
+  Figures, prices and governance for all 26 companies; no documents, raw NSE files, models or audit records;
+  Gemini/Groq instead of the local LLM; 30 questions an hour. It sleeps after 15 idle minutes, so the first visit
+  can take about a minute. Checked live: every page 200, `/documents/.env` 404, and an Infosys FY2026 revenue and
+  profit question answered and verified. Hugging Face was the first choice, but Docker Spaces now need a paid plan.
 - **Not built:** serving the laptop's GPU stack through a public tunnel.
 
 ## Setup (Windows)
