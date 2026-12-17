@@ -121,7 +121,7 @@ export const icon = (name, size = 18, extra = "") =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" ${extra}>${P[name] || ""}</svg>`;
 
 // ------------------------------------------------------------------------------------------------ motion --
-export function countUp(el, to, { dur = 1300, fmt = (v) => indian(v), delay = 0 } = {}) {
+export function countUp(el, to, { dur = 700, fmt = (v) => indian(v), delay = 0 } = {}) {
   if (to === null || to === undefined || Number.isNaN(to)) { el.textContent = "n/a"; return; }
   if (REDUCED) { el.textContent = fmt(to); return; }
   const start = performance.now() + delay;

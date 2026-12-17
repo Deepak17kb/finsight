@@ -1,15 +1,15 @@
 // How it works: an animated architecture diagram and the rules FinSight follows. Live numbers come from the API.
 import { $, api, esc, icon, animateCounters } from "../lib.js";
 
-const NODE = (x, y, w, title, sub) => `<g class="node"><rect x="${x}" y="${y}" width="${w}" height="56" rx="14"/>
+const NODE = (x, y, w, title, sub) => `<g class="node"><rect x="${x}" y="${y}" width="${w}" height="56" rx="8"/>
   <text x="${x + 16}" y="${y + 24}">${esc(title)}</text><text class="sub" x="${x + 16}" y="${y + 42}">${esc(sub)}</text></g>`;
 
 export async function render(page) {
   page.innerHTML = `
-    <span class="eyebrow">${icon("about", 14)} How it works</span>
-    <h1 class="title">Agents that <span class="grad-text">show their work</span></h1>
-    <p class="lede">FinSight splits a question across specialist agents, checks every figure in code, and stores everything it did,
-      so any answer can be replayed and audited.</p>
+    <span class="eyebrow">Assurance</span>
+    <h1 class="title">Methodology</h1>
+    <p class="lede">A question is split across specialist agents. Every figure is checked in code before the answer is
+      released, and each run is stored so that any answer can be replayed and audited.</p>
     <div class="card arch" style="margin-top:26px"><svg viewBox="0 0 1000 330" role="img" aria-label="FinSight architecture">
       <path class="edge" d="M190,165 C240,165 240,60 290,60"/><path class="edge" d="M190,165 L290,165"/><path class="edge" d="M190,165 C240,165 240,270 290,270"/>
       <path class="edge" d="M500,60 C550,60 550,165 600,165"/><path class="edge" d="M500,165 L600,165"/><path class="edge" d="M500,270 C550,270 550,165 600,165"/>
@@ -23,7 +23,7 @@ export async function render(page) {
       <text x="790" y="88" style="fill:var(--warn);font:600 11px var(--font)">rejected drafts go back</text>
     </svg></div>
     <div class="grid g4 stagger" style="margin-top:16px" id="live"></div>
-    <h2 class="section">${icon("shield", 20)} The rules FinSight keeps</h2>
+    <h2 class="section">${icon("shield", 16)} Rules enforced in code</h2>
     <div class="grid g2 stagger">
       ${[["Numbers come from tools", "Every figure in an answer must appear in a SQL result, a cited page or an engine output. The Verifier rejects anything else."],
          ["Point in time", "Facts carry the date they became public, so an answer can be given as known on any past date, with no look-ahead."],

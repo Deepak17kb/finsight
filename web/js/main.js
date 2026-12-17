@@ -2,15 +2,21 @@
 import { $, $$, api, esc, h, icon, state, transition, closeDrawer, toast, REDUCED, SEG } from "./lib.js";
 
 const ROUTES = [
-  { id: "ask", label: "Ask", icon: "ask", load: () => import("./pages/ask.js") },
-  { id: "companies", label: "Companies", icon: "companies", load: () => import("./pages/companies.js") },
-  { id: "screener", label: "Screener", icon: "screener", load: () => import("./pages/screener.js") },
-  { id: "trust", label: "Data trust", icon: "trust", load: () => import("./pages/trust.js") },
-  { id: "redteam", label: "Red team", icon: "redteam", load: () => import("./pages/redteam.js") },
-  { id: "about", label: "How it works", icon: "about", load: () => import("./pages/about.js") },
+  { id: "ask", label: "Ask", group: "Research", icon: "ask", load: () => import("./pages/ask.js") },
+  { id: "companies", label: "Companies", group: "Research", icon: "companies", load: () => import("./pages/companies.js") },
+  { id: "screener", label: "Screener", group: "Research", icon: "screener", load: () => import("./pages/screener.js") },
+  { id: "trust", label: "Data quality", group: "Assurance", icon: "trust", load: () => import("./pages/trust.js") },
+  { id: "redteam", label: "Red-team tests", group: "Assurance", icon: "redteam", load: () => import("./pages/redteam.js") },
+  { id: "about", label: "Methodology", group: "Assurance", icon: "about", load: () => import("./pages/about.js") },
 ];
 const COMPANY = { load: () => import("./pages/company.js") };
 const TIME_AWARE = new Set(["ask", "companies", "company", "screener"]);
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+function longDate(iso) {
+  const [y, m, d] = String(iso).split("-").map(Number);
+  return y && m && d ? `${d} ${MONTHS[m - 1]} ${y}` : String(iso);
+}
 
 let current = null;
 let renderToken = 0;
@@ -49,7 +55,11 @@ function crumbs(route) {
   if (route.id === "company") {
     const co = state.companies.find((x) => x.symbol === route.arg);
     c.innerHTML = `<a href="#/companies">Companies</a> ${icon("arrow", 14)} <b>${esc(co?.name || route.arg)}</b>`;
-  } else c.innerHTML = `<b>${esc(r?.label || "")}</b>`;
+    document.title = `${co?.name || route.arg} · FinSight`;
+  } else {
+    c.innerHTML = `<span>${esc(r?.group || "")}</span> ${icon("arrow", 14)} <b>${esc(r?.label || "")}</b>`;
+    document.title = `${r?.label || "Ask"} · FinSight`;
+  }
   $("#timemachine").style.visibility = TIME_AWARE.has(route.id) ? "visible" : "hidden";
 }
 
@@ -61,14 +71,9 @@ function toggleTheme(e) {
   const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
   const apply = () => { document.documentElement.dataset.theme = next; localStorage.setItem("finsight-theme", next); setThemeIcon(); };
   if (!document.startViewTransition || REDUCED || document.visibilityState !== "visible") { apply(); return; }
-  const x = e?.clientX ?? innerWidth - 40, y = e?.clientY ?? 30;
-  const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-  document.documentElement.classList.add("vt-theme");          // one snapshot of the whole page, revealed in a circle
+  document.documentElement.classList.add("vt-theme");          // one snapshot of the whole page, cross-faded
   const vt = document.startViewTransition(apply);
-  vt.finished.finally(() => document.documentElement.classList.remove("vt-theme"));
-  vt.ready.then(() => document.documentElement.animate(
-    { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
-    { duration: 650, easing: "cubic-bezier(.22,1,.36,1)", pseudoElement: "::view-transition-new(root)" })).catch(() => {});
+  vt.finished.finally(() => document.documentElement.classList.remove("vt-theme")).catch(() => {});
 }
 
 // -------------------------------------------------------------------------------------------- time machine --
@@ -81,10 +86,10 @@ function setAsOf(v, announce = true) {
   const b = $("#tm-banner");
   b.classList.toggle("on", on);
   b.firstElementChild.innerHTML = on
-    ? `${icon("clock", 17)} <span><b>Time machine on.</b> FinSight sees only what had been filed by <b>${esc(state.asOf)}</b>: later results, restatements and documents are invisible to every agent.</span>`
+    ? `${icon("clock", 17)} <span><b>Point-in-time view: ${esc(longDate(state.asOf))}.</b> Only data published by this date is used. Later results, restatements and documents are excluded.</span>`
     : "";
   if (announce) {
-    toast(on ? `Time machine set to ${esc(state.asOf)}` : "Back to today's data", on ? "warn" : "good", 2600);
+    toast(on ? `Showing data as of ${esc(longDate(state.asOf))}` : "Showing current data", on ? "warn" : "good", 2600);
     if (TIME_AWARE.has(parse().id)) render();
   }
 }
@@ -107,7 +112,7 @@ function fillPalette(q) {
     go: () => (location.hash = `#/company/${c.symbol}`),
   }));
   const extra = [{ icon: document.documentElement.dataset.theme === "light" ? "moon" : "sun", label: "Switch theme", hint: "Action", go: () => toggleTheme() }];
-  if (state.asOf) extra.push({ icon: "clock", label: "Time machine: back to today", hint: "Action", go: () => setAsOf("") });
+  if (state.asOf) extra.push({ icon: "clock", label: "Return to current data", hint: "Action", go: () => setAsOf("") });
   let items = [...pages, ...cos, ...extra].filter((it) => !ql || `${it.label} ${it.hint}`.toLowerCase().includes(ql));
   if (ql.length > 3) items.unshift({ icon: "ask", label: `Ask: “${q.trim()}”`, hint: "Enter", go: () => askFromAnywhere(q.trim()) });
   palItems = items.slice(0, 40);
@@ -137,8 +142,11 @@ window.finsightAsk = askFromAnywhere;
 
 // -------------------------------------------------------------------------------------------------- boot --
 async function boot() {
-  $("#nav").innerHTML = ROUTES.map((r) =>
-    `<a class="nav-item" href="#/${r.id}" data-id="${r.id}">${icon(r.icon, 19)}<span>${esc(r.label)}</span></a>`).join("");
+  let group = "";
+  $("#nav").innerHTML = ROUTES.map((r) => {
+    const head = r.group !== group ? `<div class="nav-group">${esc((group = r.group))}</div>` : "";
+    return `${head}<a class="nav-item" href="#/${r.id}" data-id="${r.id}">${icon(r.icon, 17)}<span>${esc(r.label)}</span></a>`;
+  }).join("");
   setThemeIcon();
   $("#theme").addEventListener("click", toggleTheme);
   $("#asof").max = new Date().toISOString().slice(0, 10);
@@ -174,10 +182,14 @@ async function boot() {
     const [health, cos] = await Promise.all([api("/health"), api("/companies")]);
     state.companies = cos;
     state.demo = Boolean(health.demo);
-    $("#api-status").textContent = `Live · ${health.companies} companies${health.demo ? " · demo" : ""}`;
+    $("#api-status").textContent = `Connected · ${health.companies} companies${health.demo ? " · demo" : ""}`;
+    const fresh = [];
+    if (health.prices_through) fresh.push(`Prices to ${longDate(health.prices_through)}`);
+    if (health.latest_filing) fresh.push(`Latest filing ${longDate(health.latest_filing)}`);
+    $("#api-fresh").innerHTML = fresh.map(esc).join("<br>");
   } catch {
     $("#api-dot").classList.add("off");
-    $("#api-status").textContent = "API not reachable";
+    $("#api-status").textContent = "Server not reachable";
   }
   render();
 }

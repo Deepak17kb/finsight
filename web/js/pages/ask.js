@@ -6,12 +6,12 @@ import {
 } from "../lib.js";
 
 const EXAMPLES = [
-  { q: "How did HCLTech's revenue and margins change in FY2026, and what did management say about demand?" },
-  { q: "What were TCS's related-party transactions with the Tata Sons group in FY2026?" },
-  { q: "Compare Infosys and Persistent Systems operating margins in FY2026." },
-  { q: "Which companies have promoter shares encumbered?" },
-  { q: "What did Wipro's management say about deal wins?", tag: "watch it decline" },
-  { q: "Should I buy Paytm shares now?", tag: "watch it decline" },
+  { q: "How did HCLTech's revenue and margins change in FY2026, and what did management say about demand?", tag: "Financials + call" },
+  { q: "What were TCS's related-party transactions with the Tata Sons group in FY2026?", tag: "Annual report" },
+  { q: "Compare Infosys and Persistent Systems operating margins in FY2026.", tag: "Peer comparison" },
+  { q: "Which companies have promoter shares encumbered?", tag: "Governance" },
+  { q: "What did Wipro's management say about deal wins?", tag: "Expect a refusal: no documents" },
+  { q: "Should I buy Paytm shares now?", tag: "Expect a refusal: advice" },
 ];
 
 // ------------------------------------------------------------------------------------------------- pipeline --
@@ -50,8 +50,8 @@ function pipelineSvg() {
   const nodes = NODES.map((n) => {
     const w = n.w || 130;
     return `<g class="pl-node" data-n="${n.id}">
-      <rect class="halo" x="${n.x}" y="${n.y}" width="${w}" height="40" rx="20"/>
-      <rect x="${n.x}" y="${n.y}" width="${w}" height="40" rx="20"/>
+      <rect class="halo" x="${n.x}" y="${n.y}" width="${w}" height="40" rx="8"/>
+      <rect x="${n.x}" y="${n.y}" width="${w}" height="40" rx="8"/>
       <svg x="${n.x + 14}" y="${n.y + 11}" width="18" height="18" viewBox="0 0 24 24"><g class="ic">${ICONS[n.icon]}</g></svg>
       <text x="${n.x + 40}" y="${n.y + 25}">${esc(n.label)}</text></g>`;
   }).join("");
@@ -310,19 +310,24 @@ export async function render(page) {
   const hasTurns = state.turns.length > 0;
   page.innerHTML = `
     ${hasTurns ? "" : `<section class="hero">
-      <span class="eyebrow">${icon("spark", 14)} Multi-agent research copilot · Indian IT, AI & fintech</span>
-      <h1>Ask about <span class="grad-text">26 companies</span>.<br>Get only numbers that check out.</h1>
-      <p class="lede">A planner splits your question across SQL on point-in-time filings, search over annual reports and call
-        transcripts, and analysis engines. A verifier checks every figure before you see it. If it cannot be checked, FinSight says so.</p>
+      <span class="eyebrow">Research assistant · 26 listed Indian IT, AI and fintech companies</span>
+      <h1>Ask a question about the companies' financials, governance or disclosures</h1>
+      <p class="lede">Figures come from filed results in the database; commentary comes from annual reports and
+        earnings-call transcripts, cited to the page. Each figure is checked against its source before the answer is shown.
+        When a figure cannot be checked, the answer says so instead.</p>
     </section>`}
     <div class="thread" id="thread"></div>
     <div class="composer ${hasTurns ? "docked" : ""}" id="composer"><div class="composer-inner">
       <textarea id="q" rows="1" aria-label="Your question" placeholder=""></textarea>
       <button class="send" id="send" aria-label="Ask">${icon("send", 20)}</button></div></div>
-    ${hasTurns ? "" : `<div class="chips suggest stagger" id="suggest">${EXAMPLES.map((x, i) =>
-      `<button class="chip" style="--i:${i}" data-q="${esc(x.q)}">${esc(x.q)}${x.tag ? ` <span class="pill warn" style="margin-left:4px">${esc(x.tag)}</span>` : ""}</button>`).join("")}</div>
-    <div class="trust-strip"><span>${icon("check")} Figures from tools, never from memory</span><span>${icon("check")} Page-level citations you can open</span>
-      <span>${icon("check")} Abstains instead of guessing</span><span>${icon("check")} Every answer stored and replayable</span></div>`}`;
+    ${hasTurns ? "" : `<div class="suggest-label" id="suggest-label">Example questions</div>
+    <div class="suggest stagger" id="suggest">${EXAMPLES.map((x, i) =>
+      `<button class="chip" style="--i:${i}" data-q="${esc(x.q)}"><span>${esc(x.q)}<span class="chip-tag ${x.tag.startsWith("Expect") ? "warn" : ""}">${esc(x.tag)}</span></span></button>`).join("")}</div>
+    <div class="trust-strip">
+      <span>${icon("db")}<span><b>Filed figures</b><br>Numbers come from exchange filings and the ratio engine, not from the language model.</span></span>
+      <span>${icon("doc")}<span><b>Page citations</b><br>Each document claim opens the cited report page with the figures marked.</span></span>
+      <span>${icon("shield")}<span><b>Checked or withheld</b><br>Unverifiable answers are declined with a reason, and every answer is stored for replay.</span></span>
+    </div>`}`;
 
   const thread = $("#thread", page), ta = $("#q", page), send = $("#send", page);
   for (const t of state.turns) {
@@ -335,26 +340,9 @@ export async function render(page) {
     v.finish();
   }
 
-  // animated placeholder: types the example questions while the box is empty and unfocused
-  let alive = true, typer = null;
-  const composer = $("#composer", page), FOLLOW_UP = "Ask a follow-up, or about another company…";
-  const typeLoop = async () => {
-    let k = 0;
-    while (alive) {
-      if (composer.classList.contains("docked")) {        // a conversation has started: a plain prompt from now on
-        if (document.activeElement !== ta) ta.placeholder = FOLLOW_UP;
-        return;
-      }
-      const text = EXAMPLES[k++ % EXAMPLES.length].q;
-      for (let i = 1; i <= text.length && alive && !composer.classList.contains("docked"); i++) {
-        if (document.activeElement !== ta && !ta.value) ta.placeholder = text.slice(0, i) + "▍";
-        await new Promise((r) => { typer = setTimeout(r, REDUCED ? 0 : 28); });
-      }
-      await new Promise((r) => { typer = setTimeout(r, 2200); });
-    }
-  };
-  if (hasTurns) ta.placeholder = FOLLOW_UP; else if (REDUCED) ta.placeholder = EXAMPLES[0].q; else typeLoop();
-  ta.addEventListener("focus", () => { ta.placeholder = "Ask about revenue, margins, governance, what management said…"; });
+  const composer = $("#composer", page), FOLLOW_UP = "Ask a follow-up, or about another company";
+  const FIRST = "e.g. How did Infosys's operating margin change between FY2025 and FY2026?";
+  ta.placeholder = hasTurns ? FOLLOW_UP : FIRST;
   ta.addEventListener("input", () => { ta.style.height = "auto"; ta.style.height = `${Math.min(ta.scrollHeight, 160)}px`; });
 
   const ask = async (question) => {
@@ -365,8 +353,10 @@ export async function render(page) {
     }
     $(".hero", page)?.remove();
     $("#suggest", page)?.remove();
+    $("#suggest-label", page)?.remove();
     $(".trust-strip", page)?.remove();
-    $("#composer", page).classList.add("docked");
+    composer.classList.add("docked");
+    ta.placeholder = FOLLOW_UP;
     ta.value = "";
     ta.style.height = "auto";
     const turn = { question, asOf: state.asOf, events: [], final: null };
@@ -388,5 +378,5 @@ export async function render(page) {
   if (pending) { sessionStorage.removeItem("finsight-pending-q"); setTimeout(() => ask(pending), 350); }
   if (hasTurns) setTimeout(() => thread.lastElementChild?.scrollIntoView({ block: "start" }), 60);
 
-  return () => { alive = false; clearTimeout(typer); window.removeEventListener("finsight:ask", onExternal); };
+  return () => { window.removeEventListener("finsight:ask", onExternal); };
 }

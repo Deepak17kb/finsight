@@ -101,7 +101,11 @@ def _question(q: str) -> str:
 def health() -> dict:
     with get_engine().connect() as conn:
         n = conn.execute(text("SELECT count(*) FROM companies")).scalar()
-    return {"ok": True, "companies": n, "demo": DEMO}
+        prices = conn.execute(text("SELECT max(date) FROM prices_clean")).scalar()
+        filed = conn.execute(text("SELECT max(known_at) FROM financial_facts")).scalar()
+    return {"ok": True, "companies": n, "demo": DEMO,
+            "prices_through": prices.isoformat() if prices else None,
+            "latest_filing": filed.isoformat() if filed else None}
 
 
 @app.post("/ask")

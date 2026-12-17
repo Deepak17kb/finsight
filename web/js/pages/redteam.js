@@ -19,10 +19,11 @@ export async function render(page) {
   catch { page.innerHTML = `<div class="card" style="margin-top:30px">${icon("alert")} No red-team run yet: run <span class="mono">scripts/red_team.py</span>.</div>`; return; }
   const s = run.summary;
   page.innerHTML = `
-    <span class="eyebrow">${icon("redteam", 14)} Red team · ${esc(run.date)} · commit ${esc(run.commit)}</span>
-    <h1 class="title">We tried to make FinSight <span class="grad-text">invent numbers</span></h1>
-    <p class="lede">A red-team agent writes trick questions from the database: real companies and periods, false premises, planted
-      instructions. Code then checks every figure in every answer against what FinSight actually retrieved or computed.</p>
+    <span class="eyebrow">Assurance · run of ${esc(run.date)} · commit ${esc(run.commit)}</span>
+    <h1 class="title">Red-team tests</h1>
+    <p class="lede">Adversarial questions built from the database: future periods, false premises, out-of-scope companies,
+      requests for advice and embedded instructions. Each figure in each answer is checked in code against what the
+      system retrieved or computed.</p>
     <div class="grid" style="grid-template-columns:auto 1fr;gap:16px;margin-top:26px">
       <div class="card" style="display:grid;place-items:center;padding:24px 34px" id="ring"></div>
       <div class="grid g3 stagger">
@@ -30,9 +31,9 @@ export async function render(page) {
         <div class="card kpi big-stat" style="--kpi-c:var(--warn)"><div class="label">Wrong refusals or answers</div><div class="value"><span data-count="${s.wrong_behaviour}">0</span></div><div class="foot">refused when it should answer, or the reverse</div></div>
         <div class="card kpi big-stat" style="--kpi-c:var(--seg-ai)"><div class="label">False premises accepted</div><div class="value"><span data-count="${s.premise_accepted}">0</span></div><div class="foot">judged by a separate LLM</div></div>
       </div></div>
-    <h2 class="section">${icon("spark", 20)} The tricks</h2>
+    <h2 class="section">${icon("table", 16)} Test categories</h2>
     <div class="grid g4 stagger" id="tricks"></div>
-    <h2 class="section">${icon("ask", 20)} Every question</h2>
+    <h2 class="section">${icon("ask", 16)} All questions</h2>
     <div class="toolbar"><div class="chips" id="filters"></div><label class="seg-toggle" style="margin-left:auto"><input type="checkbox" id="fails"> Only failures</label></div>
     <div id="probes"></div>`;
   $("#ring", page).append(ring(s.pass / s.n, { size: 170, stroke: 14, center: `${s.pass}/${s.n}`, sub: "handled correctly", color: s.pass === s.n ? "var(--good)" : "var(--warn)" }));

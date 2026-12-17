@@ -3,10 +3,11 @@ import { $, $$, api, asOfParam, esc, h, icon, state, SEG, segmented, spotlight, 
 
 export async function render(page) {
   page.innerHTML = `
-    <span class="eyebrow">${icon("companies", 14)} Universe</span>
-    <h1 class="title">26 companies, <span class="grad-text">three segments</span></h1>
-    <p class="lede">Figures, prices and governance for all 26. Annual reports and call transcripts for the five marked
-      <span class="pill info">${icon("doc", 12)} documents</span>, so only they get management commentary.</p>
+    <span class="eyebrow">Coverage universe</span>
+    <h1 class="title">Companies</h1>
+    <p class="lede">26 listed companies in IT services, AI and engineering, and fintech. Financials, prices and governance
+      data cover all 26. Annual reports and earnings-call transcripts cover the five marked
+      <span class="pill info">${icon("doc", 12)} documents</span>; management commentary is available only for those.</p>
     <div class="toolbar">
       <div class="segmented" id="seg"><button class="active" data-v="">All</button>${Object.keys(SEG).map((s) =>
         `<button data-v="${esc(s)}"><i class="seg-dot" style="background:${SEG[s]};margin-right:6px"></i>${esc(s)}</button>`).join("")}</div>

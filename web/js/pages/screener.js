@@ -7,17 +7,17 @@ const ROW = 32;
 
 export async function render(page) {
   page.innerHTML = `
-    <span class="eyebrow">${icon("screener", 14)} Peer screener</span>
-    <h1 class="title">Rank all 26 on <span class="grad-text">one measure</span></h1>
-    <p class="lede">Computed by the ratio engine from checked filings, as known on the time-machine date. Change the measure
-      and watch the companies re-rank.</p>
+    <span class="eyebrow">Peer analysis</span>
+    <h1 class="title">Screener</h1>
+    <p class="lede">Ranks the universe on one measure for one period. Ratios are computed from filed results, using only data
+      published by the selected as-of date.</p>
     <div class="toolbar"><div class="segmented" id="metric"></div><select class="select" id="period" aria-label="Period"></select></div>
     <div class="grid g3 stagger" id="tiles"></div>
     <div class="card" style="margin-top:16px">
       <div class="card-title"><span class="grow" id="race-title"></span><span id="segs" style="display:flex;gap:6px;flex-wrap:wrap"></span></div>
       <div class="race" id="race"></div>
     </div>
-    <div class="card" style="margin-top:16px"><div class="card-title"><span class="grow">${icon("spark", 15)} Growth vs margin <span class="faint" id="sc-period"></span></span></div>
+    <div class="card" style="margin-top:16px"><div class="card-title"><span class="grow">${icon("chart", 15)} Growth vs margin <span class="faint" id="sc-period"></span></span></div>
       <p class="faint" style="margin:-4px 0 8px;font-size:12.5px">Across: revenue growth on a year earlier. Up: operating margin. Size: revenue. Dashed lines are the medians,
         so the top right grows faster and earns more than the typical company here.</p><div id="scatter"></div></div>
     <div class="card" style="margin-top:16px"><div class="card-title">${icon("table", 15)} Every company</div><div id="table"></div>

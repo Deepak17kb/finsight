@@ -93,7 +93,7 @@ export async function render(page, symbol) {
       tipExtra: `<div class="row"><span>published</span><b>${esc(r.published)}</b></div><div class="row"><span>t-stat</span><b>${esc(r.t === null ? "n/a" : r.t.toFixed(2))}</b></div>` }));
     if (rows.length) {
       const b = divergingBars({ rows, width: fullWidth($("#reactions", page)), fmtV:(v) => `${v > 0 ? "+" : ""}${v.toFixed(1)}%` });
-      const card = chartCard({ title: `${icon("spark", 15)} How the share price reacted to each results day (abnormal return vs NIFTY IT)`,
+      const card = chartCard({ title: `${icon("chart", 15)} How the share price reacted to each results day (abnormal return vs NIFTY IT)`,
         svg: b.svg, table: tableHtml(["Results", "Published", "Day -1..+1", "t-stat", "Day +2..+10"], rr.map((r) => [r.results, r.published, pct(r.car_m1_p1), r.t === null ? "n/a" : r.t.toFixed(2), pct(r.car_p2_p10)])),
         note: "Market model against NIFTY IT; blue = above the market, orange = below." });
       card.style.marginTop = "16px";
@@ -183,7 +183,7 @@ function call(el, d) {
         <b style="flex:1">${esc(g.metric.replace(/_/g, " "))} FY${esc(g.target_fy)}</b><span class="num">${esc(g.before ?? "–")} → <b>${esc(g.now)}</b></span>
         <span class="pill ${g.change === "unchanged" ? "" : g.change === "raised" ? "good" : "warn"}">${esc(g.change)}</span></div>`).join("") || '<div class="muted">No guidance statements.</div>'}
     </div>
-    <div><div class="card-title">${icon("spark", 15)} New this call</div>${quotes(lc.new_topics, "new topic")}
+    <div><div class="card-title">${icon("plan", 15)} New this call</div>${quotes(lc.new_topics, "new topic")}
       <div class="card-title" style="margin-top:16px">${icon("x", 15)} Dropped since last call</div>${quotes(lc.dropped_topics, "dropped")}</div></div>`;
 }
 
@@ -201,7 +201,7 @@ function report(el, d) {
         ${v.jaccard !== undefined ? `<div class="bar-mini"><i style="width:${(v.jaccard * 100).toFixed(1)}%"></i></div><span class="num muted">${pct(v.jaccard * 100)} overlap · ${esc(v.new_or_rewritten)} rewritten</span>`
           : `<span class="faint" style="grid-column:span 2">${esc(v.coverage)}</span>`}</div>`).join("")}
     </div>
-    <h2 class="section">${icon("spark", 18)} Most changed passages</h2>
+    <h2 class="section">${icon("doc", 16)} Most changed passages</h2>
     ${(r.most_changed || []).map((x) => `<div class="flag"><div class="sev medium">${icon("doc", 16)}</div><div style="min-width:0"><div class="faint" style="font-size:12px">p.${esc(x.page)} · ${esc(x.section || "")} · closest old passage ${esc(pct(x.best_match_similarity * 100))} similar</div>
       <div class="quote" style="font-style:normal">${esc(x.text)}</div><button class="btn" style="padding:4px 9px;font-size:12px" data-path="${esc(r.documents?.[String(r.to).replace("FY", "")] || "")}" data-p="${esc(x.page)}">${icon("doc", 13)} Open p.${esc(x.page)}</button></div></div>`).join("")}`;
   animateCounters(el);

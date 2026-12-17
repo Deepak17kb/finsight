@@ -711,3 +711,10 @@ For each phase: short plan → implement → `pytest` → run on real data → u
   Data trust, Red team, How it works; time machine, command palette, dark/light themes, view transitions, reduced
   motion. Checked live in Chrome: TCS related-party question verified (answer #453), drawer showed p.233 with the
   figures highlighted. `tests/test_web_ui.py` (5); Docker image ships `web/`. Streamlit app kept.
+- 2026-12-17: **web UI restyled as a professional research tool** (Deepak: "make it professional"). One blue accent,
+  flat surfaces, thin borders, smaller radii, no glows/aurora/gradient text, short motion; plain page titles (Ask,
+  Companies, Screener, Data quality, Red-team tests, Methodology) in two nav groups; "As of" date control; status line
+  with the latest price and filing dates (`/health` now returns `prices_through`, `latest_filing`); footer with data
+  sources and "not investment advice"; per-page browser titles; Data quality cards fold technical notes away. Checked in
+  Chrome (dark + light; TCS related-party question answered and verified, #488). 404 tests pass, 3 skipped. Open:
+  Wipro operating-margin definition mismatch (Quant SQL vs ratio engine), reported 2026-12-14, not fixed.
