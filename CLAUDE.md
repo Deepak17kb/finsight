@@ -722,3 +722,8 @@ For each phase: short plan → implement → `pytest` → run on real data → u
   (`docker compose --profile app up -d --build`): API + web UI on :8000, Streamlit on :8501; HCLTech question verified in
   39.8 s on the CPU reranker (#489). README: screenshots (`docs/images/`), "Run it with Docker", "Deployment" (local only;
   the Hugging Face Space stays unpublished per Deepak's hold), layout, test count. Data quality KPI row made compact.
+- 2026-12-17 (later): **public demo live on Render free tier: https://finsight-demo-g4a2.onrender.com** (Deepak chose
+  Render after Hugging Face returned 402: Docker Spaces need PRO). Service `srv-dchvar1ksfps73ak8uc0`, Blueprint from
+  the private repo `Deepak17kb/finsight-demo` (re-stage and push with `scripts/build_demo_space.py --github
+  Deepak17kb/finsight-demo`). Deepak pasted the Gemini/Groq keys into Render himself. Checked live: pages 200,
+  `/documents/.env` 404, Infosys FY2026 question answered. Free tier sleeps after 15 idle minutes.
