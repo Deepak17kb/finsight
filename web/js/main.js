@@ -1,5 +1,6 @@
 // App shell: hash router with view transitions, navigation, theme, time machine, command palette, API status.
 import { $, $$, api, esc, h, icon, state, transition, closeDrawer, toast, REDUCED, SEG } from "./lib.js";
+import { initFx } from "./fx.js";
 
 const ROUTES = [
   { id: "ask", label: "Ask", group: "Research", icon: "ask", load: () => import("./pages/ask.js") },
@@ -71,7 +72,9 @@ function toggleTheme(e) {
   const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
   const apply = () => { document.documentElement.dataset.theme = next; localStorage.setItem("finsight-theme", next); setThemeIcon(); };
   if (!document.startViewTransition || REDUCED || document.visibilityState !== "visible") { apply(); return; }
-  document.documentElement.classList.add("vt-theme");          // one snapshot of the whole page, cross-faded
+  const r = e?.currentTarget?.getBoundingClientRect?.();       // the new theme spreads out from the toggle
+  if (r) { document.documentElement.style.setProperty("--tx", `${r.left + r.width / 2}px`); document.documentElement.style.setProperty("--ty", `${r.top + r.height / 2}px`); }
+  document.documentElement.classList.add("vt-theme");          // one snapshot of the whole page
   const vt = document.startViewTransition(apply);
   vt.finished.finally(() => document.documentElement.classList.remove("vt-theme")).catch(() => {});
 }
@@ -147,6 +150,7 @@ async function boot() {
     const head = r.group !== group ? `<div class="nav-group">${esc((group = r.group))}</div>` : "";
     return `${head}<a class="nav-item" href="#/${r.id}" data-id="${r.id}">${icon(r.icon, 17)}<span>${esc(r.label)}</span></a>`;
   }).join("");
+  initFx();
   setThemeIcon();
   $("#theme").addEventListener("click", toggleTheme);
   $("#asof").max = new Date().toISOString().slice(0, 10);
