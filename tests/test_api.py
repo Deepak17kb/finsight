@@ -190,4 +190,5 @@ def test_market_pulse_is_point_in_time(client, conn):
     z2 = next(c for c in client.get("/market", params={"as_of": "2026-02-03"}).json()["companies"] if c["symbol"] == "ZZQ")
     assert z2["last"] == 120 and z2["chg"]["1D"] == round((60 / 99 - 1) * 100, 2)   # adjusted close drives the move
     assert m["index"]["symbol"] == "NIFTY_IT" and m["index"]["chg"]["1D"] is None
+    assert m["index"]["history"] == [["2026-02-02", 30000.0]]          # dated, and nothing after as_of
     assert client.get("/market/results", params={"as_of": "2026-02-02"}).status_code == 200

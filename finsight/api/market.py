@@ -56,6 +56,9 @@ def pulse(conn: Connection, as_of: date) -> dict:
         if m:
             out.append({"symbol": sym, "name": name, "segment": seg, **m})
     idx = summarise(INDEX)
+    if idx:                                              # one year of dated adjusted closes, for the overview chart
+        cut = series[INDEX][-1].date - timedelta(days=365)
+        idx["history"] = [[p.date.isoformat(), round(p.adj, 2)] for p in series[INDEX] if p.date >= cut]
     through = max((c["date"] for c in out), default=None)
     return {"as_of": as_of.isoformat(), "through": through,
             "index": {"symbol": INDEX, "name": "NIFTY IT", **idx} if idx else None,

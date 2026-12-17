@@ -1030,14 +1030,21 @@ Web UI (web/, served at /ui/)      --HTTP-->  FastAPI (finsight/api/app.py)  -->
 
 ## The web UI (`web/`, served at http://localhost:8000/)
 
-The main front end since 2026-12-14. Since 2026-12-17 it uses the "Graphite & Lime" theme (`web/css/theme.css`):
-near-black graphite with a lime accent, a warm paper light mode, pill-shaped controls, and a display / text / mono
-type system. A motion layer (`web/css/fx.css`, `web/js/fx.js`) adds an ambient backdrop, a sliding navigation
-highlight, card spotlight and tilt, scroll reveal, decoding page titles and a circular theme switch, all switched
-off under reduced motion. The API serves it, so one process is enough. It is a
-single page in plain HTML, CSS and JavaScript modules: no build step, no new Python or npm package, and no request
-leaves the machine (no CDN, no web fonts; a test checks this). The Streamlit app still works and shows the same data.
+The main front end since 2026-12-14. Since 2026-12-18 it has a new layout and theme, "Ink & Iris"
+(`web/css/theme.css`): a floating top navigation bar instead of a sidebar, so pages use the full width; near-black ink
+with an iris-to-cyan accent and a warm paper light mode; Source Serif 4 headlines with Source Sans 3 text and Source
+Code Pro labels (Adobe's open-source fonts, SIL OFL 1.1, self-hosted in `web/fonts/` and copied from the Streamlit
+package already installed, so nothing was downloaded). A motion layer (`web/css/fx.css`, `web/js/fx.js`) adds an
+ambient backdrop, a sliding navigation highlight, card spotlight and tilt, scroll reveal and a circular theme switch,
+all switched off under reduced motion. The API serves it, so one process is enough. It is a single page in plain
+HTML, CSS and JavaScript modules: no build step, no new Python or npm package, and no request leaves the machine
+(no CDN; a test checks this). The Streamlit app still works and shows the same data.
 
+- **Overview (home page).** A question box with example questions; NIFTY IT over the last month or year with a
+  crosshair tooltip (`GET /market` now returns a dated one-year index series); the system's own record (companies
+  covered, XBRL and PDF figures that agree, open data-quality flags, invented figures in the red-team tests, all read
+  from `/trust` and `/redteam/latest`); the top movers, breadth by segment with each segment's best and worst
+  performer over 1D / 1W / 1M / 1Y; the latest results filed; and the five steps of an answer.
 - **Ask.** Each question streams through a diagram of the agents (`GET /ask/stream`): the planner's route lights
   up, each tool call shows its time, a rejected draft loops back to the writer, and the verdict ends the run. Every
   checked figure in the answer is highlighted. Each citation chip (`R2`, `M1`, `Q1`) opens a side drawer with the
@@ -1050,7 +1057,7 @@ leaves the machine (no CDN, no web fonts; a test checks this). The Streamlit app
 - **Live market layer** (`web/js/market.js`, `GET /market`, `GET /market/results`). A ticker tape under the top
   bar with every company's last close and 1-day move, plus NIFTY IT and the day's advancers and decliners. A market
   map on the Companies page shows 1D / 1W / 1M / 1Y moves per segment. Company cards and pages carry a 60-day
-  sparkline. A "Latest results filed" feed on the Ask page shows quarterly revenue and its year-on-year change. All
+  sparkline. A "Latest results filed" feed on the Overview and Ask pages shows quarterly revenue and its year-on-year change. All
   of it comes from the database as known on the "As of" date: closes from `prices_clean` (moves use adjusted
   closes) and revenue from `headline_facts()`. Moves always show a sign and an arrow, not colour alone. Cards
   re-sort with animation (by move, revenue, growth or margin).

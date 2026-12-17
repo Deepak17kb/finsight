@@ -4,15 +4,16 @@ import { initFx } from "./fx.js";
 import { initTape } from "./market.js";
 
 const ROUTES = [
+  { id: "overview", label: "Overview", group: "Research", icon: "chart", load: () => import("./pages/overview.js") },
   { id: "ask", label: "Ask", group: "Research", icon: "ask", load: () => import("./pages/ask.js") },
   { id: "companies", label: "Companies", group: "Research", icon: "companies", load: () => import("./pages/companies.js") },
   { id: "screener", label: "Screener", group: "Research", icon: "screener", load: () => import("./pages/screener.js") },
   { id: "trust", label: "Data quality", group: "Assurance", icon: "trust", load: () => import("./pages/trust.js") },
-  { id: "redteam", label: "Red-team tests", group: "Assurance", icon: "redteam", load: () => import("./pages/redteam.js") },
+  { id: "redteam", label: "Red team", group: "Assurance", icon: "redteam", load: () => import("./pages/redteam.js") },
   { id: "about", label: "Methodology", group: "Assurance", icon: "about", load: () => import("./pages/about.js") },
 ];
 const COMPANY = { load: () => import("./pages/company.js") };
-const TIME_AWARE = new Set(["ask", "companies", "company", "screener"]);
+const TIME_AWARE = new Set(["overview", "ask", "companies", "company", "screener"]);
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 function longDate(iso) {
@@ -26,7 +27,7 @@ let renderToken = 0;
 function parse() {
   const [id, arg] = location.hash.replace(/^#\/?/, "").split("/");
   if (id === "company" && arg) return { id: "company", arg: decodeURIComponent(arg) };
-  return { id: ROUTES.some((r) => r.id === id) ? id : "ask", arg: null };
+  return { id: ROUTES.some((r) => r.id === id) ? id : "overview", arg: null };
 }
 
 async function render() {
@@ -59,8 +60,8 @@ function crumbs(route) {
     c.innerHTML = `<a href="#/companies">Companies</a> ${icon("arrow", 14)} <b>${esc(co?.name || route.arg)}</b>`;
     document.title = `${co?.name || route.arg} · FinSight`;
   } else {
-    c.innerHTML = `<span>${esc(r?.group || "")}</span> ${icon("arrow", 14)} <b>${esc(r?.label || "")}</b>`;
-    document.title = `${r?.label || "Ask"} · FinSight`;
+    c.innerHTML = "";                                         // the top bar already shows where you are
+    document.title = route.id === "overview" ? "FinSight · Equity research" : `${r?.label || "Overview"} · FinSight`;
   }
   $("#timemachine").style.visibility = TIME_AWARE.has(route.id) ? "visible" : "hidden";
 }
@@ -147,11 +148,8 @@ window.finsightAsk = askFromAnywhere;
 
 // -------------------------------------------------------------------------------------------------- boot --
 async function boot() {
-  let group = "";
-  $("#nav").innerHTML = ROUTES.map((r) => {
-    const head = r.group !== group ? `<div class="nav-group">${esc((group = r.group))}</div>` : "";
-    return `${head}<a class="nav-item" href="#/${r.id}" data-id="${r.id}">${icon(r.icon, 17)}<span>${esc(r.label)}</span></a>`;
-  }).join("");
+  $("#nav").innerHTML = ROUTES.map((r) =>
+    `<a class="nav-item" href="#/${r.id}" data-id="${r.id}" title="${esc(r.group)}">${icon(r.icon, 15)}<span>${esc(r.label)}</span></a>`).join("");
   initFx();
   initTape();
   setThemeIcon();
@@ -193,7 +191,8 @@ async function boot() {
     const fresh = [];
     if (health.prices_through) fresh.push(`Prices to ${longDate(health.prices_through)}`);
     if (health.latest_filing) fresh.push(`Latest filing ${longDate(health.latest_filing)}`);
-    $("#api-fresh").innerHTML = fresh.map(esc).join("<br>");
+    $("#api-fresh").textContent = fresh.join(" · ");
+    state.health = health;
     if (state.demo) {
       $(".site-foot").insertAdjacentHTML("afterbegin", `<span><b>Hosted demo:</b> a snapshot of figures, prices and
         governance data. Document search runs only in the full local system.</span>`);

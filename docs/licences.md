@@ -46,6 +46,12 @@ These are a reading of the pages, not legal advice.
 | `models/bge-small-finsight` (fine-tune of `BAAI/bge-small-en-v1.5`, 2026-12-07) | Same as above (MIT base, qwen3-written questions). | Not adopted (failed the dev-set rule); kept locally for reference only. |
 | `Qwen/Qwen3-4B` (text-to-SQL base, via the `unsloth/Qwen3-4B` copy) | Apache-2.0 (Hugging Face metadata of `Qwen/Qwen3-4B`, checked 2026-12-08; the Unsloth copy carries no licence tag of its own and redistributes the same weights) | Used for the QLoRA text-to-SQL fine-tune (`notebooks/text_to_sql_qlora.ipynb`). Training pairs are template-generated (no LLM output, no API output); each SQL was executed. Unsloth, TRL and PEFT are Apache-2.0. The fine-tune stays in `models/` (gitignored). |
 
+## Web UI fonts (checked 2026-12-18)
+
+| Font | Licence | Decision |
+|---|---|---|
+| Source Sans 3, Source Serif 4, Source Code Pro (Adobe) | SIL Open Font License 1.1, Reserved Font Name "Source" | Self-hosted in `web/fonts/` (public site included). Copied unmodified from the Streamlit 1.68.0 package already in `.venv`; nothing downloaded. The licence notice is embedded in each file; `web/fonts/LICENSE.md` records it. Because of the Reserved Font Name, the files must not be subset or modified without renaming. |
+
 ## Still to check
 
 - Groq Services Agreement sections 8 onwards (only a summary was read).

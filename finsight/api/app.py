@@ -312,6 +312,7 @@ def document(path: str) -> FileResponse:
 # Windows can map .js to text/plain in the registry, which breaks ES modules: register the types explicitly.
 mimetypes.add_type("text/javascript", ".js")
 mimetypes.add_type("text/css", ".css")
+mimetypes.add_type("font/woff2", ".woff2")
 
 
 @app.get("/", include_in_schema=False)

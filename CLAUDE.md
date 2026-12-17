@@ -743,3 +743,10 @@ For each phase: short plan → implement → `pytest` → run on real data → u
   map, card sparklines, results feed), `web/css/dynamic.css`. Test `test_market_pulse_is_point_in_time`. 406 tests pass.
   Fonts: the theme names Space Grotesk / Inter / JetBrains Mono (OFL) but they are NOT downloaded yet (needs Deepak's yes);
   system fallbacks are used until then.
+- 2026-12-18: **whole web UI changed** (Deepak: "change the whole ui"). New layout: a floating top navigation bar
+  replaces the sidebar; new home page **Overview** (`web/js/pages/overview.js`, `web/css/overview.css`: question box,
+  NIFTY IT 1M/1Y chart with crosshair, quality tiles from `/trust` and `/redteam/latest`, top movers, breadth by segment
+  with best/worst, latest results, the five answer steps). Theme "Ink & Iris" (`web/css/theme.css`). Fonts: Source Sans 3,
+  Source Serif 4, Source Code Pro (SIL OFL, Reserved Font Name "Source": never subset) copied unmodified from the
+  Streamlit package in `.venv` into `web/fonts/`, so the earlier font-download question is moot. `/market` index now has
+  a dated one-year `history` (tested). 406 tests pass, 3 skipped.

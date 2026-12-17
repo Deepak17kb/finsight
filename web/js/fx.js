@@ -114,13 +114,16 @@ function navInk() {
   const place = () => {
     const a = $(".nav-item.active", nav);
     if (!a) { if (ink.classList.contains("on")) ink.classList.remove("on"); return; }
-    ink.style.transform = `translateY(${a.offsetTop}px)`;
+    ink.style.transform = `translate(${a.offsetLeft}px, ${a.offsetTop}px)`;   // works for a row or a column of links
+    ink.style.width = `${a.offsetWidth}px`;
     ink.style.height = `${a.offsetHeight}px`;
+    if (nav.scrollWidth > nav.clientWidth) a.scrollIntoView({ block: "nearest", inline: "nearest" });
     if (!ink.classList.contains("on")) ink.classList.add("on");
   };
   new MutationObserver((muts) => { if (muts.some((m) => m.target !== ink)) place(); })
     .observe(nav, { attributes: true, subtree: true, attributeFilter: ["class"] });
   addEventListener("resize", place);
+  document.fonts?.ready.then(place);                          // link widths change when the web fonts arrive
   place();
 }
 
