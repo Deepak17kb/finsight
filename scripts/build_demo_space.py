@@ -8,6 +8,9 @@ What ships (finsight/demo_data.py): the code, the web UI, the migrations, the co
 result, and a snapshot of figures, prices and governance data. No PDFs, raw NSE/XBRL files, document chunks, transcripts, models, .env or audit records.
 The staged folder is checked for those before anything is uploaded.
 
+--github OWNER/REPO pushes the staged folder to a PRIVATE GitHub repo (created with `gh` if missing) for Render,
+which builds it from render.yaml. Hugging Face now needs a PRO plan for Docker Spaces, so Render is the free host.
+
 --push needs HF_TOKEN (a write token) in .env. The Space is created PRIVATE unless --public is given. Its secrets
 (GEMINI_API_KEY, GROQ_API_KEY, LANGFUSE_*) are copied from .env into the Space's secret store, not into files.
 """
@@ -97,17 +100,37 @@ def push(space: str | None, public: bool) -> str:
     return space
 
 
+def push_github(repo: str) -> None:
+    import subprocess
+
+    def run(*cmd: str, check: bool = True) -> subprocess.CompletedProcess:
+        return subprocess.run(cmd, cwd=STAGE, check=check, capture_output=True, text=True)
+
+    if run("gh", "repo", "view", repo, check=False).returncode != 0:
+        run("gh", "repo", "create", repo, "--private", "--description", "FinSight hosted demo (built by FinSight's "
+            "scripts/build_demo_space.py; figures, prices and governance only)")
+    run("git", "init", "-q", "-b", "main")
+    run("git", "add", "-A")
+    run("git", "-c", "user.name=FinSight build", "-c", "user.email=build@finsight.invalid", "commit", "-q", "-m",
+        "FinSight demo: code and data snapshot")
+    run("git", "push", "-q", "-f", f"https://github.com/{repo}.git", "main")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--push", action="store_true")
     ap.add_argument("--public", action="store_true", help="create the Space public (default: private)")
     ap.add_argument("--space", help="repo id, default <your user>/finsight")
+    ap.add_argument("--github", metavar="OWNER/REPO", help="push the staged folder to this private GitHub repo")
     a = ap.parse_args()
     get_settings()
     m = stage()
     size = sum(p.stat().st_size for p in STAGE.rglob("*") if p.is_file()) / 1e6
     print(json.dumps({t: v["rows"] for t, v in m["tables"].items()}), f"data as of {m['data_as_of']}")
     print(f"staged {STAGE.relative_to(ROOT)} ({size:.1f} MB); checks passed")
+    if a.github:
+        push_github(a.github)
+        print(f"pushed to https://github.com/{a.github} (private); Render builds it from render.yaml")
     if a.push:
         space = push(a.space, a.public)
         print(f"pushed: https://huggingface.co/spaces/{space} ({'public' if a.public else 'private'}); "
