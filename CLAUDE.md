@@ -718,3 +718,7 @@ For each phase: short plan → implement → `pytest` → run on real data → u
   sources and "not investment advice"; per-page browser titles; Data quality cards fold technical notes away. Checked in
   Chrome (dark + light; TCS related-party question answered and verified, #488). 404 tests pass, 3 skipped. Open:
   Wipro operating-margin definition mismatch (Quant SQL vs ratio engine), reported 2026-12-14, not fixed.
+- 2026-12-17 (later): **deployed locally** (Deepak: "deploy it and also update the readme"). Docker stack rebuilt
+  (`docker compose --profile app up -d --build`): API + web UI on :8000, Streamlit on :8501; HCLTech question verified in
+  39.8 s on the CPU reranker (#489). README: screenshots (`docs/images/`), "Run it with Docker", "Deployment" (local only;
+  the Hugging Face Space stays unpublished per Deepak's hold), layout, test count. Data quality KPI row made compact.

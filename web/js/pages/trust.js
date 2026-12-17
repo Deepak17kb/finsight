@@ -44,16 +44,17 @@ export async function render(page) {
     <p class="lede">Where possible, each figure is loaded from two sources: the exchange's XBRL filing and the annual report
       or results PDF. The two are reconciled, quarters must sum to the year, and an anomaly model flags unusual movements.
       Source values are never edited by hand; every exception below is documented.</p>
-    <div class="grid" style="grid-template-columns:auto 1fr;gap:16px;margin-top:26px;align-items:stretch">
-      <div class="card" style="display:grid;place-items:center;padding:24px 34px" id="ring"></div>
-      <div class="grid g3 stagger" id="stats">
+    <div class="grid g4 stagger" id="stats" style="margin-top:24px">
+      <div class="card kpi big-stat" style="display:flex;gap:14px;align-items:center"><div id="ring"></div>
+        <div><div class="label">XBRL and PDF agree</div><div class="value">${esc(cc.matched)}<small>/ ${esc(cc.compared)}</small></div>
+        <div class="foot">${esc(cc.mismatched)} differences, each documented below</div></div></div>
         <div class="card kpi big-stat" style="--kpi-c:var(--accent)"><div class="label">Fact versions stored</div><div class="value"><span data-count="${t.facts.total}">0</span></div>
           <div class="foot">${esc(indian(t.facts.by_source.xbrl || 0))} XBRL · ${esc(indian(t.facts.by_source.pdf || 0))} PDF · ${esc(t.facts.companies)} companies</div></div>
         <div class="card kpi big-stat" style="--kpi-c:var(--bad)"><div class="label">Filing errors detected</div><div class="value"><span data-count="${caught.length}">0</span></div>
           <div class="foot">excluded from all answers</div></div>
         <div class="card kpi big-stat" style="--kpi-c:var(--good)"><div class="label">Open data-quality flags</div><div class="value"><span data-count="${t.flags.open}">0</span></div>
           <div class="foot">${t.flags.open ? "awaiting review" : "all differences documented"}</div></div>
-      </div></div>
+      </div>
 
     <h2 class="section">${icon("alert", 16)} Filing errors detected</h2>
     <p class="section-sub">Errors in what companies filed with the exchange. The audited PDF figure is used instead, or the period is left out. Values are never rescaled or patched.</p>
@@ -82,8 +83,7 @@ export async function render(page) {
       <span class="pill ${a.exclude ? "warn" : "good"}">${a.exclude ? "excluded from returns" : "kept: genuine"}</span><p class="muted" style="font-size:14px;margin-bottom:0">${esc(a.detail)}</p></div>`).join("")}</div>` : ""}
     <p class="faint" style="font-size:12.5px;margin-top:26px">${esc(t.note)}</p>`;
 
-  $("#ring", page).append(ring(cc.matched / cc.compared, { size: 170, stroke: 14, center: `${cc.matched}/${cc.compared}`, sub: "XBRL and PDF agree", color: "var(--good)" }));
-  $("#ring", page).append(h(`<div class="muted" style="font-size:12.5px;text-align:center;max-width:200px;margin-top:10px">${esc(cc.mismatched)} differences, each documented below</div>`));
+  $("#ring", page).append(ring(cc.matched / cc.compared, { size: 64, stroke: 7, center: "", sub: "", color: "var(--good)" }));
   stagger($("#caught", page));
   animateCounters(page);
   page.addEventListener("click", (e) => {

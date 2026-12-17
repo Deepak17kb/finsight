@@ -5,6 +5,16 @@ margins change over two years, and what did management say?"* and FinSight answe
 has checked**. When it cannot verify a claim, it **abstains and says why**. Everything runs on free and open-source
 tools, on a laptop with a 6 GB GPU. The full design brief is [CLAUDE.md](CLAUDE.md).
 
+![Ask: a verified HCLTech answer combining SQL, the ratio engine and three earnings calls, every figure highlighted and cited](docs/images/ask.jpg)
+
+| Company page | Screener | Data quality |
+|---|---|---|
+| ![Company page](docs/images/company.jpg) | ![Screener](docs/images/screener.jpg) | ![Data quality](docs/images/data_quality.jpg) |
+
+**Run it:** `docker compose --profile app up -d --build`, then open http://localhost:8000/ (details in
+[Run it with Docker](#run-it-with-docker)). The data, models and keys stay on the machine; see
+[Deployment](#deployment) for what is and is not published.
+
 ## Architecture
 
 ```mermaid
@@ -32,8 +42,10 @@ flowchart LR
   FinSight answers numbers and governance questions but refuses commentary questions with an explicit reason.
 - **Every answer is replayable:** the plan, SQL, document versions, chunk ids, model versions and prompts are
   stored, and `replay(answer_id)` reproduces it.
-- **Engineering:** FastAPI with streaming, a Streamlit app with a live agent trace and clickable page citations,
-  Langfuse tracing per agent step, GitHub Actions CI (347 tests plus a code-decided eval subset), and a nightly automatic data update.
+- **Engineering:** FastAPI with streaming; a web app served by the API with a live agent trace, page citations
+  that open the cited page with the figures marked, and point-in-time company pages; Langfuse tracing per agent
+  step; Docker for every service; GitHub Actions CI (404 tests plus a code-decided eval subset); and a nightly
+  automatic data update.
 
 ## Results at a glance
 
@@ -62,6 +74,8 @@ Deepak wrote and Claude checked against the PDFs.
 - The question sets are small (20–25 each), so one question moves accuracy by 0.04–0.05, and all four have now
   been used: improvements need new blind questions.
 - Document search covers 5 of the 26 companies.
+- Answers sometimes quote a raw column name from a SQL result (for example "a revenue_yoy change of 11.18%", visible
+  in the screenshot above). The figure is right; the wording is not polished.
 - The reference answers were AI-assisted, then checked against the PDFs and signed off by the owner.
 - Data from NSE is used for a personal portfolio project; raw files are never committed or published.
 
@@ -75,10 +89,11 @@ Deepak wrote and Claude checked against the PDFs.
 - **Phase 4, analysis engines:** done, including the size of promoter-group related-party transactions
   ([results](#phase-4-results)).
 - **Phase 5, multi-agent system:** done ([results](#phase-5-results)).
-- **Phase 6, app and engineering:** API, web app, tracing, CI, Docker for all services and a hosted-demo build are
-  done; the hosted demo is not deployed, and the demo video is still to be recorded. The app also has
+- **Phase 6, app and engineering:** done except the demo video. API, [web UI](#the-web-ui-web-served-at-httplocalhost8000),
+  tracing, CI and Docker for all services; deployed locally with Docker. A hosted-demo build exists but is not
+  published ([Deployment](#deployment)). The app also has
   [check-it-yourself features](#check-it-yourself-evidence-viewer-time-machine-screener-data-trust): highlighted
-  source pages, a time machine, a peer screener and a data-trust page.
+  source pages, an as-of date, a peer screener and a data-quality page.
 - **Phase 7, model governance:** [model cards](docs/model_cards/README.md) for all six trained models, and a
   [red-team agent](#phase-7-red-team-trying-to-make-finsight-invent-numbers) that tries to make FinSight invent numbers.
 
@@ -924,17 +939,18 @@ run once each at commit `ca796fa`; `eval/results/2026-12-11_agents_set3{_verifie
   - When the system abstains, the note says so instead of showing a summary.
   - Layout uses PyMuPDF's HTML Story, so no new dependency was needed.
 
-## Phase 6: API and web app (in progress)
+## Phase 6: API and web app
 
 ```
-Streamlit app (app/streamlit_app.py)  --HTTP-->  FastAPI (finsight/api/app.py)  -->  agents, engines, Postgres
+Web UI (web/, served at /ui/)      --HTTP-->  FastAPI (finsight/api/app.py)  -->  agents, engines, Postgres
+  or Streamlit (app/streamlit_app.py)
   Ask: chat, live agent trace,                    POST /ask, GET /ask/stream (server-sent events),
        clickable page citations, replay           GET /answers/{id}, POST /answers/{id}/replay,
   Company: dashboard, governance, guidance,       GET /companies[/{symbol}[/note.pdf]], GET /documents/{path}
        call diff, report changes, note PDF
-  Screener, Data trust, Red team                  GET /screener, GET /trust, GET /redteam/latest,
-  (time machine: one date for Ask, Company,       GET /evidence/page.png (a cited page, figures highlighted)
-       Screener)
+  Screener, Data quality, Red-team tests          GET /screener, GET /trust, GET /redteam/latest,
+  (as-of date for Ask, Company, Screener)         GET /evidence/page.png (a cited page, figures highlighted)
+  Status line: latest prices and filing           GET /health
 ```
 
 - **Streaming.** `graph.stream()` yields one event per finished agent step (the plan, each tool call, each
@@ -1175,6 +1191,36 @@ When it cannot do something, it says so:
   matched the hand-collected copy: every word and figure, apart from the exchange cover pages.
 - Persistent's Q1 FY2027 transcript, which was never filed on NSE, correctly became a "needs you" item.
 
+## Run it with Docker
+
+Postgres, the API and both front ends run in Docker; the LLM runs on the host GPU through Ollama.
+
+```powershell
+# Once: Docker Desktop and Ollama running, .env filled in (see .env.example), data loaded (Setup below)
+docker compose --profile app up -d --build     # Postgres, API on :8000, Streamlit on :8501
+start http://localhost:8000/                   # the web UI (redirects to /ui/)
+docker compose --profile app ps                # status
+docker compose --profile app logs -f api       # API log
+docker compose --profile app down              # stop the API and app (keeps the database volume)
+docker compose up -d                           # Postgres alone, as the nightly update expects
+```
+
+- The image holds code only. `data/`, `models/` and the Hugging Face cache are mounted at run time, and `.env` is
+  passed by compose, so nothing private is baked into the image.
+- The first load of a company page runs the analysis engines (about 30 s to 2 minutes on CPU); later loads come
+  from the cache until new data arrives.
+
+## Deployment
+
+- **Local (current):** the Docker stack above, rebuilt with the professional web UI on 2026-12-17. Reachable only
+  from this laptop at http://localhost:8000/. Checked after the rebuild: `/health`, every page, and the HCLTech
+  question in the screenshot (SQL, ratio engine and three earnings calls) answered and verified in 39.8 s with the
+  reranker on CPU (answer #489).
+- **Hosted demo (built, not published):** `deploy/hf_space/` and `scripts/build_demo_space.py` build a Hugging Face
+  Docker Space with figures, prices and governance only (no documents, raw NSE files, models or audit records;
+  Gemini/Groq instead of the local LLM; 30 questions an hour). Publishing is on hold by the owner's decision.
+- **Not built:** serving the laptop's GPU stack through a public tunnel.
+
 ## Setup (Windows)
 
 ```powershell
@@ -1233,7 +1279,10 @@ finsight/audit/trail.py      answer audit trail and replay
 finsight/analysis/call_diff.py  earnings-call diff (guidance revisions, tone, least-matched passages)
 finsight/report/note.py      research-note PDF (scripts/research_note.py)
 finsight/api/                Phase 6: FastAPI app (ask, streamed agent steps, audit, replay, dashboards, documents)
-app/streamlit_app.py         Phase 6: web front end over the API (chat with live trace, company dashboard)
+web/                         Phase 6: the web UI (HTML, CSS, ES modules; no build step), served by the API at /ui/
+app/streamlit_app.py         Phase 6: the older Streamlit front end over the same API
+docker/                      Dockerfile and pinned requirements for the API/app image (compose profile "app")
+docs/images/                 README screenshots
 finsight/update.py           automatic update: all loaders, what changed, "needs you" items, notification
 finsight/ingest/discover.py  finds, checks and saves new transcripts and annual reports from NSE
 eval/                        questions.csv (Deepak), validator, run_eval.py, run_agent_eval.py, results/
