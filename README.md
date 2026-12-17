@@ -1,6 +1,6 @@
 # FinSight
 
-**Live demo:** https://finsight-demo-g4a2.onrender.com (figures and governance only; may take a minute to wake up)
+**Live demo:** https://deepak17kb.github.io/finsight-site/ (figures and governance only; the first question after a quiet spell may take a minute while the API wakes up)
 
 A multi-agent research copilot for Indian IT, AI and fintech companies. Ask a question such as *"How did Infosys's
 margins change over two years, and what did management say?"* and FinSight answers with **cited numbers that code
@@ -1218,7 +1218,10 @@ docker compose up -d                           # Postgres alone, as the nightly 
   from this laptop at http://localhost:8000/. Checked after the rebuild: `/health`, every page, and the HCLTech
   question in the screenshot (SQL, ratio engine and three earnings calls) answered and verified in 39.8 s with the
   reranker on CPU (answer #489).
-- **Public demo (live): https://finsight-demo-g4a2.onrender.com** on Render's free tier (deployed 2026-12-17 from
+- **Public demo (live): https://deepak17kb.github.io/finsight-site/** — the web UI on GitHub Pages (public repo
+  `Deepak17kb/finsight-site`, pages only), calling the demo API at https://finsight-demo-g4a2.onrender.com. The API
+  allows cross-origin calls only from `FINSIGHT_CORS_ORIGINS` (set to the GitHub Pages origin in `render.yaml`).
+- **Demo API:** on Render's free tier (deployed 2026-12-17 from
   the private repo staged by `scripts/build_demo_space.py --github`; Blueprint `deploy/hf_space/render.yaml`).
   Figures, prices and governance for all 26 companies; no documents, raw NSE files, models or audit records;
   Gemini/Groq instead of the local LLM; 30 questions an hour. It sleeps after 15 idle minutes, so the first visit

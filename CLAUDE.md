@@ -727,3 +727,7 @@ For each phase: short plan → implement → `pytest` → run on real data → u
   the private repo `Deepak17kb/finsight-demo` (re-stage and push with `scripts/build_demo_space.py --github
   Deepak17kb/finsight-demo`). Deepak pasted the Gemini/Groq keys into Render himself. Checked live: pages 200,
   `/documents/.env` 404, Infosys FY2026 question answered. Free tier sleeps after 15 idle minutes.
+- 2026-12-17 (later): **public link now on GitHub: https://deepak17kb.github.io/finsight-site/** (Deepak asked for a
+  GitHub link). Public repo `Deepak17kb/finsight-site` holds only `web/` with `<meta name="finsight-api">` set to the
+  Render API; the API allows CORS only from `FINSIGHT_CORS_ORIGINS` (GitHub Pages origin, in `render.yaml`). To update
+  the site: copy `web/` again, set the meta, push. Checked live: TCS FY2026 margin question answered from the GitHub page.
