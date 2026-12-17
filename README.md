@@ -1030,8 +1030,11 @@ Web UI (web/, served at /ui/)      --HTTP-->  FastAPI (finsight/api/app.py)  -->
 
 ## The web UI (`web/`, served at http://localhost:8000/)
 
-The main front end since 2026-12-14, restyled on 2026-12-17 as a restrained research tool: one blue accent, flat
-surfaces, thin borders, plain page titles and short motion. The API serves it, so one process is enough. It is a
+The main front end since 2026-12-14. Since 2026-12-17 it uses the "Graphite & Lime" theme (`web/css/theme.css`):
+near-black graphite with a lime accent, a warm paper light mode, pill-shaped controls, and a display / text / mono
+type system. A motion layer (`web/css/fx.css`, `web/js/fx.js`) adds an ambient backdrop, a sliding navigation
+highlight, card spotlight and tilt, scroll reveal, decoding page titles and a circular theme switch, all switched
+off under reduced motion. The API serves it, so one process is enough. It is a
 single page in plain HTML, CSS and JavaScript modules: no build step, no new Python or npm package, and no request
 leaves the machine (no CDN, no web fonts; a test checks this). The Streamlit app still works and shows the same data.
 
@@ -1044,6 +1047,13 @@ leaves the machine (no CDN, no web fonts; a test checks this). The Streamlit app
   tiles, revenue/profit and margin charts, share price against NIFTY IT with a 6M / 1Y / 2Y / All switch (each
   range rebased to 100, with the gap to the index), the reaction to each results day, and tabs for governance, the
   guidance record, the latest call and report changes.
+- **Live market layer** (`web/js/market.js`, `GET /market`, `GET /market/results`). A ticker tape under the top
+  bar with every company's last close and 1-day move, plus NIFTY IT and the day's advancers and decliners. A market
+  map on the Companies page shows 1D / 1W / 1M / 1Y moves per segment. Company cards and pages carry a 60-day
+  sparkline. A "Latest results filed" feed on the Ask page shows quarterly revenue and its year-on-year change. All
+  of it comes from the database as known on the "As of" date: closes from `prices_clean` (moves use adjusted
+  closes) and revenue from `headline_facts()`. Moves always show a sign and an arrow, not colour alone. Cards
+  re-sort with animation (by move, revenue, growth or margin).
 - **Screener.** Ranks the universe on one measure for one period (bars re-order when the measure or period
   changes), with a growth-vs-margin map and a sortable table below.
 - **Assurance pages.** *Data quality* (XBRL vs PDF reconciliation, filing errors with the filed value struck

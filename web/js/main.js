@@ -1,6 +1,7 @@
 // App shell: hash router with view transitions, navigation, theme, time machine, command palette, API status.
 import { $, $$, api, esc, h, icon, state, transition, closeDrawer, toast, REDUCED, SEG } from "./lib.js";
 import { initFx } from "./fx.js";
+import { initTape } from "./market.js";
 
 const ROUTES = [
   { id: "ask", label: "Ask", group: "Research", icon: "ask", load: () => import("./pages/ask.js") },
@@ -91,6 +92,7 @@ function setAsOf(v, announce = true) {
   b.firstElementChild.innerHTML = on
     ? `${icon("clock", 17)} <span><b>Point-in-time view: ${esc(longDate(state.asOf))}.</b> Only data published by this date is used. Later results, restatements and documents are excluded.</span>`
     : "";
+  dispatchEvent(new Event("finsight:asof"));
   if (announce) {
     toast(on ? `Showing data as of ${esc(longDate(state.asOf))}` : "Showing current data", on ? "warn" : "good", 2600);
     if (TIME_AWARE.has(parse().id)) render();
@@ -151,6 +153,7 @@ async function boot() {
     return `${head}<a class="nav-item" href="#/${r.id}" data-id="${r.id}">${icon(r.icon, 17)}<span>${esc(r.label)}</span></a>`;
   }).join("");
   initFx();
+  initTape();
   setThemeIcon();
   $("#theme").addEventListener("click", toggleTheme);
   $("#asof").max = new Date().toISOString().slice(0, 10);

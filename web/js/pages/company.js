@@ -4,6 +4,7 @@ import {
   $, $$, api, asOfParam, esc, h, icon, state, SEG, tabs, animateCounters, crore, pct, indian, initials, showPage, stagger, docName, API_BASE,
 } from "../lib.js";
 import { chartCard, tableHtml, groupedBars, lines, divergingBars, ring } from "../charts.js";
+import { marketData, move, spark, shortDate } from "../market.js";
 
 const C1 = "var(--seg-it)", C2 = "var(--seg-fin)";
 
@@ -62,6 +63,15 @@ export async function render(page, symbol) {
 
   stagger($("#kpis", page) || h("<div></div>"));
   animateCounters(page);
+  marketData().then((m) => {                       // live price block: latest close, 1D move and 60-day sparkline
+    const x = m.companies.find((r) => r.symbol === c.symbol), host = $(".co-hero .actions", page);
+    if (!x || !host) return;
+    host.insertAdjacentHTML("beforebegin", `<div class="px-block" title="Daily closes from Yahoo Finance; moves use adjusted closes">
+      <div><div class="px-last num">₹${esc(indian(x.last, 2))}</div>
+        <div class="px-sub">${move(x.chg["1D"])}<span class="faint">1D · close ${esc(shortDate(x.date))}</span></div>
+        <div class="px-sub">${["1W", "1M", "1Y"].map((w) => `<span class="faint">${w}</span>${move(x.chg[w], { arrow: false, nd: 1 })}`).join(" ")}</div></div>
+      <div>${spark(x.spark, { w: 180, h: 54, cls: "wide" })}<div class="spark-cap">60 trading days</div></div></div>`);
+  }).catch(() => {});
   $("#ask-co", page).addEventListener("click", () => window.finsightAsk(`How did ${c.name}'s revenue and margins change in the latest year${c.doc_coverage ? ", and what did management say?" : "?"}`));
 
   // charts

@@ -4,6 +4,7 @@ import {
   $, $$, esc, h, icon, state, toast, REASONS, REDUCED, renderAnswer, citedFigures, parseCitation, docName,
   openDrawer, showPage, API_BASE,
 } from "../lib.js";
+import { resultsFeed } from "../market.js";
 
 const EXAMPLES = [
   { q: "How did HCLTech's revenue and margins change in FY2026, and what did management say about demand?", tag: "Financials + call" },
@@ -345,7 +346,8 @@ export async function render(page) {
       <span>${icon("db")}<span><b>Filed figures</b><br>Numbers come from exchange filings and the ratio engine, not from the language model.</span></span>
       <span>${icon("doc")}<span><b>Page citations</b><br>Each document claim opens the cited report page with the figures marked.</span></span>
       <span>${icon("shield")}<span><b>Checked or withheld</b><br>Unverifiable answers are declined with a reason, and every answer is stored for replay.</span></span>
-    </div>`}`;
+    </div>
+    <section class="results-feed" id="feed"></section>`}`;
 
   const thread = $("#thread", page), ta = $("#q", page), send = $("#send", page);
   for (const t of state.turns) {
@@ -361,6 +363,8 @@ export async function render(page) {
   const composer = $("#composer", page), FOLLOW_UP = "Ask a follow-up, or about another company";
   const FIRST = "e.g. How did Infosys's operating margin change between FY2025 and FY2026?";
   ta.placeholder = hasTurns ? FOLLOW_UP : FIRST;
+  const stopTyping = hasTurns ? () => {} : typewriter(ta, examples.map((x) => x.q), FIRST);
+  if (!hasTurns) resultsFeed($("#feed", page));
   ta.addEventListener("input", () => { ta.style.height = "auto"; ta.style.height = `${Math.min(ta.scrollHeight, 160)}px`; });
 
   const ask = async (question) => {
@@ -373,6 +377,8 @@ export async function render(page) {
     $("#suggest", page)?.remove();
     $("#suggest-label", page)?.remove();
     $(".trust-strip", page)?.remove();
+    $("#feed", page)?.remove();
+    stopTyping();
     composer.classList.add("docked");
     ta.placeholder = FOLLOW_UP;
     ta.value = "";
@@ -396,5 +402,24 @@ export async function render(page) {
   if (pending) { sessionStorage.removeItem("finsight-pending-q"); setTimeout(() => ask(pending), 350); }
   if (hasTurns) setTimeout(() => thread.lastElementChild?.scrollIntoView({ block: "start" }), 60);
 
-  return () => { window.removeEventListener("finsight:ask", onExternal); };
+  return () => { stopTyping(); window.removeEventListener("finsight:ask", onExternal); };
+}
+
+// Types example questions into the empty box's placeholder, one after another; stops for good once the user acts.
+function typewriter(ta, lines, fallback) {
+  if (REDUCED || !lines.length) return () => {};
+  let li = 0, ci = 0, dir = 1, timer = 0, stopped = false;
+  const tick = () => {
+    if (stopped) return;
+    if (ta.value || document.activeElement === ta) { ta.placeholder = fallback; timer = setTimeout(tick, 1200); return; }
+    const line = lines[li];
+    ci += dir;
+    ta.placeholder = line.slice(0, ci) + (dir > 0 ? "▍" : "");
+    let wait = dir > 0 ? 28 + Math.random() * 40 : 12;
+    if (dir > 0 && ci >= line.length) { dir = -1; wait = 2200; ta.placeholder = line; }
+    else if (dir < 0 && ci <= 0) { dir = 1; li = (li + 1) % lines.length; wait = 400; }
+    timer = setTimeout(tick, wait);
+  };
+  timer = setTimeout(tick, 900);
+  return () => { stopped = true; clearTimeout(timer); ta.placeholder = ta.placeholder.replace("▍", ""); };
 }

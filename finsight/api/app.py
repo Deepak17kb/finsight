@@ -40,6 +40,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import text
 
 from finsight.api import dashboard as dash
+from finsight.api import market as mkt
 from finsight.config import DATA_DIR, DEMO, ROOT
 from finsight.db import get_engine
 
@@ -274,6 +275,22 @@ def screener(metric: str = "operating_margin", period: str | None = None, as_of:
             out["as_of"] = d.isoformat()
             cache.set(key, out, expire=7 * 24 * 3600)
     return out
+
+
+@app.get("/market")
+def market_pulse(as_of: date | None = None) -> dict:
+    """Latest prices, 1D/1W/1M/1Y moves and sparklines for every company and NIFTY IT, as known on `as_of`."""
+    d = as_of or date.today()
+    with get_engine().connect() as conn:
+        return mkt.pulse(conn, d)
+
+
+@app.get("/market/results")
+def market_results(as_of: date | None = None, limit: int = 12) -> list[dict]:
+    """The latest quarterly results filed, newest first, with revenue and its YoY change."""
+    d = as_of or date.today()
+    with get_engine().connect() as conn:
+        return mkt.recent_results(conn, d, max(1, min(limit, 26)))
 
 
 @app.get("/trust")

@@ -736,3 +736,10 @@ For each phase: short plan → implement → `pytest` → run on real data → u
   Render settings); `docs/` = the web UI for GitHub Pages (source `/docs`). Link unchanged:
   https://deepak17kb.github.io/finsight-site/. Update both with `scripts/build_demo_space.py --github
   Deepak17kb/finsight-site --site-api https://finsight-demo-g4a2.onrender.com`. `finsight-demo` archived (private).
+- 2026-12-17 (later): **web UI made "dynamic"** (Deepak: "surprise me, make everything dynamic"). Commits 53fa13d (motion
+  layer `fx.css`/`fx.js`), a36192d (theme "Graphite & Lime", `theme.css`) and the live market layer: `finsight/api/market.py`,
+  `GET /market` (last close, 1D/1W/1M/1Y moves from adjusted closes, 60-day sparklines, NIFTY IT; point-in-time) and
+  `GET /market/results` (latest quarterly revenue + YoY from `headline_facts`); `web/js/market.js` (ticker tape, market
+  map, card sparklines, results feed), `web/css/dynamic.css`. Test `test_market_pulse_is_point_in_time`. 406 tests pass.
+  Fonts: the theme names Space Grotesk / Inter / JetBrains Mono (OFL) but they are NOT downloaded yet (needs Deepak's yes);
+  system fallbacks are used until then.

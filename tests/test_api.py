@@ -171,3 +171,23 @@ def test_cors_only_for_listed_origins(monkeypatch):
     finally:
         monkeypatch.delenv("FINSIGHT_CORS_ORIGINS")
         importlib.reload(appmod)
+
+
+def test_market_pulse_is_point_in_time(client, conn):
+    """Moves come from adjusted closes on or before as_of; a later price is invisible to an earlier date."""
+    from sqlalchemy import text
+    conn.execute(text("INSERT INTO companies (symbol, name, segment, yf_ticker) VALUES ('ZZQ', 'Zed Test', 'Fintech', 'ZZQ.NS')"))
+    rows = [("ZZQ", "2026-01-01", 100, 100), ("ZZQ", "2026-01-30", 110, 110), ("ZZQ", "2026-02-02", 99, 99),
+            ("ZZQ", "2026-02-03", 120, 60), ("NIFTY_IT", "2026-02-02", 30000, 30000), ("NIFTY_IT", "2026-02-03", 30300, 30300)]
+    for s, d, c, a in rows:
+        conn.execute(text("INSERT INTO prices (symbol, date, close, adj_close) VALUES (:s, :d, :c, :a)"),
+                     {"s": s, "d": d, "c": c, "a": a})
+    m = client.get("/market", params={"as_of": "2026-02-02"}).json()
+    z = next(c for c in m["companies"] if c["symbol"] == "ZZQ")
+    assert z["last"] == 99 and z["date"] == "2026-02-02"
+    assert z["chg"]["1D"] == -10.0 and z["chg"]["1M"] == -1.0 and z["chg"]["1Y"] is None
+    assert z["spark"][-1] == 99
+    z2 = next(c for c in client.get("/market", params={"as_of": "2026-02-03"}).json()["companies"] if c["symbol"] == "ZZQ")
+    assert z2["last"] == 120 and z2["chg"]["1D"] == round((60 / 99 - 1) * 100, 2)   # adjusted close drives the move
+    assert m["index"]["symbol"] == "NIFTY_IT" and m["index"]["chg"]["1D"] is None
+    assert client.get("/market/results", params={"as_of": "2026-02-02"}).status_code == 200

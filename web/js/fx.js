@@ -11,7 +11,70 @@ export function initFx() {
   pointerFx();
   ripples();
   reveal();
-  addEventListener("scroll", () => $(".topbar")?.classList.toggle("scrolled", scrollY > 4), { passive: true });
+  magnetic();
+  scrollProgress();
+}
+
+function scrollProgress() {
+  const bar = document.createElement("div");
+  bar.className = "scroll-progress";
+  $(".topbar")?.append(bar);
+  let raf = 0;
+  const update = () => {
+    raf = 0;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    bar.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
+    $(".topbar")?.classList.toggle("scrolled", scrollY > 4);
+  };
+  addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
+  addEventListener("hashchange", () => setTimeout(update, 600));
+}
+
+// Primary buttons lean a few pixels towards the pointer.
+function magnetic() {
+  if (REDUCED || !FINE) return;
+  let cur = null;
+  const release = () => { if (cur) { cur.style.transform = ""; cur = null; } };
+  document.addEventListener("pointermove", (e) => {
+    const b = e.target.closest?.(".btn.primary, .send");
+    if (b !== cur) release();
+    if (!b || b.disabled) return;
+    cur = b;
+    const r = b.getBoundingClientRect();
+    const dx = (e.clientX - r.left - r.width / 2) / (r.width / 2), dy = (e.clientY - r.top - r.height / 2) / (r.height / 2);
+    b.style.transform = `translate(${(dx * 4).toFixed(1)}px, ${(dy * 3).toFixed(1)}px)`;
+  }, { passive: true });
+}
+
+// Page titles decode in: a short wave of random glyphs sweeps across the text, then settles on the real words.
+const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&+=<>";
+function decode(el) {
+  if (REDUCED || el.dataset.decoded) return;
+  el.dataset.decoded = "1";
+  const nodes = [];
+  const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  while (w.nextNode()) nodes.push(w.currentNode);
+  const orig = nodes.map((n) => n.nodeValue);
+  const total = orig.reduce((a, t) => a + t.length, 0);
+  if (!total) return;
+  el.setAttribute("aria-label", el.textContent);
+  const dur = Math.min(900, 300 + total * 12), t0 = performance.now(), band = 0.18;
+  const step = (t) => {
+    const p = Math.min(1, (t - t0) / dur);
+    let k = 0;
+    nodes.forEach((n, i) => {
+      let out = "";
+      for (const ch of orig[i]) {
+        const pos = k++ / total;
+        const settled = pos < p * (1 + band) - band, untouched = pos > p * (1 + band);
+        out += ch === " " || settled || untouched ? ch : GLYPHS[(Math.random() * GLYPHS.length) | 0];
+      }
+      n.nodeValue = out;
+    });
+    if (p < 1) requestAnimationFrame(step);
+    else { nodes.forEach((n, i) => { n.nodeValue = orig[i]; }); el.removeAttribute("aria-label"); }
+  };
+  requestAnimationFrame(step);
 }
 
 function ambient() {
@@ -97,6 +160,7 @@ function ripples() {
 }
 
 const REVEAL = ".card, .table-wrap, h2.section, .section-sub";
+const TITLES = "h1.title, .hero h1";
 function reveal() {
   const view = $("#view");
   if (!view || REDUCED || !("IntersectionObserver" in window)) return;
@@ -127,6 +191,8 @@ function reveal() {
       if (n.nodeType !== 1) continue;
       if (n.matches(REVEAL)) take(n);
       $$(REVEAL, n).forEach(take);
+      if (n.matches(TITLES)) decode(n);
+      $$(TITLES, n).forEach(decode);
     }
   }).observe(view, { childList: true, subtree: true });
 }
