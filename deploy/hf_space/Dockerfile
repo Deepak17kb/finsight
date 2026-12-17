@@ -1,4 +1,4 @@
-# FinSight hosted demo: Postgres + FastAPI + Streamlit in one container (Hugging Face Docker Space).
+# FinSight hosted demo: Postgres + FastAPI (serving the web UI) in one container (Hugging Face Docker Space).
 # Built by scripts/build_demo_space.py, which stages this file with the code and the demo data.
 FROM pgvector/pgvector:pg17
 

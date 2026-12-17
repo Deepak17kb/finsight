@@ -187,6 +187,11 @@ async function boot() {
     if (health.prices_through) fresh.push(`Prices to ${longDate(health.prices_through)}`);
     if (health.latest_filing) fresh.push(`Latest filing ${longDate(health.latest_filing)}`);
     $("#api-fresh").innerHTML = fresh.map(esc).join("<br>");
+    if (state.demo) {
+      $(".site-foot").insertAdjacentHTML("afterbegin", `<span><b>Hosted demo:</b> a snapshot of figures, prices and
+        governance data. Document search runs only in the full local system.</span>`);
+      $("#api-status").textContent = `Hosted demo · ${health.companies} companies`;
+    }
   } catch {
     $("#api-dot").classList.add("off");
     $("#api-status").textContent = "Server not reachable";

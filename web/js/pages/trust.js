@@ -1,6 +1,6 @@
 // Data quality: what FinSight's own checks found. Counters, the errors caught in companies' filings (XBRL value struck
 // through next to the audited PDF value), FinSight's own mistake, explained differences and a restatement timeline.
-import { $, api, esc, h, icon, indian, animateCounters, showPage, parseCitation, stagger } from "../lib.js";
+import { $, api, esc, h, icon, indian, state, animateCounters, showPage, parseCitation, stagger } from "../lib.js";
 import { ring } from "../charts.js";
 
 const KIND_ICON = { classification: "table", regrouping: "replay", restatement: "pen", explained: "about" };
@@ -27,7 +27,7 @@ function caughtCard(i, n) {
     <div class="caught-action"><span class="faint">Handling</span> ${esc(i.action)}</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12.5px;margin-top:8px">
       <span class="pill">${icon("search", 12)} Detected by ${esc(i.found_by)}</span>
-      ${c ? `<button class="btn sm" style="margin-left:auto" data-path="${esc(c.path)}" data-p="${esc(c.page || 1)}" data-v="${esc(ex && ex.other ? String(Math.abs(ex.metric.startsWith("eps") ? ex.other : ex.other / 1e7)) : "")}">${icon("doc", 13)} Source${c.page ? `, p.${esc(c.page)}` : ""}</button>` : ""}</div>
+      ${c && !state.demo ? `<button class="btn sm" style="margin-left:auto" data-path="${esc(c.path)}" data-p="${esc(c.page || 1)}" data-v="${esc(ex && ex.other ? String(Math.abs(ex.metric.startsWith("eps") ? ex.other : ex.other / 1e7)) : "")}">${icon("doc", 13)} Source${c.page ? `, p.${esc(c.page)}` : ""}</button>` : ""}</div>
     ${detail(i.note)}</div>`;
 }
 

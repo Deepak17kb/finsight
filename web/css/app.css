@@ -681,3 +681,7 @@ details.acc .acc-body { padding: 0 16px 16px; color: var(--text-2); font-size: 1
 .caught-action .faint { font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-right: 6px; }
 .detail summary svg { transition: transform 0.2s var(--ease); }
 .detail[open] summary svg { transform: rotate(90deg); }
+.demo-note { display: flex; gap: 10px; align-items: flex-start; margin-top: 16px; padding: 12px 14px; font-size: 13px; color: var(--text-2);
+  border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 8px; background: var(--surface-1); line-height: 1.5; }
+.demo-note svg { flex: none; margin-top: 2px; color: var(--accent); }
+.demo-note b { color: var(--text); }

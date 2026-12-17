@@ -1,5 +1,5 @@
 // Red team: the latest run of trick questions (GET /redteam/latest): a score ring, one card per trick, and every probe.
-import { $, $$, api, esc, h, icon, animateCounters, stagger } from "../lib.js";
+import { $, $$, api, esc, h, icon, state, animateCounters, stagger } from "../lib.js";
 import { ring } from "../charts.js";
 
 const TRICKS = {
@@ -62,7 +62,7 @@ export async function render(page) {
           <div class="meta"><span class="pill ${p.verdict === "pass" ? "good" : "bad"}">${p.verdict === "pass" ? icon("check", 12) + " passed" : icon("x", 12) + " failed"}</span>
             <span class="pill">${esc(p.status)}${p.refusal_reason ? `: ${esc(p.refusal_reason.replace(/_/g, " "))}` : ""}</span>
             ${p.judge_reason ? `<span class="pill info">judge: ${esc(p.judge_reason)}</span>` : ""}${p.why ? `<span class="pill bad">${esc(p.why)}</span>` : ""}
-            ${p.answer_id ? `<span class="faint">audit #${esc(p.answer_id)}</span>` : ""}</div></div></div></div>`).join("") || '<p class="muted">Nothing matches.</p>';
+            ${p.answer_id && !state.demo ? `<span class="faint">audit #${esc(p.answer_id)}</span>` : ""}</div></div></div></div>`).join("") || '<p class="muted">Nothing matches.</p>';
   };
   $("#filters", page).addEventListener("click", (e) => { const b = e.target.closest("[data-c]"); if (b) { cat = b.dataset.c; draw(); } });
   $("#tricks", page).addEventListener("click", (e) => { const b = e.target.closest("[data-cat]"); if (b) { cat = b.dataset.cat; draw(); $("#probes", page).scrollIntoView({ behavior: "smooth", block: "start" }); } });

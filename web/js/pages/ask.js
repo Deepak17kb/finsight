@@ -13,6 +13,15 @@ const EXAMPLES = [
   { q: "What did Wipro's management say about deal wins?", tag: "Expect a refusal: no documents" },
   { q: "Should I buy Paytm shares now?", tag: "Expect a refusal: advice" },
 ];
+// The hosted demo ships figures, prices and governance only (no annual reports or call transcripts).
+const DEMO_EXAMPLES = [
+  { q: "How did Infosys's revenue and net profit change in FY2026?", tag: "Financials" },
+  { q: "Compare TCS and HCLTech operating margins in FY2026.", tag: "Peer comparison" },
+  { q: "How much of Mphasis's promoter stake is encumbered?", tag: "Governance" },
+  { q: "Which companies have promoter shares encumbered?", tag: "Governance" },
+  { q: "What did Wipro's management say about deal wins?", tag: "Expect a refusal: no documents in the demo" },
+  { q: "Should I buy Paytm shares now?", tag: "Expect a refusal: advice" },
+];
 
 // ------------------------------------------------------------------------------------------------- pipeline --
 const NODES = [
@@ -308,20 +317,29 @@ function sessionId() {
 // ---------------------------------------------------------------------------------------------------- page --
 export async function render(page) {
   const hasTurns = state.turns.length > 0;
+  const examples = state.demo ? DEMO_EXAMPLES : EXAMPLES;
+  const lede = state.demo
+    ? `Figures come from filed results in the database, checked against their source before the answer is shown.
+        When a figure cannot be checked, the answer says so instead.`
+    : `Figures come from filed results in the database; commentary comes from annual reports and
+        earnings-call transcripts, cited to the page. Each figure is checked against its source before the answer is shown.
+        When a figure cannot be checked, the answer says so instead.`;
   page.innerHTML = `
     ${hasTurns ? "" : `<section class="hero">
       <span class="eyebrow">Research assistant · 26 listed Indian IT, AI and fintech companies</span>
       <h1>Ask a question about the companies' financials, governance or disclosures</h1>
-      <p class="lede">Figures come from filed results in the database; commentary comes from annual reports and
-        earnings-call transcripts, cited to the page. Each figure is checked against its source before the answer is shown.
-        When a figure cannot be checked, the answer says so instead.</p>
+      <p class="lede">${lede}</p>
+      ${state.demo ? `<div class="demo-note">${icon("about", 15)}<span><b>Hosted demo.</b> Financial figures, prices and
+        governance data for all 26 companies. Search over annual reports and earnings-call transcripts runs only in the
+        full local system, so questions about management commentary are declined here with the reason. At most 30
+        questions an hour across all visitors.</span></div>` : ""}
     </section>`}
     <div class="thread" id="thread"></div>
     <div class="composer ${hasTurns ? "docked" : ""}" id="composer"><div class="composer-inner">
       <textarea id="q" rows="1" aria-label="Your question" placeholder=""></textarea>
       <button class="send" id="send" aria-label="Ask">${icon("send", 20)}</button></div></div>
     ${hasTurns ? "" : `<div class="suggest-label" id="suggest-label">Example questions</div>
-    <div class="suggest stagger" id="suggest">${EXAMPLES.map((x, i) =>
+    <div class="suggest stagger" id="suggest">${examples.map((x, i) =>
       `<button class="chip" style="--i:${i}" data-q="${esc(x.q)}"><span>${esc(x.q)}<span class="chip-tag ${x.tag.startsWith("Expect") ? "warn" : ""}">${esc(x.tag)}</span></span></button>`).join("")}</div>
     <div class="trust-strip">
       <span>${icon("db")}<span><b>Filed figures</b><br>Numbers come from exchange filings and the ratio engine, not from the language model.</span></span>

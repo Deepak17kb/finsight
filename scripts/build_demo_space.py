@@ -4,8 +4,8 @@
     .venv\\Scripts\\python.exe scripts\\build_demo_space.py --push       # ... then upload to <your HF user>/finsight
     .venv\\Scripts\\python.exe scripts\\build_demo_space.py --push --public
 
-What ships (finsight/demo_data.py): the code, the migrations, the company list, and a snapshot of figures, prices
-and governance data. No PDFs, raw NSE/XBRL files, document chunks, transcripts, models, .env or audit records.
+What ships (finsight/demo_data.py): the code, the web UI, the migrations, the company list, the latest red-team
+result, and a snapshot of figures, prices and governance data. No PDFs, raw NSE/XBRL files, document chunks, transcripts, models, .env or audit records.
 The staged folder is checked for those before anything is uploaded.
 
 --push needs HF_TOKEN (a write token) in .env. The Space is created PRIVATE unless --public is given. Its secrets
@@ -39,10 +39,14 @@ def stage() -> dict:
         shutil.rmtree(STAGE)
     ignore = shutil.ignore_patterns("__pycache__", "*.pyc")
     shutil.copytree(ROOT / "finsight", STAGE / "finsight", ignore=ignore)
-    shutil.copytree(ROOT / "app", STAGE / "app", ignore=ignore)
+    shutil.copytree(ROOT / "web", STAGE / "web", ignore=ignore)
+    runs = sorted((ROOT / "eval" / "redteam").glob("*_redteam.json"))
+    if runs:                                             # the Red-team tests page; results only, no audit records
+        (STAGE / "eval" / "redteam").mkdir(parents=True)
+        shutil.copy2(runs[-1], STAGE / "eval" / "redteam" / runs[-1].name)
     shutil.copytree(ROOT / "sql" / "migrations", STAGE / "sql" / "migrations", ignore=ignore)
     (STAGE / "config").mkdir()
-    for f in ("companies.yaml", "known_data_issues.yaml"):
+    for f in ("companies.yaml", "known_data_issues.yaml", "promoter_rpt.yaml"):     # every config the code reads
         shutil.copy2(ROOT / "config" / f, STAGE / "config" / f)
     for f in (ROOT / "deploy" / "hf_space").iterdir():
         shutil.copy2(f, STAGE / f.name)
@@ -89,7 +93,7 @@ def push(space: str | None, public: bool) -> str:
     api.add_space_variable(space, "FINSIGHT_ENV", "demo")
     api.upload_folder(repo_id=space, repo_type="space", folder_path=str(STAGE),
                       commit_message="FinSight demo: code and data snapshot",
-                      delete_patterns=["finsight/**", "app/**", "sql/**", "demo_data/**"])
+                      delete_patterns=["finsight/**", "app/**", "web/**", "eval/**", "sql/**", "demo_data/**"])
     return space
 
 

@@ -22,7 +22,9 @@ daily prices and governance data (shareholding, pledges, auditors, board) for al
 **What it leaves out:** document search over annual reports and earnings-call transcripts runs only in the full
 local system. Questions about management commentary are declined here, and the answer says why.
 
-- LLMs: Gemini, with Groq as the fallback (free tiers). Questions are capped per hour.
+- Pages: Ask (live agent trace, every figure highlighted and tied to its source), Companies, Screener,
+  Data quality (XBRL vs annual-report reconciliation and the filing errors it caught), Red-team tests, Methodology.
+- LLMs: Gemini, with Groq as the fallback (free tiers). Questions are capped at 30 an hour across all visitors.
 - Each answer is stored with its plan, SQL and model versions, and can be replayed.
 - Data is a snapshot; the date is shown on each company page.
 - Not investment advice.
