@@ -1045,6 +1045,17 @@ HTML, CSS and JavaScript modules: no build step, no new Python or npm package, a
   covered, XBRL and PDF figures that agree, open data-quality flags, invented figures in the red-team tests, all read
   from `/trust` and `/redteam/latest`); the top movers, breadth by segment with each segment's best and worst
   performer over 1D / 1W / 1M / 1Y; the latest results filed; and the five steps of an answer.
+- **3D views** (`web/js/scene3d.js`, drawn on `<canvas>` with no 3D library). *The market in 3D* on the Overview
+  page shows one bar per company on a glass floor, in rows by segment. A bar's height is its price move over 1D, 1W,
+  1M or 1Y: bars above the floor rose and bars below it fell, so the sign never depends on colour. You can drag it or
+  turn it with the arrow keys, hover a bar for its figures and click it to open the company. The three biggest rises
+  and falls are labelled, the rotation has a pause button, and the same data is in the 2D movers and breadth cards.
+  The Companies page shows *the coverage universe*: the 26 companies as points on a turning globe, grouped by segment.
+  The five with documents wear a ring. A wave field rolls behind the Overview headline and rises under the pointer.
+  The scenes pause off screen and stand still under reduced motion.
+- **Colour themes and motion.** Four accents (Iris, Lime, Orchid, Platinum), each in dark and light, chosen from the
+  top bar or the command palette. Segment and status colours stay fixed in every theme. A short intro plays once per
+  session. A light beam runs around cards on hover, and verified answers get a stamp animation.
 - **Ask.** Each question streams through a diagram of the agents (`GET /ask/stream`): the planner's route lights
   up, each tool call shows its time, a rejected draft loops back to the writer, and the verdict ends the run. Every
   checked figure in the answer is highlighted. Each citation chip (`R2`, `M1`, `Q1`) opens a side drawer with the

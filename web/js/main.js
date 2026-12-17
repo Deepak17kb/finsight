@@ -81,6 +81,43 @@ function toggleTheme(e) {
   vt.finished.finally(() => document.documentElement.classList.remove("vt-theme")).catch(() => {});
 }
 
+// ------------------------------------------------------------------------------------------ colour themes --
+const ACCENTS = [
+  { id: "iris", name: "Iris", note: "Violet and cyan", sw: "linear-gradient(135deg,#d9d2ff,#8b7bff,#54d0ea)" },
+  { id: "lime", name: "Lime", note: "Electric lime and mint", sw: "linear-gradient(135deg,#f1ffc4,#c0f03c,#33e0b0)" },
+  { id: "orchid", name: "Orchid", note: "Pink and violet", sw: "linear-gradient(135deg,#ffd6ee,#ff74b8,#a98bff)" },
+  { id: "platinum", name: "Platinum", note: "Monochrome silver", sw: "linear-gradient(135deg,#ffffff,#c4c9d6,#5b6274)" },
+];
+const currentAccent = () => document.documentElement.dataset.accent || "iris";
+function paintAccents() {
+  $("#accent-pop").innerHTML = `<div class="k">Colour theme</div>${ACCENTS.map((a) => `
+    <button class="accent-opt" role="menuitemradio" data-accent="${a.id}" aria-pressed="${a.id === currentAccent()}">
+      <i style="background:${a.sw}"></i><span>${esc(a.name)}<small>${esc(a.note)}</small></span></button>`).join("")}`;
+}
+function setAccent(id) {
+  const apply = () => {
+    if (id === "iris") delete document.documentElement.dataset.accent; else document.documentElement.dataset.accent = id;
+    localStorage.setItem("finsight-accent", id);
+    paintAccents();
+  };
+  if (!document.startViewTransition || REDUCED || document.visibilityState !== "visible") { apply(); return; }
+  const r = $("#accent").getBoundingClientRect();              // the new colours spread out from the picker
+  document.documentElement.style.setProperty("--tx", `${r.left + r.width / 2}px`);
+  document.documentElement.style.setProperty("--ty", `${r.top + r.height / 2}px`);
+  document.documentElement.classList.add("vt-theme");
+  const vt = document.startViewTransition(apply);
+  vt.finished.finally(() => document.documentElement.classList.remove("vt-theme")).catch(() => {});
+}
+function initAccents() {
+  const btn = $("#accent"), pop = $("#accent-pop");
+  const open = (on) => { pop.classList.toggle("on", on); btn.setAttribute("aria-expanded", String(on)); if (on) pop.querySelector('[aria-pressed="true"]')?.focus(); };
+  paintAccents();
+  btn.addEventListener("click", (e) => { e.stopPropagation(); open(!pop.classList.contains("on")); });
+  pop.addEventListener("click", (e) => { const b = e.target.closest("[data-accent]"); if (b) { setAccent(b.dataset.accent); open(false); btn.focus(); } });
+  document.addEventListener("click", (e) => { if (!e.target.closest(".accent-wrap")) open(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && pop.classList.contains("on")) { open(false); btn.focus(); } });
+}
+
 // -------------------------------------------------------------------------------------------- time machine --
 function setAsOf(v, announce = true) {
   state.asOf = v || "";
@@ -118,6 +155,7 @@ function fillPalette(q) {
     go: () => (location.hash = `#/company/${c.symbol}`),
   }));
   const extra = [{ icon: document.documentElement.dataset.theme === "light" ? "moon" : "sun", label: "Switch theme", hint: "Action", go: () => toggleTheme() }];
+  for (const a of ACCENTS) if (a.id !== currentAccent()) extra.push({ icon: "spark", label: `Colour theme: ${a.name}`, hint: "Action", go: () => setAccent(a.id) });
   if (state.asOf) extra.push({ icon: "clock", label: "Return to current data", hint: "Action", go: () => setAsOf("") });
   let items = [...pages, ...cos, ...extra].filter((it) => !ql || `${it.label} ${it.hint}`.toLowerCase().includes(ql));
   if (ql.length > 3) items.unshift({ icon: "ask", label: `Ask: “${q.trim()}”`, hint: "Enter", go: () => askFromAnywhere(q.trim()) });
@@ -154,6 +192,7 @@ async function boot() {
   initTape();
   setThemeIcon();
   $("#theme").addEventListener("click", toggleTheme);
+  initAccents();
   $("#asof").max = new Date().toISOString().slice(0, 10);
   $("#asof").min = "2018-04-01";
   setAsOf(state.asOf, false);

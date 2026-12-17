@@ -14,17 +14,29 @@
   <link rel="stylesheet" href="css/dynamic.css">
   <link rel="stylesheet" href="css/theme.css">
   <link rel="stylesheet" href="css/overview.css">
+  <link rel="stylesheet" href="css/showcase.css">
   <script>
     // Theme before first paint, so a light-theme visitor never sees a dark flash.
     (function () {
       var t = localStorage.getItem("finsight-theme");
       if (!t) t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
       document.documentElement.dataset.theme = t;
+      var a = localStorage.getItem("finsight-accent");
+      if (a && a !== "iris") document.documentElement.dataset.accent = a;
+      // The intro plays once per browser session, and never for visitors who prefer reduced motion.
+      if (sessionStorage.getItem("finsight-intro") || matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("no-splash");
+      sessionStorage.setItem("finsight-intro", "1");
     })();
   </script>
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
+  <div class="splash" aria-hidden="true">
+    <div class="splash-in">
+      <span class="splash-mark"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19V5h11M7 12h9"/></svg></span>
+      <span class="splash-word"><span style="--i:0">F</span><span style="--i:1">i</span><span style="--i:2">n</span><span style="--i:3">S</span><span style="--i:4">i</span><span style="--i:5">g</span><span style="--i:6">h</span><span style="--i:7">t</span></span>
+    </div>
+  </div>
   <a class="skip" href="#view">Skip to content</a>
   <header class="topbar">
     <div class="navbar">
@@ -42,6 +54,10 @@
           <label for="asof"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg><span>As of</span></label>
           <input type="date" id="asof" aria-label="As known on">
           <button class="icon-btn sm reset" id="asof-reset" aria-label="Back to today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+        </div>
+        <div class="accent-wrap">
+          <button class="icon-btn accent-btn" id="accent" aria-label="Colour theme" aria-haspopup="true" aria-expanded="false"><span class="swatch"></span></button>
+          <div class="accent-pop" id="accent-pop" role="menu" aria-label="Colour theme"></div>
         </div>
         <button class="icon-btn" id="theme" aria-label="Switch theme"></button>
       </div>

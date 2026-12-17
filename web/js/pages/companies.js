@@ -2,6 +2,7 @@
 // the latest revenue, growth and margin (from the screener), filtered by segment and search and sorted with animation.
 import { $, $$, api, asOfParam, esc, icon, state, SEG, segmented, crore, pct, initials, indian, showTip, hideTip, REDUCED } from "../lib.js";
 import { marketData, move, spark, shortDate, WINDOWS, WINDOW_LABEL } from "../market.js";
+import { companySphere } from "../scene3d.js";
 
 // Colour intensity of a market-map tile reaches full strength at this move, per window.
 const CAP = { "1D": 3, "1W": 6, "1M": 12, "1Y": 40 };
@@ -13,6 +14,18 @@ export async function render(page) {
     <p class="lede">26 listed companies in IT services, AI and engineering, and fintech. Financials, prices and governance
       data cover all 26. Annual reports and earnings-call transcripts cover the five marked
       <span class="pill info">${icon("doc", 12)} documents</span>; management commentary is available only for those.</p>
+    <section class="card scene-card uni-card" id="uni">
+      <div class="uni-copy">
+        <h3>The coverage universe</h3>
+        <p>Each point is a company, grouped in bands by segment and linked to its nearest neighbours in the same segment.
+          A ring marks the companies with annual reports and call transcripts. Drag to turn the globe; click a point to
+          open the company.</p>
+        <div class="uni-nums" id="uni-nums"></div>
+        <div class="scene-legend">${Object.entries(SEG).map(([s, c]) => `<span><i style="background:${c}"></i>${esc(s)}</span>`).join("")}
+          <span><i class="ring"></i>documents</span></div>
+      </div>
+      <canvas class="scene-canvas" id="uni-canvas" role="img" aria-label="Sphere of the covered companies"></canvas>
+    </section>
     <section class="card mmap-card" id="mmap"><div class="skeleton" style="height:220px"></div></section>
     <div class="toolbar">
       <div class="segmented" id="seg"><button class="active" data-v="">All</button>${Object.keys(SEG).map((s) =>
@@ -28,6 +41,11 @@ export async function render(page) {
 
   const grid = $("#grid", page);
   const cos = state.companies.length ? state.companies : await api("/companies");
+  const segCount = Object.keys(SEG).map((s) => cos.filter((c) => c.segment === s).length);
+  $("#uni-nums", page).innerHTML = [[cos.length, "companies"], [segCount.filter(Boolean).length, "segments"],
+    [cos.filter((c) => c.doc_coverage).length, "with documents"]].map(([n, k]) => `<div><b>${n}</b><span>${k}</span></div>`).join("");
+  $("#uni-canvas", page).setAttribute("aria-label", `Sphere of ${cos.length} companies: ${Object.keys(SEG).map((s, i) => `${segCount[i]} ${s}`).join(", ")}; ${cos.filter((c) => c.doc_coverage).map((c) => c.symbol).join(", ")} have documents.`);
+  const globe = companySphere($("#uni-canvas", page), cos, { onPick: (sym) => (location.hash = `#/company/${sym}`) });
   const [statsRes, mktRes] = await Promise.allSettled([
     Promise.all(["revenue", "operating_margin", "revenue_yoy"].map((m) => api("/screener", { metric: m, ...asOfParam() }))),
     marketData(),
@@ -151,5 +169,5 @@ export async function render(page) {
   drawMap();
   paintCards();
   apply();
-  return () => hideTip();
+  return () => { hideTip(); globe.stop(); };
 }

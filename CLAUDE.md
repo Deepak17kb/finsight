@@ -750,3 +750,10 @@ For each phase: short plan → implement → `pytest` → run on real data → u
   Source Serif 4, Source Code Pro (SIL OFL, Reserved Font Name "Source": never subset) copied unmodified from the
   Streamlit package in `.venv` into `web/fonts/`, so the earlier font-download question is moot. `/market` index now has
   a dated one-year `history` (tested). 406 tests pass, 3 skipped.
+- 2026-12-18 (later): **3D views and colour themes** (Deepak: "surprise me more ... 3d figures"). `web/js/scene3d.js`
+  (canvas, no library): the 3D market skyline on Overview (bar height = 1D/1W/1M/1Y move, below the glass floor = fell;
+  drag, arrow keys, hover, click to open; pause button; top-3 rises and falls labelled), the company globe on Companies
+  (five with documents ringed) and a wave field behind the hero. `web/css/showcase.css`: accents Iris / Lime / Orchid /
+  Platinum (`data-accent`, picker in the top bar and palette; segment and status colours unchanged), a once-per-session
+  intro, a hover light beam on cards and a stamp on verified answers. Everything stops under reduced motion. Checked in
+  Chrome in both themes with all four accents, with no console errors. 406 tests pass, 3 skipped.

@@ -3,6 +3,10 @@
 // (/market, /market/results, /trust, /redteam/latest), as known on the "As of" date; this file only draws.
 import { $, $$, api, esc, icon, indian, state, SEG, countUp, showTip, hideTip, REDUCED } from "../lib.js";
 import { marketData, resultsData, move, shortDate, WINDOWS, WINDOW_LABEL } from "../market.js";
+import { waveField, skyline } from "../scene3d.js";
+
+const PAUSE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+const PLAY = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></svg>';
 
 const EXAMPLES = [
   "How did HCLTech's revenue and margins change in FY2026?",
@@ -34,6 +38,7 @@ export async function render(page) {
   page.classList.add("ov");
   page.innerHTML = `
     <section class="ov-hero">
+      <canvas class="ov-wave" id="ov-wave" aria-hidden="true"></canvas>
       <div class="ov-copy">
         <span class="eyebrow">Equity research · India</span>
         <h1 class="ov-title"><span class="ln"><span>Ask about Indian tech stocks.</span></span>
@@ -57,11 +62,11 @@ export async function render(page) {
     </section>
 
     <div class="ov-stats" id="ov-stats">
-      <div class="card ov-stat" style="--i:0"><div class="k">Companies covered</div><div class="v"><span data-n="${n}">0</span></div>
+      <div class="card ov-stat beam" style="--i:0"><div class="k">Companies covered</div><div class="v"><span data-n="${n}">0</span></div>
         <div class="f">${withDocs ? `${withDocs} with annual reports and call transcripts` : "figures, prices and governance"}</div></div>
-      <div class="card ov-stat" style="--i:1" id="st-xc"><div class="k">XBRL and PDF figures agree</div><div class="v skeleton-text">…</div><div class="f">&nbsp;</div></div>
-      <div class="card ov-stat" style="--i:2" id="st-fl"><div class="k">Open data-quality flags</div><div class="v skeleton-text">…</div><div class="f">&nbsp;</div></div>
-      <div class="card ov-stat" style="--i:3" id="st-rt"><div class="k">Invented figures, red-team tests</div><div class="v skeleton-text">…</div><div class="f">&nbsp;</div></div>
+      <div class="card ov-stat beam" style="--i:1" id="st-xc"><div class="k">XBRL and PDF figures agree</div><div class="v skeleton-text">…</div><div class="f">&nbsp;</div></div>
+      <div class="card ov-stat beam" style="--i:2" id="st-fl"><div class="k">Open data-quality flags</div><div class="v skeleton-text">…</div><div class="f">&nbsp;</div></div>
+      <div class="card ov-stat beam" style="--i:3" id="st-rt"><div class="k">Invented figures, red-team tests</div><div class="v skeleton-text">…</div><div class="f">&nbsp;</div></div>
     </div>
 
     <div class="ov-bar">
@@ -69,10 +74,30 @@ export async function render(page) {
       <div class="range" id="ov-win" role="group" aria-label="Move window"></div>
     </div>
     <div class="bento">
-      <section class="card b-movers" id="ov-movers"><div class="skeleton" style="height:260px"></div></section>
-      <section class="card b-breadth" id="ov-breadth"><div class="skeleton" style="height:260px"></div></section>
-      <section class="card b-results" id="ov-results"><div class="skeleton" style="height:260px"></div></section>
+      <section class="card b-movers beam" id="ov-movers"><div class="skeleton" style="height:260px"></div></section>
+      <section class="card b-breadth beam" id="ov-breadth"><div class="skeleton" style="height:260px"></div></section>
+      <section class="card b-results beam" id="ov-results"><div class="skeleton" style="height:260px"></div></section>
     </div>
+
+    <section class="card scene-card sky-card" id="ov-sky">
+      <div class="sky-glow" aria-hidden="true"></div>
+      <div class="scene-head">
+        <div><h3>The market in 3D</h3>
+          <p>One bar per company, in rows by segment. Bars rise above the glass floor for gains and sink below it for
+            losses; height is the price move over the window. Drag to turn it, hover for the figures, click a bar to open
+            the company.</p></div>
+        <div class="scene-tools">
+          <div class="range" id="sky-win" role="group" aria-label="Move window"></div>
+          <button class="icon-btn" id="sky-spin" aria-label="Pause rotation" aria-pressed="false">${PAUSE}</button>
+          <button class="icon-btn" id="sky-reset" aria-label="Reset view">${icon("replay", 16)}</button>
+        </div>
+      </div>
+      <canvas class="scene-canvas" id="sky-canvas" role="img" tabindex="0" aria-label="3D market skyline"></canvas>
+      <div class="scene-foot">
+        <div class="scene-legend">${Object.entries(SEG).map(([s, c]) => `<span><i style="background:${c}"></i>${esc(s)}</span>`).join("")}</div>
+        <span class="scene-hint">Drag or use <kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> · the same moves as Top movers and Breadth, in 2D</span>
+      </div>
+    </section>
 
     <h2 class="section ov-how-title">How an answer is made</h2>
     <section class="ov-how">${STEPS.map((s, i) => `
@@ -89,6 +114,7 @@ export async function render(page) {
   ta.addEventListener("input", () => { ta.style.height = "auto"; ta.style.height = `${Math.min(ta.scrollHeight, 160)}px`; });
   $(".ov-chips", page).addEventListener("click", (e) => { const b = e.target.closest("[data-q]"); if (b) go(b.dataset.q); });
   $$("[data-n]", page).forEach((el) => countUp(el, Number(el.dataset.n), { dur: 900 }));
+  const unwave = waveField($("#ov-wave", page));
 
   // ------------------------------------------------------------------------------------------ data --
   const [mktR, feedR, trustR, rtR] = await Promise.allSettled([marketData(), resultsData(6), api("/trust"), api("/redteam/latest")]);
@@ -99,26 +125,46 @@ export async function render(page) {
   const mkt = mktR.status === "fulfilled" ? mktR.value : null;
   if (!mkt) {
     for (const id of ["#ov-index", "#ov-movers", "#ov-breadth"]) $(id, page).innerHTML = `<div class="faint">${icon("alert", 15)} Prices are unavailable right now.</div>`;
-    return () => hideTip();
+    $("#ov-sky", page).hidden = true;
+    return () => { hideTip(); unwave(); };
   }
   $("#ov-through", page).textContent = `Closes to ${shortDate(mkt.through)}, from adjusted prices`;
   let win = sessionStorage.getItem("finsight-window") || "1D";
-  const winEl = $("#ov-win", page);
+  const winEl = $("#ov-win", page), skyWin = $("#sky-win", page);
+  const sky = skyline($("#sky-canvas", page), mkt, { window: win, onPick: (sym) => (location.hash = `#/company/${sym}`) });
   const paint = () => {
-    winEl.innerHTML = WINDOWS.map((w) => `<button data-w="${w}" class="${w === win ? "active" : ""}" aria-pressed="${w === win}">${w}</button>`).join("");
+    const btns = WINDOWS.map((w) => `<button data-w="${w}" class="${w === win ? "active" : ""}" aria-pressed="${w === win}">${w}</button>`).join("");
+    winEl.innerHTML = btns;
+    skyWin.innerHTML = btns;
     movers($("#ov-movers", page), mkt, win);
     breadth($("#ov-breadth", page), mkt, win);
+    sky.setWindow(win);
   };
-  winEl.addEventListener("click", (e) => {
+  const pickWin = (e) => {
     const b = e.target.closest("[data-w]");
     if (!b || b.dataset.w === win) return;
     win = b.dataset.w;
     sessionStorage.setItem("finsight-window", win);
     paint();
+  };
+  winEl.addEventListener("click", pickWin);
+  skyWin.addEventListener("click", pickWin);
+  const spinBtn = $("#sky-spin", page);
+  const spinUi = (on) => {
+    spinBtn.innerHTML = on ? PAUSE : PLAY;
+    spinBtn.setAttribute("aria-label", on ? "Pause rotation" : "Resume rotation");
+    spinBtn.setAttribute("aria-pressed", String(!on));
+  };
+  spinUi(sky.spinning());
+  spinBtn.addEventListener("click", () => spinUi(sky.toggleSpin()));
+  $("#sky-reset", page).addEventListener("click", () => sky.reset());
+  $("#sky-canvas", page).addEventListener("keydown", (e) => {
+    const k = { ArrowLeft: [-0.12, 0], ArrowRight: [0.12, 0], ArrowUp: [0, -0.08], ArrowDown: [0, 0.08] }[e.key];
+    if (k) { e.preventDefault(); sky.nudge(...k); }
   });
   paint();
   const ix = indexCard($("#ov-index", page), mkt);
-  return () => { hideTip(); ix?.(); };
+  return () => { hideTip(); ix?.(); sky.stop(); unwave(); };
 }
 
 // -------------------------------------------------------------------------------------------- stat tiles --
