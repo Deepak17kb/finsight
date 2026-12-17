@@ -64,6 +64,13 @@ app = FastAPI(title="FinSight", version="0.6.0", lifespan=lifespan,
               description="Research copilot for Indian IT, AI and fintech companies: every figure verified, "
                           "every answer auditable.")
 
+# Cross-origin access only for the origins listed in FINSIGHT_CORS_ORIGINS (comma-separated), e.g. the GitHub Pages
+# copy of the web UI that calls the hosted demo. Unset (the default) means same-origin only.
+_cors = [o.strip() for o in os.environ.get("FINSIGHT_CORS_ORIGINS", "").split(",") if o.strip()]
+if _cors:
+    from fastapi.middleware.cors import CORSMiddleware
+    app.add_middleware(CORSMiddleware, allow_origins=_cors, allow_methods=["GET", "POST"], allow_headers=["*"])
+
 
 class AskRequest(BaseModel):
     question: str = Field(min_length=3, max_length=MAX_QUESTION)

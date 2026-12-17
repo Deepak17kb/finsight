@@ -2,7 +2,7 @@
 // verified answer with figure marks, citation chips and a source drawer that shows the cited page highlighted.
 import {
   $, $$, esc, h, icon, state, toast, REASONS, REDUCED, renderAnswer, citedFigures, parseCitation, docName,
-  openDrawer, showPage,
+  openDrawer, showPage, API_BASE,
 } from "../lib.js";
 
 const EXAMPLES = [
@@ -219,7 +219,7 @@ function answerCard(a, turn) {
       act.disabled = true;
       act.innerHTML = `<span class="spinner"></span> Replaying…`;
       try {
-        const r = await fetch(`/answers/${a.answer_id}/replay`, { method: "POST" }).then((x) => x.json());
+        const r = await fetch(`${API_BASE}/answers/${a.answer_id}/replay`, { method: "POST" }).then((x) => x.json());
         if (r.identical) toast(`Replay #${esc(r.replay_id)} reproduced answer #${esc(a.answer_id)} exactly.`, "good", 6000);
         else toast(`Replay #${esc(r.replay_id)} differs:<br>${(r.differences || []).map((d) => `· ${esc(d)}`).join("<br>")}`, "warn", 9000);
       } catch (err) { toast(`Replay failed: ${esc(err.message)}`, "bad"); }
@@ -275,7 +275,7 @@ async function run(turn) {
   const params = new URLSearchParams({ question: turn.question, session_id: sessionId() });
   if (turn.asOf) params.set("as_of", turn.asOf);
   try {
-    const resp = await fetch(`/ask/stream?${params}`);
+    const resp = await fetch(`${API_BASE}/ask/stream?${params}`);
     if (!resp.ok) {
       let msg = resp.statusText;
       try { msg = (await resp.json()).detail || msg; } catch { /* not JSON */ }

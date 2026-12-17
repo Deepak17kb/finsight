@@ -1,7 +1,7 @@
 // One company: KPI tiles that count up, animated charts with table views, and tabs for governance, the guidance
 // record, the latest call and report changes. Everything comes from GET /companies/{symbol} (point in time).
 import {
-  $, $$, api, asOfParam, esc, h, icon, state, SEG, tabs, animateCounters, crore, pct, indian, initials, showPage, stagger, docName,
+  $, $$, api, asOfParam, esc, h, icon, state, SEG, tabs, animateCounters, crore, pct, indian, initials, showPage, stagger, docName, API_BASE,
 } from "../lib.js";
 import { chartCard, tableHtml, groupedBars, lines, divergingBars, ring } from "../charts.js";
 
@@ -39,7 +39,7 @@ export async function render(page, symbol) {
           ${c.doc_coverage ? `<span class="pill info">${icon("doc", 12)} annual reports + call transcripts</span>` : '<span class="pill">figures + governance only</span>'}</div></div>
       <div class="actions">
         <button class="btn primary" id="ask-co">${icon("ask", 16)} Ask about ${esc(c.name.split(" ")[0])}</button>
-        <a class="btn" href="/companies/${esc(c.symbol)}/note.pdf${state.asOf ? `?as_of=${esc(state.asOf)}` : ""}" target="_blank" rel="noopener">${icon("pdf", 16)} Research note</a>
+        <a class="btn" href="${API_BASE}/companies/${esc(c.symbol)}/note.pdf${state.asOf ? `?as_of=${esc(state.asOf)}` : ""}" target="_blank" rel="noopener">${icon("pdf", 16)} Research note</a>
       </div>
     </div>
     ${last ? `<div class="grid g5 stagger" id="kpis" style="margin-top:26px">

@@ -153,3 +153,21 @@ def test_screener_and_trust(client):
     assert {"facts", "crosscheck", "issues", "restatements"} <= set(t)
     assert all(i["kind"] in ("filing_error", "our_extraction", "classification", "regrouping", "restatement",
                              "explained") for i in t["issues"])
+
+
+def test_cors_only_for_listed_origins(monkeypatch):
+    """The GitHub Pages copy of the UI may call the API; no other origin gets CORS headers."""
+    import importlib
+    import finsight.api.app as appmod
+    monkeypatch.setenv("FINSIGHT_CORS_ORIGINS", "https://deepak17kb.github.io")
+    mod = importlib.reload(appmod)
+    try:
+        from fastapi.testclient import TestClient
+        c = TestClient(mod.app)
+        ok = c.options("/health", headers={"Origin": "https://deepak17kb.github.io", "Access-Control-Request-Method": "GET"})
+        assert ok.headers.get("access-control-allow-origin") == "https://deepak17kb.github.io"
+        bad = c.options("/health", headers={"Origin": "https://evil.example", "Access-Control-Request-Method": "GET"})
+        assert bad.headers.get("access-control-allow-origin") is None
+    finally:
+        monkeypatch.delenv("FINSIGHT_CORS_ORIGINS")
+        importlib.reload(appmod)

@@ -39,7 +39,10 @@ MAX_FILE_MB = 8
 
 def stage() -> dict:
     if STAGE.exists():
-        shutil.rmtree(STAGE)
+        def _writable(func, path, _exc):  # git marks its objects read-only on Windows
+            os.chmod(path, 0o700)
+            func(path)
+        shutil.rmtree(STAGE, onerror=_writable)
     ignore = shutil.ignore_patterns("__pycache__", "*.pyc")
     shutil.copytree(ROOT / "finsight", STAGE / "finsight", ignore=ignore)
     shutil.copytree(ROOT / "web", STAGE / "web", ignore=ignore)

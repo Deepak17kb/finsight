@@ -16,3 +16,5 @@ services:
         value: "1"
       - key: FINSIGHT_ENV
         value: demo
+      - key: FINSIGHT_CORS_ORIGINS
+        value: https://deepak17kb.github.io

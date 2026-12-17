@@ -22,11 +22,14 @@ export const REASONS = {
 };
 
 // ------------------------------------------------------------------------------------------------- API --
+// API origin: empty when the API serves these pages; set by <meta name="finsight-api"> when the pages are hosted
+// elsewhere (the GitHub Pages copy points it at the hosted demo API).
+export const API_BASE = (document.querySelector('meta[name="finsight-api"]')?.content || "").replace(/\/$/, "");
 const cache = new Map();
 export async function api(path, params = {}, { fresh = false } = {}) {
   const q = new URLSearchParams();
   for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== null && v !== "") q.set(k, v);
-  const url = path + (q.toString() ? `?${q}` : "");
+  const url = API_BASE + path + (q.toString() ? `?${q}` : "");
   if (!fresh && cache.has(url)) return cache.get(url);
   const p = fetch(url).then(async (r) => {
     if (!r.ok) {
@@ -77,7 +80,7 @@ export function docName(citation) {
   if (!m) return citation || "";
   return `${m[1]} · ${m[2].replace(/_/g, " ")}${m[3] ? `, p.${m[3]}` : ""}`;
 }
-export const docLink = (path, page) => `/documents/${path}${page ? `#page=${page}` : ""}`;
+export const docLink = (path, page) => `${API_BASE}/documents/${path}${page ? `#page=${page}` : ""}`;
 export function parseCitation(c) {
   const m = /^(data\/pdfs\/[^#]+\.pdf)(?:#page=(\d+))?$/.exec(c || "");
   return m ? { path: m[1], page: m[2] ? Number(m[2]) : null } : null;
@@ -247,7 +250,7 @@ export function closeDrawer() {
 
 /** The cited page as an image, the given figures highlighted (GET /evidence/page.png). Click zooms where clicked. */
 export function pageShot(path, page, values = []) {
-  const src = `/evidence/page.png?${new URLSearchParams({ doc: path, page, values: values.join(","), dpi: 130 })}`;
+  const src = `${API_BASE}/evidence/page.png?${new URLSearchParams({ doc: path, page, values: values.join(","), dpi: 130 })}`;
   return `<div class="page-shot" data-shot><div class="skeleton" style="position:absolute;inset:0"></div>
     <img alt="Page ${esc(page)} of ${esc(docName(path))}" src="${esc(src)}" onload="this.previousElementSibling.remove()">
     <div class="scan"></div></div>`;
