@@ -1219,10 +1219,10 @@ docker compose up -d                           # Postgres alone, as the nightly 
   question in the screenshot (SQL, ratio engine and three earnings calls) answered and verified in 39.8 s with the
   reranker on CPU (answer #489).
 - **Public demo (live): https://deepak17kb.github.io/finsight-site/** — the web UI on GitHub Pages (public repo
-  `Deepak17kb/finsight-site`, pages only), calling the demo API at https://finsight-demo-g4a2.onrender.com. The API
+  `Deepak17kb/finsight-site`: the demo package plus the pages in `docs/`), calling the demo API at https://finsight-demo-g4a2.onrender.com. The API
   allows cross-origin calls only from `FINSIGHT_CORS_ORIGINS` (set to the GitHub Pages origin in `render.yaml`).
 - **Demo API:** on Render's free tier (deployed 2026-12-17 from
-  the private repo staged by `scripts/build_demo_space.py --github`; Blueprint `deploy/hf_space/render.yaml`).
+  the same public repo, staged by `scripts/build_demo_space.py --github Deepak17kb/finsight-site --site-api <API URL>`; Blueprint `deploy/hf_space/render.yaml`).
   Figures, prices and governance for all 26 companies; no documents, raw NSE files, models or audit records;
   Gemini/Groq instead of the local LLM; 30 questions an hour. It sleeps after 15 idle minutes, so the first visit
   can take about a minute. Checked live: every page 200, `/documents/.env` 404, and an Infosys FY2026 revenue and

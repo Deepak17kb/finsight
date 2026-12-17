@@ -103,6 +103,17 @@ def push(space: str | None, public: bool) -> str:
     return space
 
 
+def add_site(api_url: str) -> None:
+    """The web UI as static GitHub Pages files in docs/, pointed at the hosted demo API."""
+    shutil.copytree(ROOT / "web", STAGE / "docs")
+    index = STAGE / "docs" / "index.html"
+    html = index.read_text(encoding="utf-8")
+    meta = '<meta name="finsight-api" content="">'
+    assert meta in html, "web/index.html lost its finsight-api meta tag"
+    index.write_text(html.replace(meta, f'<meta name="finsight-api" content="{api_url.rstrip("/")}">'), encoding="utf-8")
+    (STAGE / "docs" / ".nojekyll").write_text("", encoding="utf-8")
+
+
 def push_github(repo: str) -> None:
     import subprocess
 
@@ -124,16 +135,20 @@ def main() -> None:
     ap.add_argument("--push", action="store_true")
     ap.add_argument("--public", action="store_true", help="create the Space public (default: private)")
     ap.add_argument("--space", help="repo id, default <your user>/finsight")
-    ap.add_argument("--github", metavar="OWNER/REPO", help="push the staged folder to this private GitHub repo")
+    ap.add_argument("--github", metavar="OWNER/REPO", help="push the staged folder to this GitHub repo")
+    ap.add_argument("--site-api", metavar="URL", help="also stage the web UI in docs/ for GitHub Pages, calling this API")
     a = ap.parse_args()
     get_settings()
     m = stage()
+    if a.site_api:
+        add_site(a.site_api)
+        check()
     size = sum(p.stat().st_size for p in STAGE.rglob("*") if p.is_file()) / 1e6
     print(json.dumps({t: v["rows"] for t, v in m["tables"].items()}), f"data as of {m['data_as_of']}")
     print(f"staged {STAGE.relative_to(ROOT)} ({size:.1f} MB); checks passed")
     if a.github:
         push_github(a.github)
-        print(f"pushed to https://github.com/{a.github} (private); Render builds it from render.yaml")
+        print(f"pushed to https://github.com/{a.github}; Render builds it from render.yaml")
     if a.push:
         space = push(a.space, a.public)
         print(f"pushed: https://huggingface.co/spaces/{space} ({'public' if a.public else 'private'}); "

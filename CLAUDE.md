@@ -731,3 +731,8 @@ For each phase: short plan → implement → `pytest` → run on real data → u
   GitHub link). Public repo `Deepak17kb/finsight-site` holds only `web/` with `<meta name="finsight-api">` set to the
   Render API; the API allows CORS only from `FINSIGHT_CORS_ORIGINS` (GitHub Pages origin, in `render.yaml`). To update
   the site: copy `web/` again, set the meta, push. Checked live: TCS FY2026 margin question answered from the GitHub page.
+- 2026-12-17 (later): **demo and site merged into one public repo `Deepak17kb/finsight-site`** (Deepak: keep the link).
+  Root = demo package (Render builds it; same service `srv-dchvar1ksfps73ak8uc0`, same URL and keys, source switched in
+  Render settings); `docs/` = the web UI for GitHub Pages (source `/docs`). Link unchanged:
+  https://deepak17kb.github.io/finsight-site/. Update both with `scripts/build_demo_space.py --github
+  Deepak17kb/finsight-site --site-api https://finsight-demo-g4a2.onrender.com`. `finsight-demo` archived (private).
