@@ -46,7 +46,7 @@ flowchart LR
   stored, and `replay(answer_id)` reproduces it.
 - **Engineering:** FastAPI with streaming; a web app served by the API with a live agent trace, page citations
   that open the cited page with the figures marked, and point-in-time company pages; Langfuse tracing per agent
-  step; Docker for every service; GitHub Actions CI (408 tests plus a code-decided eval subset); and a nightly
+  step; Docker for every service; GitHub Actions CI (409 tests plus a code-decided eval subset); and a nightly
   automatic data update.
 
 ## Results at a glance
@@ -1104,6 +1104,15 @@ HTML, CSS and JavaScript modules: no build step, no new Python or npm package, a
   resolution; pointer effects run once per frame. On the server, `/market`, `/market/results`, `/market/race` and
   `/trust` are cached on disk until the data changes, the hosted demo warms that cache at start-up, and these
   read-only answers carry a 5-minute browser cache.
+- **Page changes and the public site.** A page change shows the new page with its placeholders at once and slides it
+  in (0.34 s); its data fills in after. It used to wait for the data first, which froze the old page for as long as
+  the hosted API took. Each page's code loads in the background after the first page. On the GitHub Pages copy,
+  read-only answers are ready-made: `scripts/site_snapshot.py` loads the demo data into a scratch database, runs the
+  demo API in-process and saves its answers (91 files, about 1.2 MB: Home, Companies, every company page, every
+  Screener measure and period, Trust, Red-team tests) to `docs/snap/`. They match the hosted API exactly, apart from
+  the date they were made. The site reads them first and wakes the API in the background, so pages open in
+  13-373 ms (measured on a local copy) even while the free Render server sleeps; questions, PDFs and any "As of"
+  date still go to the API.
 - **Throughout.** An "As of" date in the top bar (pages answer as known on that date), a status line with the
   latest price date and filing date (`GET /health`), a footer naming the data sources and stating that nothing
   here is investment advice, page titles in the browser tab, a command palette (Ctrl+K or `/`), dark and light

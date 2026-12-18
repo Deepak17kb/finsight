@@ -1,5 +1,5 @@
 // App shell: hash router with view transitions, navigation, theme, time machine, command palette, API status.
-import { $, $$, api, esc, h, icon, state, transition, closeDrawer, toast, REDUCED, SEG } from "./lib.js";
+import { $, $$, api, esc, h, icon, state, transition, closeDrawer, toast, REDUCED, SEG, API_BASE, usesSnapshot } from "./lib.js";
 import { initFx } from "./fx.js";
 import { initTape } from "./market.js";
 import { startTour } from "./tour.js";
@@ -41,15 +41,21 @@ async function render() {
   document.body.dataset.page = route.id;                      // the price ticker shows on Home only
   const mod = await def.load();
   if (token !== renderToken) return;
-  const swap = async () => {
-    if (current?.cleanup) current.cleanup();
+  // The new page (with its skeletons) goes in at once and the slide runs straight away; its data fills in after.
+  // Waiting for render() here froze the old page until the data arrived, over a second on the hosted API.
+  const swap = () => {
+    if (current) { current.dead = true; current.cleanup?.(); }
     const view = $("#view");
     view.innerHTML = "";
     const page = h('<div class="page"></div>');
     view.append(page);
     crumbs(route);
     window.scrollTo({ top: 0, behavior: "instant" });
-    current = { cleanup: await mod.render(page, route.arg) };
+    const entry = { cleanup: null, dead: false };
+    current = entry;
+    Promise.resolve(mod.render(page, route.arg))
+      .then((c) => { if (entry.dead) c?.(); else entry.cleanup = c; })
+      .catch((err) => console.error("page render failed", err));
   };
   const vt = transition(swap);
   if (!vt) return;
@@ -188,6 +194,10 @@ async function boot() {
     if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); openPalette(); }
   });
   window.addEventListener("hashchange", render);
+  // Hovering or focusing a menu item loads that page's code ahead of the click.
+  $("#nav").addEventListener("pointerover", (e) => ROUTES.find((r) => r.id === e.target.closest(".nav-item")?.dataset.id)?.load());
+  $("#nav").addEventListener("focusin", (e) => ROUTES.find((r) => r.id === e.target.closest(".nav-item")?.dataset.id)?.load());
+  if (usesSnapshot) fetch(`${API_BASE}/health`).catch(() => {});  // wake the hosted API now, so questions are quick later
 
   try {
     const [health, cos] = await Promise.all([api("/health"), api("/companies")]);
@@ -209,5 +219,7 @@ async function boot() {
     $("#api-status").textContent = "Server not reachable";
   }
   render();
+  const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1500));
+  idle(() => { [...ROUTES, COMPANY].forEach((r) => r.load()); });   // every page's code, once the first page is up
 }
 boot();

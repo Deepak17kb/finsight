@@ -16,6 +16,7 @@ const TRICKS = {
 
 export async function render(page) {
   let run;
+  page.innerHTML = `${trustTabs("red")}<div class="skeleton" style="height:420px;margin-top:20px"></div>`;
   try { run = await api("/redteam/latest"); }
   catch { page.innerHTML = `${trustTabs("red")}<div class="card" style="margin-top:30px">${icon("alert")} No red-team run yet: run <span class="mono">scripts/red_team.py</span>.</div>`; return; }
   const s = run.summary;

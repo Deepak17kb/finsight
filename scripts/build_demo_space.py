@@ -110,8 +110,17 @@ def add_site(api_url: str) -> None:
     html = index.read_text(encoding="utf-8")
     meta = '<meta name="finsight-api" content="">'
     assert meta in html, "web/index.html lost its finsight-api meta tag"
-    index.write_text(html.replace(meta, f'<meta name="finsight-api" content="{api_url.rstrip("/")}">'), encoding="utf-8")
+    html = html.replace(meta, f'<meta name="finsight-api" content="{api_url.rstrip("/")}">\n'
+                              '  <meta name="finsight-snap" content="snap/">')
+    index.write_text(html, encoding="utf-8")
     (STAGE / "docs" / ".nojekyll").write_text("", encoding="utf-8")
+    # Ready-made answers for the read-only pages, computed by the demo's own code from the staged demo data, so the
+    # site opens without waiting for the hosted API (which sleeps when idle).
+    import subprocess
+
+    subprocess.run([sys.executable, str(ROOT / "scripts" / "site_snapshot.py"), str(STAGE / "demo_data"),
+                    str(STAGE / "docs" / "snap")], check=True)
+    check()
 
 
 def push_github(repo: str) -> None:

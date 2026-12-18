@@ -9,7 +9,8 @@ from fastapi.testclient import TestClient
 
 from finsight.api import app as api
 
-WEB = Path(__file__).resolve().parents[1] / "web"
+ROOT = Path(__file__).resolve().parents[1]
+WEB = ROOT / "web"
 client = TestClient(api.app)
 
 
@@ -77,3 +78,20 @@ def test_tour_targets_exist_and_the_ui_has_one_style():
         else:
             assert f'class="{sel[1:]}' in html, sel
     assert 'data-accent="ledger"' in html and "accent-pop" not in html     # one style; no colour-theme picker
+
+
+def test_site_snapshot_names_match_the_browser():
+    """scripts/site_snapshot.py writes the ready-made answers under the names web/js/lib.js looks for."""
+    import importlib.util
+    from urllib.parse import urlencode
+
+    spec = importlib.util.spec_from_file_location("site_snapshot", ROOT / "scripts" / "site_snapshot.py")
+    snap = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(snap)
+    assert snap.snap_name("/companies/INFY") == "companies_INFY.json"
+    assert snap.snap_name("/market/results", urlencode({"limit": 6})) == "market_results_limit_6.json"
+    assert snap.snap_name("/screener", urlencode({"metric": "roe", "period": "annual:2026"})) \
+        == "screener_metric_roe_period_annual_3A2026.json"
+    lib = (ROOT / "web" / "js" / "lib.js").read_text(encoding="utf-8")
+    assert '.replace(/^\\//, "").replace(/[^A-Za-z0-9.-]+/g, "_") + ".json"' in lib   # the same rule in the browser
+    assert '!q.has("as_of")' in lib                                                     # dated views always ask the API

@@ -782,3 +782,11 @@ For each phase: short plan → implement → `pytest` → run on real data → u
   load ~40-46 -> 97-106 fps, race 36 -> 92-94 fps (grain = canvas tile on its own layer; blur filters removed; race
   updates text-node data and eases rows itself). 408 tests pass, 3 skipped. Render free tier still adds ~1 s per
   API call.
+- 2026-12-19: **page changes and public-site loading** (Deepak: "still lag in changing pages and slides and slowly
+  loading"). Cause: the router awaited each page's data inside the view transition (old page frozen until the hosted
+  API answered), and the site waited for /health + /companies before the first page (about a minute on a sleeping
+  Render). Fixes: non-blocking page swap; slide 0.6 -> 0.34 s; page modules preloaded on idle and on menu hover;
+  `scripts/site_snapshot.py` (called by `build_demo_space.py --site-api`) writes the demo API's read-only answers to
+  `docs/snap/` (91 files, 1.2 MB; verified equal to the live API apart from as_of); `lib.js` reads `snap/` first when
+  `<meta name="finsight-snap">` is set and never for as_of views; the site pings /health to wake Render. Local copy:
+  page changes ready in 13-373 ms. 409 tests pass, 3 skipped.

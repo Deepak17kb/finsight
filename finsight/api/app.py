@@ -59,7 +59,9 @@ def _warm() -> None:
     try:
         d = date.today()
         market_pulse(None); market_results(None, 6); market_race(None, 365); trust()
-        screener("operating_margin", None, d)
+        for m in ("operating_margin", "revenue", "revenue_yoy"):   # Screener and the Companies page's cards
+            screener(m, None, d)
+        companies()
     except Exception:                                    # warming is best effort; requests compute on demand
         pass
 

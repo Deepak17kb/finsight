@@ -25,13 +25,22 @@ export const REASONS = {
 // API origin: empty when the API serves these pages; set by <meta name="finsight-api"> when the pages are hosted
 // elsewhere (the GitHub Pages copy points it at the hosted demo API).
 export const API_BASE = (document.querySelector('meta[name="finsight-api"]')?.content || "").replace(/\/$/, "");
+// Ready-made answers (GitHub Pages copy only): read-only GETs computed at publish time by scripts/site_snapshot.py from
+// the same demo data and code, so pages open without waiting for the hosted API, which sleeps when idle. Anything
+// with an "As of" date, and every question, still goes to the API.
+const SNAP_DIR = document.querySelector('meta[name="finsight-snap"]')?.content || "";
+let snapIndex = null;
+const snapName = (path, qs) => `${path}${qs ? `?${qs}` : ""}`.replace(/^\//, "").replace(/[^A-Za-z0-9.-]+/g, "_") + ".json";
+const snapHas = (name) => (snapIndex ??= fetch(SNAP_DIR + "index.json").then((r) => (r.ok ? r.json() : { files: [] }))
+  .then((j) => new Set(j.files)).catch(() => new Set())).then((s) => s.has(name));
+export const usesSnapshot = Boolean(SNAP_DIR);
 const cache = new Map();
 export async function api(path, params = {}, { fresh = false } = {}) {
   const q = new URLSearchParams();
   for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== null && v !== "") q.set(k, v);
   const url = API_BASE + path + (q.toString() ? `?${q}` : "");
   if (!fresh && cache.has(url)) return cache.get(url);
-  const p = fetch(url).then(async (r) => {
+  const live = () => fetch(url).then(async (r) => {
     if (!r.ok) {
       let detail = r.statusText;
       try { detail = (await r.json()).detail || detail; } catch { /* not JSON */ }
@@ -39,6 +48,10 @@ export async function api(path, params = {}, { fresh = false } = {}) {
     }
     return r.json();
   });
+  const name = SNAP_DIR && !q.has("as_of") ? snapName(path, q.toString()) : "";
+  const p = name
+    ? snapHas(name).then((has) => (has ? fetch(SNAP_DIR + name).then((r) => (r.ok ? r.json() : live())).catch(live) : live()))
+    : live();
   cache.set(url, p);
   p.catch(() => cache.delete(url));
   return p;
