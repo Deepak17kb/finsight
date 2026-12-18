@@ -46,7 +46,7 @@ flowchart LR
   stored, and `replay(answer_id)` reproduces it.
 - **Engineering:** FastAPI with streaming; a web app served by the API with a live agent trace, page citations
   that open the cited page with the figures marked, and point-in-time company pages; Langfuse tracing per agent
-  step; Docker for every service; GitHub Actions CI (404 tests plus a code-decided eval subset); and a nightly
+  step; Docker for every service; GitHub Actions CI (408 tests plus a code-decided eval subset); and a nightly
   automatic data update.
 
 ## Results at a glance
@@ -1045,6 +1045,13 @@ HTML, CSS and JavaScript modules: no build step, no new Python or npm package, a
   covered, XBRL and PDF figures that agree, open data-quality flags, invented figures in the red-team tests, all read
   from `/trust` and `/redteam/latest`); the top movers, breadth by segment with each segment's best and worst
   performer over 1D / 1W / 1M / 1Y; the latest results filed; and the five steps of an answer.
+- **The year in motion** (`web/js/race.js`, `GET /market/race`). A bar race of every company's share-price change
+  over the last year, one frame per trading week (52 frames, each series rebased to 0% at its first close in the
+  window). Bars slide into rank order as the weeks play, with the leader and NIFTY IT in the header and NIFTY IT as
+  a dashed line. Play, pause, drag the week slider, hover a bar for its figures, click it to open the company; a
+  table holds the final week. It plays once when scrolled into view, and not at all under reduced motion. The
+  NIFTY IT chart draws itself on arrival, with the number and date following the line, and has a Replay button.
+  Both respect the "As of" date (the race reads `prices_clean` up to it; a test checks this).
 - **3D views** (`web/js/scene3d.js`, drawn on `<canvas>` with no 3D library). *The market in 3D* on the Overview
   page shows one bar per company on a glass floor, in rows by segment. A bar's height is its price move over 1D, 1W,
   1M or 1Y: bars above the floor rose and bars below it fell, so the sign never depends on colour. You can drag it or
@@ -1089,6 +1096,14 @@ HTML, CSS and JavaScript modules: no build step, no new Python or npm package, a
 - **Trust.** Two tabs: *Data quality* (XBRL vs PDF reconciliation, filing errors with the filed value struck
   through next to the audited value, technical notes folded away) and *Red-team tests*. Home adds a "What you can do
   here" strip that points to Ask, Companies, Compare and Trust.
+- **Speed.** Measured in Chrome on the Overview page (144 Hz display): scrolling just after load went from about
+  40-46 fps to 97-106 fps, and the year race from 36 to 92-94 fps. The fixes: the paper grain is a noise tile drawn
+  once on a canvas and kept on its own layer (an SVG noise filter was re-drawn on every repaint beneath it); no
+  blur filters; the race changes only transforms and text-node data and eases its rows itself while playing (a CSS
+  transition restarted on every rank change halved the frame rate); the hero wave field draws at 30 fps at 1x
+  resolution; pointer effects run once per frame. On the server, `/market`, `/market/results`, `/market/race` and
+  `/trust` are cached on disk until the data changes, the hosted demo warms that cache at start-up, and these
+  read-only answers carry a 5-minute browser cache.
 - **Throughout.** An "As of" date in the top bar (pages answer as known on that date), a status line with the
   latest price date and filing date (`GET /health`), a footer naming the data sources and stating that nothing
   here is investment advice, page titles in the browser tab, a command palette (Ctrl+K or `/`), dark and light

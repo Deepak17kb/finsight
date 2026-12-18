@@ -77,7 +77,23 @@ function decode(el) {
   requestAnimationFrame(step);
 }
 
+// Paper grain: one small noise tile drawn once on a canvas. (An SVG noise filter here was re-drawn on every repaint
+// beneath it, which halved the frame rate.) Warm grey, soft speckle.
+function grainTile() {
+  const n = 120, c = document.createElement("canvas");
+  c.width = c.height = n;
+  const g = c.getContext("2d"), img = g.createImageData(n, n), d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    d[i] = 128; d[i + 1] = 115; d[i + 2] = 90;
+    const n = (Math.random() + Math.random()) / 2;          // softer than uniform noise, like the old fractal filter
+    d[i + 3] = Math.max(0, Math.min(1, (n - 0.5) * 0.9 + 0.2)) * 255;
+  }
+  g.putImageData(img, 0, 0);
+  document.documentElement.style.setProperty("--grain-img", `url(${c.toDataURL()})`);
+}
+
 function ambient() {
+  grainTile();
   const el = document.createElement("div");
   el.className = "ambient";
   el.setAttribute("aria-hidden", "true");
@@ -131,7 +147,12 @@ function pointerFx() {
   if (!FINE) return;
   let tilted = null;
   const untilt = () => { if (tilted) { tilted.style.removeProperty("--rx"); tilted.style.removeProperty("--ry"); tilted = null; } };
+  let ev = null, raf = 0;
   document.addEventListener("pointermove", (e) => {
+    ev = e;
+    if (!raf) raf = requestAnimationFrame(() => { raf = 0; move(ev); });
+  }, { passive: true });
+  const move = (e) => {
     const card = e.target.closest?.(".card");
     if (!card) { untilt(); return; }
     const r = card.getBoundingClientRect();
@@ -143,7 +164,7 @@ function pointerFx() {
     tilted = card;
     card.style.setProperty("--ry", `${((mx / r.width) - 0.5) * 8}deg`);
     card.style.setProperty("--rx", `${(0.5 - (my / r.height)) * 8}deg`);
-  }, { passive: true });
+  };
   document.addEventListener("pointerleave", untilt);
 }
 

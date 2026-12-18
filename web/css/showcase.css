@@ -60,7 +60,7 @@
 .sky-card .scene-canvas { height: clamp(320px, 42vw, 470px); margin: 4px 0 6px; }
 .sky-card::after { opacity: 0.35; }
 .sky-glow { position: absolute; inset: auto 10% -30% 10%; height: 60%; border-radius: 50%; pointer-events: none; z-index: 0;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 16%, transparent), transparent); filter: blur(30px); }
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 16%, transparent), transparent); }
 
 .uni-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 18px; align-items: center; margin: 4px 0 18px; }
 .uni-card .scene-canvas { height: 330px; }
@@ -96,7 +96,7 @@
   content: ""; position: absolute; inset: -3px; border-radius: inherit; border: 2px solid var(--good); pointer-events: none;
   animation: stamp-ring 0.9s 0.15s ease-out both;
 }
-@keyframes stamp { 0% { transform: scale(1.9) rotate(-9deg); opacity: 0; filter: blur(3px); } 60% { opacity: 1; filter: none; } 100% { transform: none; } }
+@keyframes stamp { 0% { transform: scale(1.9) rotate(-9deg); opacity: 0; } 60% { opacity: 1; filter: none; } 100% { transform: none; } }
 @keyframes stamp-ring { from { transform: scale(0.9); opacity: 0.9; } to { transform: scale(1.5); opacity: 0; } }
 
 /* ------------------------------------------------------------------------------------------ reduced motion */

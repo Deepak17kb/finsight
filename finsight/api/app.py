@@ -54,8 +54,21 @@ DEMO_MAX_PER_HOUR = int(os.getenv("FINSIGHT_DEMO_MAX_PER_HOUR", "30"))
 _runs: deque[float] = deque()
 _RATE_LOCK = threading.Lock()
 
+def _warm() -> None:
+    """Fill the cache for Home's data once at start-up, so the first visitor after a cold start does not wait."""
+    try:
+        d = date.today()
+        market_pulse(None); market_results(None, 6); market_race(None, 365); trust()
+        screener("operating_margin", None, d)
+    except Exception:                                    # warming is best effort; requests compute on demand
+        pass
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI):
+    if DEMO:
+        import threading
+        threading.Thread(target=_warm, daemon=True).start()
     yield
     from finsight import tracing
     tracing.flush()                                     # send buffered Langfuse spans before the process exits
@@ -83,6 +96,19 @@ def _cache():
     from diskcache import Cache
 
     return Cache(str(CACHE_DIR))
+
+
+def _cached(key: tuple, compute):
+    """A result that only changes when the data does: kept on disk, keyed by the latest loader run."""
+    with get_engine().connect() as conn:
+        k = (*key, dash.data_stamp(conn))
+        with _cache() as cache:
+            hit = cache.get(k)
+        if hit is None:
+            hit = jsonable_encoder(compute(conn))
+            with _cache() as cache:
+                cache.set(k, hit, expire=7 * 24 * 3600)
+    return hit
 
 
 def _rate_limit() -> None:
@@ -281,24 +307,30 @@ def screener(metric: str = "operating_margin", period: str | None = None, as_of:
 def market_pulse(as_of: date | None = None) -> dict:
     """Latest prices, 1D/1W/1M/1Y moves and sparklines for every company and NIFTY IT, as known on `as_of`."""
     d = as_of or date.today()
-    with get_engine().connect() as conn:
-        return mkt.pulse(conn, d)
+    return _cached(("market", d.isoformat()), lambda conn: mkt.pulse(conn, d))
 
 
 @app.get("/market/results")
 def market_results(as_of: date | None = None, limit: int = 12) -> list[dict]:
     """The latest quarterly results filed, newest first, with revenue and its YoY change."""
     d = as_of or date.today()
-    with get_engine().connect() as conn:
-        return mkt.recent_results(conn, d, max(1, min(limit, 26)))
+    n = max(1, min(limit, 26))
+    return _cached(("results", d.isoformat(), n), lambda conn: mkt.recent_results(conn, d, n))
+
+
+@app.get("/market/race")
+def market_race(as_of: date | None = None, days: int = 365) -> dict:
+    """Every company's price change since the start of the window, about weekly, for the bar race (point in time)."""
+    d = as_of or date.today()
+    n = max(30, min(days, 1100))
+    return _cached(("race", d.isoformat(), n), lambda conn: mkt.race(conn, d, n))
 
 
 @app.get("/trust")
 def trust() -> dict:
     from finsight.analysis.trust import trust_report
 
-    with get_engine().connect() as conn:
-        return jsonable_encoder(trust_report(conn))
+    return _cached(("trust",), trust_report)
 
 
 @app.get("/documents/{path:path}")
@@ -313,6 +345,19 @@ def document(path: str) -> FileResponse:
 mimetypes.add_type("text/javascript", ".js")
 mimetypes.add_type("text/css", ".css")
 mimetypes.add_type("font/woff2", ".woff2")
+
+
+# Read-only data that changes at most once a day: browsers may reuse it for a few minutes (navigation stays instant).
+_SHORT_CACHE = ("/market", "/trust", "/screener", "/companies", "/redteam/latest")
+
+
+@app.middleware("http")
+async def _short_browser_cache(request, call_next):
+    resp = await call_next(request)
+    if request.method == "GET" and resp.status_code == 200 and request.url.path.startswith(_SHORT_CACHE) \
+            and "cache-control" not in resp.headers:
+        resp.headers["Cache-Control"] = "max-age=300"
+    return resp
 
 
 @app.get("/", include_in_schema=False)

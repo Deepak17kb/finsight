@@ -1,10 +1,11 @@
 // Overview: the landing page. A question box, NIFTY IT over the last year, top movers, breadth by segment, the latest
 // results filed, the system's own quality record and how an answer is made. Every figure comes from the API
 // (/market, /market/results, /trust, /redteam/latest), as known on the "As of" date; this file only draws.
-import { $, $$, api, esc, icon, indian, state, SEG, countUp, showTip, hideTip, REDUCED } from "../lib.js";
+import { $, $$, api, asOfParam, esc, icon, indian, state, SEG, countUp, showTip, hideTip, REDUCED } from "../lib.js";
 import { marketData, resultsData, move, shortDate, WINDOWS, WINDOW_LABEL } from "../market.js";
 import { waveField, skyline } from "../scene3d.js";
 import { startTour, offerTour } from "../tour.js";
+import { yearRace } from "../race.js";
 
 const PAUSE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
 const PLAY = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></svg>';
@@ -98,6 +99,16 @@ export async function render(page) {
       <section class="card b-results beam" id="ov-results"><div class="skeleton" style="height:260px"></div></section>
     </div>
 
+    <section class="card yr-card" id="ov-race" aria-labelledby="yr-h">
+      <div class="scene-head">
+        <div><h3 id="yr-h">The year in motion</h3>
+          <p>Every company's share-price change over the past year, replayed week by week from adjusted closing prices.
+            Bars slide past each other as the leaders change; the dashed line is NIFTY IT. Drag the slider to stop on any
+            week, hover for the figures, click a bar to open the company.</p></div>
+      </div>
+      <div id="yr-body"><div class="skeleton" style="height:420px"></div></div>
+    </section>
+
     <section class="card scene-card sky-card" id="ov-sky">
       <div class="sky-glow" aria-hidden="true"></div>
       <div class="scene-head">
@@ -139,6 +150,7 @@ export async function render(page) {
   const unwave = waveField($("#ov-wave", page));
 
   // ------------------------------------------------------------------------------------------ data --
+  const raceP = api("/market/race", asOfParam()).catch(() => null);
   const [mktR, feedR, trustR, rtR] = await Promise.allSettled([marketData(), resultsData(6), api("/trust"), api("/redteam/latest")]);
   if (!page.isConnected) return;
   stats(page, trustR.status === "fulfilled" ? trustR.value : null, rtR.status === "fulfilled" ? rtR.value : null);
@@ -148,6 +160,7 @@ export async function render(page) {
   if (!mkt) {
     for (const id of ["#ov-index", "#ov-movers", "#ov-breadth"]) $(id, page).innerHTML = `<div class="faint">${icon("alert", 15)} Prices are unavailable right now.</div>`;
     $("#ov-sky", page).hidden = true;
+    $("#ov-race", page).hidden = true;
     return () => { hideTip(); unwave(); unoffer(); };
   }
   $("#ov-through", page).textContent = `Closes to ${shortDate(mkt.through)}, from adjusted prices`;
@@ -187,7 +200,13 @@ export async function render(page) {
   });
   paint();
   const ix = indexCard($("#ov-index", page), mkt);
-  return () => { hideTip(); ix?.(); sky.stop(); unwave(); unoffer(); };
+  let unrace = () => {};
+  raceP.then((r) => {
+    if (!page.isConnected) return;
+    if (!r?.dates?.length) { $("#ov-race", page).hidden = true; return; }
+    unrace = yearRace($("#yr-body", page), r, { onPick: (sym) => (location.hash = `#/company/${sym}`) });
+  });
+  return () => { hideTip(); ix?.(); sky.stop(); unwave(); unoffer(); unrace(); };
 }
 
 // ------------------------------------------------------------------------------------------ front page --
@@ -243,19 +262,28 @@ function indexCard(host, mkt) {
     <div class="ix-head">
       <div><div class="ix-name">NIFTY IT <span class="faint">index</span></div>
         <div class="faint ix-sub">Close on ${esc(shortDate(ix.date))}</div></div>
-      <div class="range" id="ix-range">${Object.keys(RANGES).map((r) => `<button data-r="${r}" class="${r === range ? "active" : ""}">${r}</button>`).join("")}</div>
+      <div class="ix-tools"><button class="btn sm ix-replay" id="ix-replay" aria-label="Replay the chart">${icon("replay", 13)} Replay</button>
+        <div class="range" id="ix-range">${Object.keys(RANGES).map((r) => `<button data-r="${r}" class="${r === range ? "active" : ""}">${r}</button>`).join("")}</div></div>
     </div>
     <div class="ix-num"><span class="num" id="ix-last">0</span><span id="ix-mv"></span></div>
     <div class="ix-chart" id="ix-chart"></div>
     <div class="ix-moves">${WINDOWS.map((w) => `<div><span class="faint">${w}</span>${move(ix.chg[w], { nd: 1 })}</div>`).join("")}</div>`;
-  countUp($("#ix-last", host), ix.last, { dur: 1000, fmt: (v) => indian(v, 2) });
-  const chart = $("#ix-chart", host);
-  const draw = () => {
+  const chart = $("#ix-chart", host), lastEl = $("#ix-last", host), subEl = $(".ix-sub", host);
+  let ctl = null;
+  const draw = (animate = !REDUCED) => {
     const cut = new Date(new Date(ix.date).getTime() - RANGES[range] * 864e5).toISOString().slice(0, 10);
     const pts = ix.history.filter((p) => p[0] >= cut);
     $("#ix-mv", host).innerHTML = `${move(ix.chg[range])}<span class="faint"> ${esc(WINDOW_LABEL[range])}</span>`;
-    lineChart(chart, pts.length > 1 ? pts : ix.history);
+    ctl?.cancel();
+    if (host.classList.contains("replaying")) finish();   // a range switch ends a replay cleanly
+    ctl = lineChart(chart, pts.length > 1 ? pts : ix.history, { animate });
   };
+  const finish = () => { lastEl.textContent = indian(ix.last, 2); subEl.textContent = `Close on ${shortDate(ix.date)}`; host.classList.remove("replaying"); };
+  const replay = () => {
+    host.classList.add("replaying");
+    ctl.replay((p) => { lastEl.textContent = indian(p[1], 2); subEl.textContent = `Replaying · ${shortDate(p[0])}`; }, finish);
+  };
+  $("#ix-replay", host).addEventListener("click", replay);
   $("#ix-range", host).addEventListener("click", (e) => {
     const b = e.target.closest("[data-r]");
     if (!b || b.dataset.r === range) return;
@@ -263,10 +291,10 @@ function indexCard(host, mkt) {
     $$("#ix-range button", host).forEach((x) => x.classList.toggle("active", x === b));
     draw();
   });
-  draw();
-  const onResize = () => draw();
+  if (REDUCED) { draw(false); finish(); } else { draw(false); replay(); }   // the year plays once on arrival
+  const onResize = () => draw(false);
   addEventListener("resize", onResize);
-  return () => removeEventListener("resize", onResize);
+  return () => { ctl?.cancel(); removeEventListener("resize", onResize); };
 }
 
 function niceTicks(lo, hi, count = 3) {
@@ -279,7 +307,7 @@ function niceTicks(lo, hi, count = 3) {
 
 // One series, so no legend: a 2px line, a soft area, recessive gridlines, first and last dates, and a crosshair
 // tooltip with the date and close. The line is drawn in, unless motion is reduced.
-function lineChart(host, pts) {
+function lineChart(host, pts, { animate = false } = {}) {
   const W = 600, H = 200, vals = pts.map((p) => p[1]);
   let lo = Math.min(...vals), hi = Math.max(...vals);
   const pad = (hi - lo) * 0.1 || hi * 0.01 || 1;
@@ -292,10 +320,11 @@ function lineChart(host, pts) {
       (${esc(indian(pts[0][1], 2))}) to ${esc(shortDate(pts.at(-1)[0]))} (${esc(indian(pts.at(-1)[1], 2))})">
       <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
         <defs><linearGradient id="ixg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--accent);stop-opacity:.32"/>
-          <stop offset="1" style="stop-color:var(--accent);stop-opacity:0"/></linearGradient></defs>
+          <stop offset="1" style="stop-color:var(--accent);stop-opacity:0"/></linearGradient>
+          <clipPath id="ixclip"><rect x="0" y="0" width="${W}" height="${H}"/></clipPath></defs>
         ${ticks.map((t) => `<line class="gl" x1="0" x2="${W}" y1="${y(t).toFixed(1)}" y2="${y(t).toFixed(1)}"/>`).join("")}
-        <path class="ar" d="${d}L${W},${H}L0,${H}Z" fill="url(#ixg)"/>
-        <path class="ln${REDUCED ? "" : " draw"}" d="${d}" pathLength="1000"/>
+        <g clip-path="url(#ixclip)"><path class="ar" d="${d}L${W},${H}L0,${H}Z" fill="url(#ixg)"/>
+        <path class="ln${animate ? " draw" : ""}" d="${d}" pathLength="1000"/></g>
       </svg>
       ${ticks.map((t) => `<span class="yl" style="top:${((y(t) / H) * 100).toFixed(2)}%">${esc(indian(t, nd))}</span>`).join("")}
       <i class="xh"></i><i class="xd"></i>
@@ -311,6 +340,33 @@ function lineChart(host, pts) {
     showTip(`<b>${esc(shortDate(pts[i][0]))}</b><div class="row"><span>Close</span><b class="num">${esc(indian(pts[i][1], 2))}</b></div>`, e.clientX, e.clientY);
   });
   plot.addEventListener("pointerleave", () => { plot.classList.remove("hover"); hideTip(); });
+
+  const clip = $("#ixclip rect", host);
+  let raf = 0;
+  const cancel = () => { cancelAnimationFrame(raf); raf = 0; clip.setAttribute("width", W); plot.classList.remove("replaying"); };
+  // Replays the series left to right over about four seconds; onPoint gets each [date, close] as the edge passes it.
+  const replay = (onPoint, onDone) => {
+    cancel();
+    plot.classList.add("replaying");
+    const dur = 4200;
+    let start = 0, shown = -1;
+    const step = (now) => {
+      start ||= now;
+      const p = Math.min(1, (now - start) / dur), e = 1 - (1 - p) ** 2;
+      const i = Math.round(e * (pts.length - 1));
+      if (i !== shown) {
+        shown = i;
+        clip.setAttribute("width", x(i).toFixed(1));
+        const left = `${(x(i) / W) * 100}%`;
+        xh.style.left = left; xd.style.left = left; xd.style.top = `${(y(pts[i][1]) / H) * 100}%`;
+        onPoint(pts[i]);
+      }
+      if (p < 1 && host.isConnected) raf = requestAnimationFrame(step);
+      else { raf = 0; clip.setAttribute("width", W); plot.classList.remove("replaying"); onDone?.(); }
+    };
+    raf = requestAnimationFrame(step);
+  };
+  return { replay, cancel };
 }
 
 // ------------------------------------------------------------------------------------------------ movers --

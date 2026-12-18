@@ -18,12 +18,15 @@ const segVar = (seg) => (SEG[seg] || "var(--text-3)").replace(/^var\((--[\w-]+)\
 const easeOut = (t) => 1 - (1 - t) ** 3;
 
 // One animation loop per scene: runs only while the canvas is on screen and the tab is visible.
-function loop(canvas, frame) {
+function loop(canvas, frame, fps = 60) {
   let raf = 0, visible = true, onScreen = true, last = performance.now();
+  const gap = 1000 / fps - 2;                       // a little slack so 60 fps on a 60 Hz screen never skips
   const tick = (now) => {
     raf = 0;
-    const dt = Math.min(64, now - last); last = now;
-    frame(dt, now);
+    if (now - last >= gap) {
+      const dt = Math.min(64, now - last); last = now;
+      frame(dt, now);
+    }
     if (visible && onScreen && !REDUCED) raf = requestAnimationFrame(tick);
   };
   const start = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
@@ -39,11 +42,11 @@ function loop(canvas, frame) {
 }
 
 // Canvas sized to its box at device pixel ratio; calls back on resize.
-function fit(canvas, onResize) {
+function fit(canvas, onResize, maxDpr = 2) {
   const ctx = canvas.getContext("2d");
   const size = { w: 0, h: 0 };
   const apply = () => {
-    const r = canvas.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+    const r = canvas.getBoundingClientRect(), dpr = Math.min(maxDpr, devicePixelRatio || 1);
     size.w = Math.max(1, r.width); size.h = Math.max(1, r.height);
     canvas.width = Math.round(size.w * dpr); canvas.height = Math.round(size.h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -112,10 +115,16 @@ function inPoly(x, y, pts) {
 // ---------------------------------------------------------------------------------------- wave field --
 // A field of points rolling like a slow swell, tinted with the accent; the pointer raises a soft bump.
 export function waveField(canvas) {
-  const { ctx, size, stop: unfit } = fit(canvas);
-  let col = rgb(css("--accent")), col2 = rgb(css("--seg-fin") || "#00a888"), t = 0;
-  const unTheme = onThemeChange(() => { col = rgb(css("--accent")); col2 = rgb(css("--seg-fin")); run.kick(); });
-  const NX = 64, NZ = 30;
+  const { ctx, size, stop: unfit } = fit(canvas, null, 1);
+  const NX = 56, NZ = 28;
+  let col, col2, dotStyle, lineStyle, t = 0;
+  const paint = () => {                             // per-row colour strings, built once per theme
+    col = rgb(css("--accent")); col2 = rgb(css("--seg-fin") || "#00a888");
+    dotStyle = Array.from({ length: NZ }, (_, iz) => rgba(iz % 3 === 0 ? col2 : col, 0.12 + (1 - iz / NZ) * 0.5));
+    lineStyle = Array.from({ length: NZ }, (_, iz) => rgba(col, 0.025 + (1 - iz / NZ) * 0.09));
+  };
+  paint();
+  const unTheme = onThemeChange(() => { paint(); run.kick(); });
   const ptr = { x: 0.5, y: 0.6, k: 0 };
   const host = canvas.parentElement;
   const pm = (e) => { const r = canvas.getBoundingClientRect(); ptr.x = (e.clientX - r.left) / r.width; ptr.y = (e.clientY - r.top) / r.height; ptr.k = 1; };
@@ -144,16 +153,16 @@ export function waveField(canvas) {
         if (ix) ctx.lineTo(sx0, sy); else ctx.moveTo(sx0, sy);
         if (ix % 2 === 0) {
           const r = 0.5 + depth * 1.5;
-          ctx.fillStyle = rgba(iz % 3 === 0 ? col2 : col, 0.12 + depth * 0.5);
+          ctx.fillStyle = dotStyle[iz];
           ctx.fillRect(sx0 - r / 2, sy - r / 2, r, r);
         }
       }
-      ctx.strokeStyle = rgba(col, 0.025 + depth * 0.09);
+      ctx.strokeStyle = lineStyle[iz];
       ctx.lineWidth = 1;
       ctx.stroke();
     }
   };
-  const run = loop(canvas, draw);
+  const run = loop(canvas, draw, 30);
   draw(0);
   return () => { run.stop(); unfit(); unTheme(); host.removeEventListener("pointermove", pm); host.removeEventListener("pointerleave", pl); };
 }

@@ -38,7 +38,7 @@
 :root[data-accent="ledger"] .ambient > * { display: none; }
 :root[data-accent="ledger"] .ambient {                       /* paper grain, in place of the glass backdrop */
   display: block; opacity: var(--grain-alpha);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.45 0 0 0 0 0.35 0 0 0 1.6 -0.55'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-image: var(--grain-img); will-change: transform; contain: strict;   /* own layer: never re-drawn */
   background-size: 180px 180px;
 }
 :root[data-accent="ledger"] ::selection { background: var(--mark); color: var(--mark-ink); }

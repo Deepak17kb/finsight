@@ -774,3 +774,11 @@ For each phase: short plan → implement → `pytest` → run on real data → u
   answer, architecture, rules, measured results copied from the README, limits, glossary); Home "What you can do here".
   Styles in `web/css/guide.css`. A gallery of past answers was left out: on the public demo it would show one visitor's
   questions to others. 407 tests pass, 3 skipped.
+- 2026-12-18 (later): **moving front page + speed** (Deepak: "make the front page more dynamic like graphs are moving"
+  and "improve the fps"). New `GET /market/race` (`market.race`: 52 weekly frames over a year from `prices_clean`,
+  rebased per series, point-in-time; test) and the Overview "year in motion" bar race (`web/js/race.js`); the NIFTY IT
+  chart replays itself. Server: disk cache `_cached` keyed by `data_stamp` for /market, /market/results, /market/race,
+  /trust; demo warms it at start-up; 5-minute browser cache on read-only GETs. Speed (Chrome, 144 Hz): scroll after
+  load ~40-46 -> 97-106 fps, race 36 -> 92-94 fps (grain = canvas tile on its own layer; blur filters removed; race
+  updates text-node data and eases rows itself). 408 tests pass, 3 skipped. Render free tier still adds ~1 s per
+  API call.

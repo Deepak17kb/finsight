@@ -7,7 +7,7 @@
 .ov-title .ln { display: block; overflow: hidden; padding-bottom: 0.06em; }
 .ov-title .ln > span { display: inline-block; animation: ov-rise 0.9s var(--out) both; }
 .ov-title .ln:nth-child(2) > span { animation-delay: 0.12s; }
-@keyframes ov-rise { from { opacity: 0; transform: translateY(0.5em); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes ov-rise { from { opacity: 0; transform: translateY(0.5em); } to { opacity: 1; transform: none; filter: none; } }
 .ov-copy .lede { margin: 0 0 22px; animation: ov-fade 0.8s 0.25s var(--out) both; }
 @keyframes ov-fade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 .ov-ask { width: 100%; max-width: 640px; margin: 0; animation: ov-fade 0.8s 0.35s var(--out) both; }
@@ -28,7 +28,7 @@
   animation: ov-fade 0.9s 0.2s var(--out) both; }
 .ov-index::before {
   content: ""; position: absolute; inset: -40% -20% auto auto; width: 70%; height: 80%; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%); filter: blur(20px);
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%);;
 }
 .ix-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; position: relative; }
 .ix-name { font: 650 15px/1.2 var(--font); letter-spacing: 0.01em; }

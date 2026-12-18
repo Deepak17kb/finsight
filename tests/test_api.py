@@ -192,3 +192,15 @@ def test_market_pulse_is_point_in_time(client, conn):
     assert m["index"]["symbol"] == "NIFTY_IT" and m["index"]["chg"]["1D"] is None
     assert m["index"]["history"] == [["2026-02-02", 30000.0]]          # dated, and nothing after as_of
     assert client.get("/market/results", params={"as_of": "2026-02-02"}).status_code == 200
+
+
+def test_market_race_is_rebased_and_point_in_time(client, conn):
+    """Each series starts at 0% on its first close in the window; a close after as_of is never read."""
+    from sqlalchemy import text
+    conn.execute(text("INSERT INTO companies (symbol, name, segment, yf_ticker) VALUES ('ZZR', 'Race Test', 'Fintech', 'ZZR.NS')"))
+    for d, a in [("2026-01-05", 100), ("2026-01-06", 110), ("2026-01-07", 90), ("2026-01-08", 200)]:
+        conn.execute(text("INSERT INTO prices (symbol, date, close, adj_close) VALUES ('ZZR', :d, :a, :a)"), {"d": d, "a": a})
+    r = client.get("/market/race", params={"as_of": "2026-01-07", "days": 30}).json()
+    z = next(c for c in r["companies"] if c["symbol"] == "ZZR")
+    assert r["through"] == "2026-01-07" and r["dates"][-1] == "2026-01-07"
+    assert z["since"] == "2026-01-05" and z["values"] == [0.0, 10.0, -10.0]
