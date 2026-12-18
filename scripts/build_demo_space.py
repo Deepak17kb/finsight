@@ -110,16 +110,24 @@ def add_site(api_url: str) -> None:
     html = index.read_text(encoding="utf-8")
     meta = '<meta name="finsight-api" content="">'
     assert meta in html, "web/index.html lost its finsight-api meta tag"
-    html = html.replace(meta, f'<meta name="finsight-api" content="{api_url.rstrip("/")}">\n'
-                              '  <meta name="finsight-snap" content="snap/">')
-    index.write_text(html, encoding="utf-8")
     (STAGE / "docs" / ".nojekyll").write_text("", encoding="utf-8")
     # Ready-made answers for the read-only pages, computed by the demo's own code from the staged demo data, so the
     # site opens without waiting for the hosted API (which sleeps when idle).
     import subprocess
 
-    subprocess.run([sys.executable, str(ROOT / "scripts" / "site_snapshot.py"), str(STAGE / "demo_data"),
-                    str(STAGE / "docs" / "snap")], check=True)
+    snap = STAGE / "docs" / "snap"
+    subprocess.run([sys.executable, str(ROOT / "scripts" / "site_snapshot.py"), str(STAGE / "demo_data"), str(snap)],
+                   check=True)
+    files = json.loads((snap / "index.json").read_text(encoding="utf-8"))["files"]
+    # The list goes into the page (no extra request before the first answer), and Home's answers are fetched at once,
+    # alongside the styles and code, instead of after them.
+    home = [f for f in ("health.json", "companies.json", "market.json", "market_results_limit_6.json",
+                        "market_race.json", "trust.json", "redteam_latest.json") if f in files]
+    head = (f'<meta name="finsight-api" content="{api_url.rstrip("/")}">\n'
+            '  <meta name="finsight-snap" content="snap/">\n'
+            f'  <script type="application/json" id="finsight-snap-index">{json.dumps(files)}</script>\n'
+            + "".join(f'  <link rel="preload" href="snap/{f}" as="fetch" crossorigin>\n' for f in home))
+    index.write_text(html.replace(meta, head.rstrip("\n")), encoding="utf-8")
     check()
 
 

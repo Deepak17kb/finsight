@@ -29,7 +29,8 @@ export const API_BASE = (document.querySelector('meta[name="finsight-api"]')?.co
 // the same demo data and code, so pages open without waiting for the hosted API, which sleeps when idle. Anything
 // with an "As of" date, and every question, still goes to the API.
 const SNAP_DIR = document.querySelector('meta[name="finsight-snap"]')?.content || "";
-let snapIndex = null;
+const inlineIndex = document.getElementById("finsight-snap-index")?.textContent;   // written into the page at publish
+let snapIndex = inlineIndex ? Promise.resolve(new Set(JSON.parse(inlineIndex))) : null;
 const snapName = (path, qs) => `${path}${qs ? `?${qs}` : ""}`.replace(/^\//, "").replace(/[^A-Za-z0-9.-]+/g, "_") + ".json";
 const snapHas = (name) => (snapIndex ??= fetch(SNAP_DIR + "index.json").then((r) => (r.ok ? r.json() : { files: [] }))
   .then((j) => new Set(j.files)).catch(() => new Set())).then((s) => s.has(name));
@@ -39,7 +40,8 @@ export async function api(path, params = {}, { fresh = false } = {}) {
   const q = new URLSearchParams();
   for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== null && v !== "") q.set(k, v);
   const url = API_BASE + path + (q.toString() ? `?${q}` : "");
-  if (!fresh && cache.has(url)) return cache.get(url);
+  const name = SNAP_DIR && !q.has("as_of") ? snapName(path, q.toString()) : "";
+  if ((!fresh || name) && cache.has(url)) return cache.get(url);      // a ready-made answer never goes stale
   const live = () => fetch(url).then(async (r) => {
     if (!r.ok) {
       let detail = r.statusText;
@@ -48,7 +50,6 @@ export async function api(path, params = {}, { fresh = false } = {}) {
     }
     return r.json();
   });
-  const name = SNAP_DIR && !q.has("as_of") ? snapName(path, q.toString()) : "";
   const p = name
     ? snapHas(name).then((has) => (has ? fetch(SNAP_DIR + name).then((r) => (r.ok ? r.json() : live())).catch(live) : live()))
     : live();
