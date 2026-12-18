@@ -1112,7 +1112,8 @@ HTML, CSS and JavaScript modules: no build step, no new Python or npm package, a
   Screener measure and period, Trust, Red-team tests) to `docs/snap/`. They match the hosted API exactly, apart from
   the date they were made. The site reads them first and wakes the API in the background, so pages open in
   13-373 ms (measured on a local copy) even while the free Render server sleeps; questions, PDFs and any "As of"
-  date still go to the API.
+  date still go to the API. The list of ready-made files is written into the page, Home's files are preloaded,
+  and the app's code is fetched in parallel (`modulepreload`) rather than one import after another.
 - **Throughout.** An "As of" date in the top bar (pages answer as known on that date), a status line with the
   latest price date and filing date (`GET /health`), a footer naming the data sources and stating that nothing
   here is investment advice, page titles in the browser tab, a command palette (Ctrl+K or `/`), dark and light

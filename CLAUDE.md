@@ -789,4 +789,6 @@ For each phase: short plan → implement → `pytest` → run on real data → u
   `scripts/site_snapshot.py` (called by `build_demo_space.py --site-api`) writes the demo API's read-only answers to
   `docs/snap/` (91 files, 1.2 MB; verified equal to the live API apart from as_of); `lib.js` reads `snap/` first when
   `<meta name="finsight-snap">` is set and never for as_of views; the site pings /health to wake Render. Local copy:
-  page changes ready in 13-373 ms. 409 tests pass, 3 skipped.
+  page changes ready in 13-373 ms. Snapshot list inlined in docs/index.html, Home's snap files preloaded, JS via
+  modulepreload (no import waterfall). GitHub Pages lets browsers keep files 10 minutes after a publish. 409 tests
+  pass, 3 skipped.
