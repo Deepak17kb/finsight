@@ -61,6 +61,8 @@ export async function render(page) {
       <aside class="card ov-index" id="ov-index"><div class="skeleton" style="height:100%"></div></aside>
     </section>
 
+    <section class="ov-front" id="ov-front" hidden aria-live="polite"></section>
+
     <div class="ov-stats" id="ov-stats">
       <div class="card ov-stat beam" style="--i:0"><div class="k">Companies covered</div><div class="v"><span data-n="${n}">0</span></div>
         <div class="f">${withDocs ? `${withDocs} with annual reports and call transcripts` : "figures, prices and governance"}</div></div>
@@ -129,6 +131,7 @@ export async function render(page) {
     return () => { hideTip(); unwave(); };
   }
   $("#ov-through", page).textContent = `Closes to ${shortDate(mkt.through)}, from adjusted prices`;
+  frontPage($("#ov-front", page), mkt);
   let win = sessionStorage.getItem("finsight-window") || "1D";
   const winEl = $("#ov-win", page), skyWin = $("#sky-win", page);
   const sky = skyline($("#sky-canvas", page), mkt, { window: win, onPick: (sym) => (location.hash = `#/company/${sym}`) });
@@ -165,6 +168,29 @@ export async function render(page) {
   paint();
   const ix = indexCard($("#ov-index", page), mkt);
   return () => { hideTip(); ix?.(); sky.stop(); unwave(); };
+}
+
+// ------------------------------------------------------------------------------------------ front page --
+// The day's market headline, written by code from /market (no language model): the index move in words, the best and
+// worst company on the day, breadth, and the best and worst over a year. Every figure is a field of the payload.
+function frontPage(host, mkt) {
+  const ix = mkt.index;
+  const day = mkt.companies.filter((c) => typeof c.chg?.["1D"] === "number").sort((a, b) => b.chg["1D"] - a.chg["1D"]);
+  if (!ix || typeof ix.chg?.["1D"] !== "number" || day.length < 2) return;
+  const v = ix.chg["1D"];
+  const verb = v > 0 ? "rises" : v < 0 ? "falls" : "is flat";
+  const best = day[0], worst = day.at(-1);
+  const up = day.filter((c) => c.chg["1D"] > 0).length, down = day.filter((c) => c.chg["1D"] < 0).length;
+  const year = mkt.companies.filter((c) => typeof c.chg?.["1Y"] === "number").sort((a, b) => b.chg["1Y"] - a.chg["1Y"]);
+  const head = `NIFTY IT ${verb}${v ? ` ${Math.abs(v).toFixed(2)}%` : ""}; ${best.name} ${best.chg["1D"] > 0 ? "leads" : "falls least"}, ${worst.name} ${worst.chg["1D"] < 0 ? "lags" : "trails"}`;
+  host.innerHTML = `
+    <div class="kicker">Market close · ${esc(shortDate(mkt.through))} · written from the day's prices</div>
+    <h2>${esc(head)}</h2>
+    <p>${up} of ${day.length} companies rose and ${down} fell. Best on the day: ${esc(best.name)} ${move(best.chg["1D"])};
+      worst: ${esc(worst.name)} ${move(worst.chg["1D"])}.${year.length > 1 ? ` Over a year, ${esc(year[0].name)} ${move(year[0].chg["1Y"])}
+      and ${esc(year.at(-1).name)} ${move(year.at(-1).chg["1Y"])}.` : ""}</p>
+    <div class="stamp"><b>${esc(indian(ix.last, 2))}</b>NIFTY IT close<br>${move(v)} on the day</div>`;
+  host.hidden = false;
 }
 
 // -------------------------------------------------------------------------------------------- stat tiles --

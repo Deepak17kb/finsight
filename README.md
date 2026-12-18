@@ -1053,7 +1053,14 @@ HTML, CSS and JavaScript modules: no build step, no new Python or npm package, a
   The Companies page shows *the coverage universe*: the 26 companies as points on a turning globe, grouped by segment.
   The five with documents wear a ring. A wave field rolls behind the Overview headline and rises under the pointer.
   The scenes pause off screen and stand still under reduced motion.
-- **Colour themes and motion.** Four accents (Iris, Lime, Orchid, Platinum), each in dark and light, chosen from the
+- **Ledger, the default style** (`web/css/ledger.css`): a financial broadsheet crossed with a trading-floor board,
+  instead of the usual dark glass. Newsprint paper with grain, a masthead with a dateline ("Prices to 18 Dec 2026"),
+  square ruled cards that lift with a hard offset shadow, an inverted ticker band and highlighter-yellow marks. Key
+  numbers land on a split-flap board, digit by digit (the real value stays readable to screen readers). The Overview
+  opens with a front-page headline written from the day's data, e.g. "NIFTY IT rises 1.35%; BSE Ltd leads, C.E. Info
+  Systems (MapmyIndia) lags", and page changes wipe across like a printing press. The dark theme is a night edition:
+  near-black paper with yellow flap digits.
+- **Colour themes and motion.** Four more styles (Iris, Lime, Orchid, Platinum), each in dark and light, chosen from the
   top bar or the command palette. Segment and status colours stay fixed in every theme. A short intro plays once per
   session. A light beam runs around cards on hover, and verified answers get a stamp animation.
 - **Ask.** Each question streams through a diagram of the agents (`GET /ask/stream`): the planner's route lights

@@ -757,3 +757,11 @@ For each phase: short plan → implement → `pytest` → run on real data → u
   Platinum (`data-accent`, picker in the top bar and palette; segment and status colours unchanged), a once-per-session
   intro, a hover light beam on cards and a stamp on verified answers. Everything stops under reduced motion. Checked in
   Chrome in both themes with all four accents, with no console errors. 406 tests pass, 3 skipped.
+- 2026-12-18 (later): **"Ledger", the new default UI style** (Deepak: "make it different from my other project's ui"; no
+  other web project was found on the Desktop, so the generic dark-glass look was avoided). `web/css/ledger.css`
+  (loaded last, `data-accent="ledger"`, default when no choice is stored): newsprint with grain, masthead + dateline,
+  square ruled cards with hard offset shadows, inverted ticker band, highlighter marks, drop cap, printing-press page
+  wipe; dark theme = night edition. `lib.flap()`: split-flap numbers (sr-only copy for screen readers; parents lose
+  `background-clip: text`, which painted ghost digits). Overview front-page headline written from `/market`
+  (`frontPage()` in overview.js). Iris/Lime/Orchid/Platinum stay in the picker. Checked in Chrome (Overview, Ask,
+  INFY, TCS night edition, Iris), no console errors. 406 tests pass, 3 skipped.

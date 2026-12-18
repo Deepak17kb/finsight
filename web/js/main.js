@@ -83,7 +83,8 @@ function toggleTheme(e) {
 
 // ------------------------------------------------------------------------------------------ colour themes --
 const ACCENTS = [
-  { id: "iris", name: "Iris", note: "Violet and cyan", sw: "linear-gradient(135deg,#d9d2ff,#8b7bff,#54d0ea)" },
+  { id: "ledger", name: "Ledger", note: "Newsprint, ink and highlighter", sw: "linear-gradient(135deg,#f2ede2 0 50%,#14120e 50% 82%,#ffe14d 82%)" },
+  { id: "iris", name: "Iris", note: "Violet and cyan glass", sw: "linear-gradient(135deg,#d9d2ff,#8b7bff,#54d0ea)" },
   { id: "lime", name: "Lime", note: "Electric lime and mint", sw: "linear-gradient(135deg,#f1ffc4,#c0f03c,#33e0b0)" },
   { id: "orchid", name: "Orchid", note: "Pink and violet", sw: "linear-gradient(135deg,#ffd6ee,#ff74b8,#a98bff)" },
   { id: "platinum", name: "Platinum", note: "Monochrome silver", sw: "linear-gradient(135deg,#ffffff,#c4c9d6,#5b6274)" },
@@ -96,9 +97,11 @@ function paintAccents() {
 }
 function setAccent(id) {
   const apply = () => {
+    const flapNow = (id === "ledger") !== (currentAccent() === "ledger");
     if (id === "iris") delete document.documentElement.dataset.accent; else document.documentElement.dataset.accent = id;
     localStorage.setItem("finsight-accent", id);
     paintAccents();
+    if (flapNow) render();                                    // numbers switch between count-up and split-flap
   };
   if (!document.startViewTransition || REDUCED || document.visibilityState !== "visible") { apply(); return; }
   const r = $("#accent").getBoundingClientRect();              // the new colours spread out from the picker
@@ -116,6 +119,15 @@ function initAccents() {
   pop.addEventListener("click", (e) => { const b = e.target.closest("[data-accent]"); if (b) { setAccent(b.dataset.accent); open(false); btn.focus(); } });
   document.addEventListener("click", (e) => { if (!e.target.closest(".accent-wrap")) open(false); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && pop.classList.contains("on")) { open(false); btn.focus(); } });
+}
+
+// The Ledger masthead's dateline: today's date, what FinSight covers and how fresh the prices are.
+function dateline(health = null) {
+  const d = new Date();
+  const day = d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const n = state.companies.length || 26;
+  $("#dateline").innerHTML = `<span>${esc(day)}</span><span class="mid">Equity research on ${n} listed Indian tech companies</span>
+    <span>${health?.prices_through ? `Prices to ${esc(longDate(health.prices_through))}` : "NSE-listed companies"}</span>`;
 }
 
 // -------------------------------------------------------------------------------------------- time machine --
@@ -193,6 +205,7 @@ async function boot() {
   setThemeIcon();
   $("#theme").addEventListener("click", toggleTheme);
   initAccents();
+  dateline();
   $("#asof").max = new Date().toISOString().slice(0, 10);
   $("#asof").min = "2018-04-01";
   setAsOf(state.asOf, false);
@@ -231,6 +244,7 @@ async function boot() {
     if (health.prices_through) fresh.push(`Prices to ${longDate(health.prices_through)}`);
     if (health.latest_filing) fresh.push(`Latest filing ${longDate(health.latest_filing)}`);
     $("#api-fresh").textContent = fresh.join(" · ");
+    dateline(health);
     state.health = health;
     if (state.demo) {
       $(".site-foot").insertAdjacentHTML("afterbegin", `<span><b>Hosted demo:</b> a snapshot of figures, prices and

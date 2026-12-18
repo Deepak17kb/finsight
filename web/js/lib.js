@@ -127,6 +127,7 @@ export const icon = (name, size = 18, extra = "") =>
 export function countUp(el, to, { dur = 700, fmt = (v) => indian(v), delay = 0 } = {}) {
   if (to === null || to === undefined || Number.isNaN(to)) { el.textContent = "n/a"; return; }
   if (REDUCED) { el.textContent = fmt(to); return; }
+  if (document.documentElement.dataset.accent === "ledger") { flap(el, fmt(to), delay); return; }
   const start = performance.now() + delay;
   const tick = (now) => {
     const t = Math.min(1, Math.max(0, (now - start) / dur));
@@ -136,6 +137,35 @@ export function countUp(el, to, { dur = 700, fmt = (v) => indian(v), delay = 0 }
   };
   el.textContent = fmt(0);
   requestAnimationFrame(tick);
+}
+// Split-flap board (the Ledger style): each digit turns through random digits, left to right, and lands on the final
+// value. Separators and symbols stay still. Screen readers get the final text once.
+export function flap(el, text, delay = 0) {
+  const chars = [...String(text)];
+  el.classList.add("flap");
+  el.innerHTML = `<span class="sr-only">${esc(text)}</span>` + chars.map((c) =>
+    `<span class="fl${/\d/.test(c) ? "" : " sep"}" aria-hidden="true">${esc(c)}</span>`).join("");
+  const cells = [...el.querySelectorAll(".fl:not(.sep)")];
+  const finals = cells.map((c) => c.textContent);
+  const stopAt = cells.map((_, i) => 7 + i * 2 + Math.floor(Math.random() * 3));
+  cells.forEach((c) => (c.textContent = String(Math.floor(Math.random() * 10))));
+  let frame = 0;
+  const step = () => {
+    if (!el.isConnected) return;
+    frame += 1;
+    let live = 0;
+    cells.forEach((c, i) => {
+      if (frame > stopAt[i]) return;
+      live += 1;
+      const done = frame === stopAt[i];
+      c.textContent = done ? finals[i] : String(Math.floor(Math.random() * 10));
+      c.classList.remove("go", "done");
+      void c.offsetWidth;                                    // restart the turn animation
+      c.classList.add(done ? "done" : "go");
+    });
+    if (live) setTimeout(step, 55);
+  };
+  setTimeout(step, 120 + delay);
 }
 export function animateCounters(root) {
   $$("[data-count]", root).forEach((el, i) => {
