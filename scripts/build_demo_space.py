@@ -147,6 +147,42 @@ def push_github(repo: str) -> None:
     run("git", "push", "-q", "-f", f"https://github.com/{repo}.git", "main")
 
 
+def warm_site(repo: str, timeout: int = 600) -> int:
+    """After GitHub Pages deploys the new copy, request every file once so the nearest cache already holds it.
+
+    The first request for a file after a publish goes back to GitHub's origin (measured 0.7-4 s for a 3 KB answer);
+    later ones are served from the cache. Waits until the live snap/index.json carries this build's stamp."""
+    import time
+    import urllib.request
+    from concurrent.futures import ThreadPoolExecutor
+
+    owner, name = repo.split("/")
+    base = f"https://{owner.lower()}.github.io/{name}/"
+    docs = STAGE / "docs"
+    built = json.loads((docs / "snap" / "index.json").read_text(encoding="utf-8"))["built"]
+
+    def get(path: str) -> bytes | None:
+        try:
+            req = urllib.request.Request(base + path, headers={"User-Agent": "finsight-publish"})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return r.read()
+        except Exception:
+            return None
+
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        live = get(f"snap/index.json?check={int(time.time())}")
+        if live and json.loads(live).get("built") == built:
+            break
+        time.sleep(15)
+    else:
+        return 0
+    files = [f.relative_to(docs).as_posix() for f in docs.rglob("*") if f.is_file() and f.name != ".nojekyll"]
+    files = ["" if f == "index.html" else f for f in files]           # the site is opened at its folder URL
+    with ThreadPoolExecutor(8) as pool:
+        return sum(r is not None for r in pool.map(get, files))
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--push", action="store_true")
@@ -166,6 +202,9 @@ def main() -> None:
     if a.github:
         push_github(a.github)
         print(f"pushed to https://github.com/{a.github}; Render builds it from render.yaml")
+        if a.site_api:
+            n = warm_site(a.github)
+            print(f"site cache warmed: {n} files" if n else "site not live within 10 minutes; cache not warmed")
     if a.push:
         space = push(a.space, a.public)
         print(f"pushed: https://huggingface.co/spaces/{space} ({'public' if a.public else 'private'}); "
