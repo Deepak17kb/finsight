@@ -4,6 +4,7 @@
 import { $, $$, api, esc, icon, indian, state, SEG, countUp, showTip, hideTip, REDUCED } from "../lib.js";
 import { marketData, resultsData, move, shortDate, WINDOWS, WINDOW_LABEL } from "../market.js";
 import { waveField, skyline } from "../scene3d.js";
+import { startTour, offerTour } from "../tour.js";
 
 const PAUSE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
 const PLAY = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></svg>';
@@ -57,11 +58,27 @@ export async function render(page) {
           </div>
         </form>
         <div class="ov-chips">${examples.map((q, i) => `<button class="chip" style="--i:${i}" data-q="${esc(q)}">${esc(q)}</button>`).join("")}</div>
+        <div class="ov-start"><button class="btn sm" id="ov-tour">${icon("spark", 14)} Take the 60-second tour</button>
+          <a class="ov-link" href="#/about">How FinSight works ${icon("arrow", 14)}</a></div>
       </div>
       <aside class="card ov-index" id="ov-index"><div class="skeleton" style="height:100%"></div></aside>
     </section>
 
     <section class="ov-front" id="ov-front" hidden aria-live="polite"></section>
+
+    <section class="ov-do" aria-labelledby="ov-do-h">
+      <h2 class="section" id="ov-do-h">What you can do here</h2>
+      <div class="do-grid">
+        <a class="card do" href="#/ask"><span class="n">01</span><span class="ic">${icon("ask", 18)}</span><b>Ask a question</b>
+          <p>Plain English in, a cited answer out. Every number is checked against its source${demo ? "" : "; commentary comes from annual reports and call transcripts"}.</p><span class="go">Ask ${icon("arrow", 13)}</span></a>
+        <a class="card do" href="#/companies"><span class="n">02</span><span class="ic">${icon("companies", 18)}</span><b>Open a company</b>
+          <p>Results, margins, price against NIFTY IT, governance flags and a downloadable research note.</p><span class="go">Companies ${icon("arrow", 13)}</span></a>
+        <a class="card do" href="#/screener"><span class="n">03</span><span class="ic">${icon("screener", 18)}</span><b>Compare all ${n}</b>
+          <p>Rank the companies on one measure for any recent year or quarter, or plot growth against margin.</p><span class="go">Compare ${icon("arrow", 13)}</span></a>
+        <a class="card do" href="#/trust"><span class="n">04</span><span class="ic">${icon("shield", 18)}</span><b>Check the checks</b>
+          <p>Filing errors FinSight caught, its own mistakes, and how it held up against trick questions.</p><span class="go">Trust ${icon("arrow", 13)}</span></a>
+      </div>
+    </section>
 
     <div class="ov-stats" id="ov-stats">
       <div class="card ov-stat beam" style="--i:0"><div class="k">Companies covered</div><div class="v"><span data-n="${n}">0</span></div>
@@ -115,6 +132,9 @@ export async function render(page) {
   ta.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); go(ta.value); } });
   ta.addEventListener("input", () => { ta.style.height = "auto"; ta.style.height = `${Math.min(ta.scrollHeight, 160)}px`; });
   $(".ov-chips", page).addEventListener("click", (e) => { const b = e.target.closest("[data-q]"); if (b) go(b.dataset.q); });
+  $("#ov-tour", page).addEventListener("click", () => startTour());
+  const offerT = setTimeout(offerTour, 1600);                 // after the intro has played
+  const unoffer = () => { clearTimeout(offerT); document.querySelector(".tour-offer")?.remove(); };
   $$("[data-n]", page).forEach((el) => countUp(el, Number(el.dataset.n), { dur: 900 }));
   const unwave = waveField($("#ov-wave", page));
 
@@ -128,7 +148,7 @@ export async function render(page) {
   if (!mkt) {
     for (const id of ["#ov-index", "#ov-movers", "#ov-breadth"]) $(id, page).innerHTML = `<div class="faint">${icon("alert", 15)} Prices are unavailable right now.</div>`;
     $("#ov-sky", page).hidden = true;
-    return () => { hideTip(); unwave(); };
+    return () => { hideTip(); unwave(); unoffer(); };
   }
   $("#ov-through", page).textContent = `Closes to ${shortDate(mkt.through)}, from adjusted prices`;
   frontPage($("#ov-front", page), mkt);
@@ -167,7 +187,7 @@ export async function render(page) {
   });
   paint();
   const ix = indexCard($("#ov-index", page), mkt);
-  return () => { hideTip(); ix?.(); sky.stop(); unwave(); };
+  return () => { hideTip(); ix?.(); sky.stop(); unwave(); unoffer(); };
 }
 
 // ------------------------------------------------------------------------------------------ front page --

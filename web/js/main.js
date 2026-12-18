@@ -2,15 +2,17 @@
 import { $, $$, api, esc, h, icon, state, transition, closeDrawer, toast, REDUCED, SEG } from "./lib.js";
 import { initFx } from "./fx.js";
 import { initTape } from "./market.js";
+import { startTour } from "./tour.js";
 
 const ROUTES = [
-  { id: "overview", label: "Overview", group: "Research", icon: "chart", load: () => import("./pages/overview.js") },
-  { id: "ask", label: "Ask", group: "Research", icon: "ask", load: () => import("./pages/ask.js") },
-  { id: "companies", label: "Companies", group: "Research", icon: "companies", load: () => import("./pages/companies.js") },
-  { id: "screener", label: "Screener", group: "Research", icon: "screener", load: () => import("./pages/screener.js") },
-  { id: "trust", label: "Data quality", group: "Assurance", icon: "trust", load: () => import("./pages/trust.js") },
-  { id: "redteam", label: "Red team", group: "Assurance", icon: "redteam", load: () => import("./pages/redteam.js") },
-  { id: "about", label: "Methodology", group: "Assurance", icon: "about", load: () => import("./pages/about.js") },
+  { id: "overview", label: "Home", icon: "chart", load: () => import("./pages/overview.js") },
+  { id: "ask", label: "Ask", icon: "ask", load: () => import("./pages/ask.js") },
+  { id: "companies", label: "Companies", icon: "companies", load: () => import("./pages/companies.js") },
+  { id: "screener", label: "Compare", icon: "screener", load: () => import("./pages/screener.js") },
+  { id: "trust", label: "Trust", icon: "trust", load: () => import("./pages/trust.js") },
+  { id: "about", label: "How it works", icon: "about", load: () => import("./pages/about.js") },
+  // Reached from the Trust tabs, not the menu.
+  { id: "redteam", label: "Red-team tests", icon: "redteam", hidden: true, navAs: "trust", load: () => import("./pages/redteam.js") },
 ];
 const COMPANY = { load: () => import("./pages/company.js") };
 const TIME_AWARE = new Set(["overview", "ask", "companies", "company", "screener"]);
@@ -34,7 +36,9 @@ async function render() {
   const route = parse();
   const token = ++renderToken;
   const def = route.id === "company" ? COMPANY : ROUTES.find((r) => r.id === route.id);
-  $$("#nav .nav-item").forEach((a) => a.classList.toggle("active", a.dataset.id === (route.id === "company" ? "companies" : route.id)));
+  const navId = route.id === "company" ? "companies" : (def.navAs || route.id);
+  $$("#nav .nav-item").forEach((a) => a.classList.toggle("active", a.dataset.id === navId));
+  document.body.dataset.page = route.id;                      // the price ticker shows on Home only
   const mod = await def.load();
   if (token !== renderToken) return;
   const swap = async () => {
@@ -61,7 +65,7 @@ function crumbs(route) {
     document.title = `${co?.name || route.arg} · FinSight`;
   } else {
     c.innerHTML = "";                                         // the top bar already shows where you are
-    document.title = route.id === "overview" ? "FinSight · Equity research" : `${r?.label || "Overview"} · FinSight`;
+    document.title = route.id === "overview" ? "FinSight · Equity research" : `${r?.label || "Home"} · FinSight`;
   }
   $("#timemachine").style.visibility = TIME_AWARE.has(route.id) ? "visible" : "hidden";
 }
@@ -79,55 +83,6 @@ function toggleTheme(e) {
   document.documentElement.classList.add("vt-theme");          // one snapshot of the whole page
   const vt = document.startViewTransition(apply);
   vt.finished.finally(() => document.documentElement.classList.remove("vt-theme")).catch(() => {});
-}
-
-// ------------------------------------------------------------------------------------------ colour themes --
-const ACCENTS = [
-  { id: "ledger", name: "Ledger", note: "Newsprint, ink and highlighter", sw: "linear-gradient(135deg,#f2ede2 0 50%,#14120e 50% 82%,#ffe14d 82%)" },
-  { id: "iris", name: "Iris", note: "Violet and cyan glass", sw: "linear-gradient(135deg,#d9d2ff,#8b7bff,#54d0ea)" },
-  { id: "lime", name: "Lime", note: "Electric lime and mint", sw: "linear-gradient(135deg,#f1ffc4,#c0f03c,#33e0b0)" },
-  { id: "orchid", name: "Orchid", note: "Pink and violet", sw: "linear-gradient(135deg,#ffd6ee,#ff74b8,#a98bff)" },
-  { id: "platinum", name: "Platinum", note: "Monochrome silver", sw: "linear-gradient(135deg,#ffffff,#c4c9d6,#5b6274)" },
-];
-const currentAccent = () => document.documentElement.dataset.accent || "iris";
-function paintAccents() {
-  $("#accent-pop").innerHTML = `<div class="k">Colour theme</div>${ACCENTS.map((a) => `
-    <button class="accent-opt" role="menuitemradio" data-accent="${a.id}" aria-pressed="${a.id === currentAccent()}">
-      <i style="background:${a.sw}"></i><span>${esc(a.name)}<small>${esc(a.note)}</small></span></button>`).join("")}`;
-}
-function setAccent(id) {
-  const apply = () => {
-    const flapNow = (id === "ledger") !== (currentAccent() === "ledger");
-    if (id === "iris") delete document.documentElement.dataset.accent; else document.documentElement.dataset.accent = id;
-    localStorage.setItem("finsight-accent", id);
-    paintAccents();
-    if (flapNow) render();                                    // numbers switch between count-up and split-flap
-  };
-  if (!document.startViewTransition || REDUCED || document.visibilityState !== "visible") { apply(); return; }
-  const r = $("#accent").getBoundingClientRect();              // the new colours spread out from the picker
-  document.documentElement.style.setProperty("--tx", `${r.left + r.width / 2}px`);
-  document.documentElement.style.setProperty("--ty", `${r.top + r.height / 2}px`);
-  document.documentElement.classList.add("vt-theme");
-  const vt = document.startViewTransition(apply);
-  vt.finished.finally(() => document.documentElement.classList.remove("vt-theme")).catch(() => {});
-}
-function initAccents() {
-  const btn = $("#accent"), pop = $("#accent-pop");
-  const open = (on) => { pop.classList.toggle("on", on); btn.setAttribute("aria-expanded", String(on)); if (on) pop.querySelector('[aria-pressed="true"]')?.focus(); };
-  paintAccents();
-  btn.addEventListener("click", (e) => { e.stopPropagation(); open(!pop.classList.contains("on")); });
-  pop.addEventListener("click", (e) => { const b = e.target.closest("[data-accent]"); if (b) { setAccent(b.dataset.accent); open(false); btn.focus(); } });
-  document.addEventListener("click", (e) => { if (!e.target.closest(".accent-wrap")) open(false); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && pop.classList.contains("on")) { open(false); btn.focus(); } });
-}
-
-// The Ledger masthead's dateline: today's date, what FinSight covers and how fresh the prices are.
-function dateline(health = null) {
-  const d = new Date();
-  const day = d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-  const n = state.companies.length || 26;
-  $("#dateline").innerHTML = `<span>${esc(day)}</span><span class="mid">Equity research on ${n} listed Indian tech companies</span>
-    <span>${health?.prices_through ? `Prices to ${esc(longDate(health.prices_through))}` : "NSE-listed companies"}</span>`;
 }
 
 // -------------------------------------------------------------------------------------------- time machine --
@@ -167,7 +122,7 @@ function fillPalette(q) {
     go: () => (location.hash = `#/company/${c.symbol}`),
   }));
   const extra = [{ icon: document.documentElement.dataset.theme === "light" ? "moon" : "sun", label: "Switch theme", hint: "Action", go: () => toggleTheme() }];
-  for (const a of ACCENTS) if (a.id !== currentAccent()) extra.push({ icon: "spark", label: `Colour theme: ${a.name}`, hint: "Action", go: () => setAccent(a.id) });
+  extra.push({ icon: "spark", label: "Take the guided tour", hint: "Action", go: () => startTour() });
   if (state.asOf) extra.push({ icon: "clock", label: "Return to current data", hint: "Action", go: () => setAsOf("") });
   let items = [...pages, ...cos, ...extra].filter((it) => !ql || `${it.label} ${it.hint}`.toLowerCase().includes(ql));
   if (ql.length > 3) items.unshift({ icon: "ask", label: `Ask: “${q.trim()}”`, hint: "Enter", go: () => askFromAnywhere(q.trim()) });
@@ -198,14 +153,13 @@ window.finsightAsk = askFromAnywhere;
 
 // -------------------------------------------------------------------------------------------------- boot --
 async function boot() {
-  $("#nav").innerHTML = ROUTES.map((r) =>
-    `<a class="nav-item" href="#/${r.id}" data-id="${r.id}" title="${esc(r.group)}">${icon(r.icon, 15)}<span>${esc(r.label)}</span></a>`).join("");
+  $("#nav").innerHTML = ROUTES.filter((r) => !r.hidden).map((r) =>
+    `<a class="nav-item" href="#/${r.id}" data-id="${r.id}">${icon(r.icon, 15)}<span>${esc(r.label)}</span></a>`).join("");
   initFx();
   initTape();
   setThemeIcon();
   $("#theme").addEventListener("click", toggleTheme);
-  initAccents();
-  dateline();
+  $("#tour-btn").addEventListener("click", () => startTour());
   $("#asof").max = new Date().toISOString().slice(0, 10);
   $("#asof").min = "2018-04-01";
   setAsOf(state.asOf, false);
@@ -244,7 +198,6 @@ async function boot() {
     if (health.prices_through) fresh.push(`Prices to ${longDate(health.prices_through)}`);
     if (health.latest_filing) fresh.push(`Latest filing ${longDate(health.latest_filing)}`);
     $("#api-fresh").textContent = fresh.join(" · ");
-    dateline(health);
     state.health = health;
     if (state.demo) {
       $(".site-foot").insertAdjacentHTML("afterbegin", `<span><b>Hosted demo:</b> a snapshot of figures, prices and

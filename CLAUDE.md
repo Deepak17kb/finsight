@@ -765,3 +765,12 @@ For each phase: short plan → implement → `pytest` → run on real data → u
   `background-clip: text`, which painted ghost digits). Overview front-page headline written from `/market`
   (`frontPage()` in overview.js). Iris/Lime/Orchid/Platinum stay in the picker. Checked in Chrome (Overview, Ask,
   INFY, TCS night edition, Iris), no console errors. 406 tests pass, 3 skipped.
+- 2026-12-18 (later): **UI simplified and explained** (Deepak: "add more content ... less navigation bar size ... remove
+  multiple theme thing"). One style only (Ledger; `<html data-accent="ledger">`; colour picker and the Iris/Lime/
+  Orchid/Platinum code removed; light/dark switch kept). Slim one-row bar with six items: Home, Ask, Companies, Compare
+  (screener), Trust (Data quality + Red-team tabs; `#/redteam` is a hidden route), How it works; the price ticker shows
+  on Home only; dateline removed. New: guided tour (`web/js/tour.js`, `?` button, palette, offered once on Home);
+  "How it works" rewritten as a guide (`about.js`: follow-one-question scrollytelling, live inventory, will/won't
+  answer, architecture, rules, measured results copied from the README, limits, glossary); Home "What you can do here".
+  Styles in `web/css/guide.css`. A gallery of past answers was left out: on the public demo it would show one visitor's
+  questions to others. 407 tests pass, 3 skipped.

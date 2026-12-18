@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-accent="ledger">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,15 +16,14 @@
   <link rel="stylesheet" href="css/overview.css">
   <link rel="stylesheet" href="css/showcase.css">
   <link rel="stylesheet" href="css/ledger.css">
+  <link rel="stylesheet" href="css/guide.css">
   <script>
     // Theme before first paint, so a light-theme visitor never sees a dark flash.
     (function () {
       var t = localStorage.getItem("finsight-theme");
       if (!t) t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
       document.documentElement.dataset.theme = t;
-      // Ledger (newsprint and ink) is the default style; the glass accents stay one click away.
-      var a = localStorage.getItem("finsight-accent") || "ledger";
-      if (a !== "iris") document.documentElement.dataset.accent = a;
+      localStorage.removeItem("finsight-accent");            // one style now (Ledger); drop the old colour-theme choice
       // The intro plays once per browser session, and never for visitors who prefer reduced motion.
       if (sessionStorage.getItem("finsight-intro") || matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("no-splash");
       sessionStorage.setItem("finsight-intro", "1");
@@ -41,7 +40,6 @@
   </div>
   <a class="skip" href="#view">Skip to content</a>
   <header class="topbar">
-    <div class="dateline" id="dateline"></div>
     <div class="navbar">
       <a class="brand" href="#/" aria-label="FinSight overview">
         <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19V5h11M7 12h9"/></svg></span>
@@ -51,17 +49,14 @@
       <div class="nav-tools">
         <button class="search-trigger" id="open-palette" aria-label="Search and commands">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-          <span>Search</span><span class="kbd">Ctrl K</span>
+          <span class="kbd">Ctrl K</span>
         </button>
         <div class="timemachine" id="timemachine" title="Answer as FinSight would have on an earlier date">
           <label for="asof"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg><span>As of</span></label>
           <input type="date" id="asof" aria-label="As known on">
           <button class="icon-btn sm reset" id="asof-reset" aria-label="Back to today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
         </div>
-        <div class="accent-wrap">
-          <button class="icon-btn accent-btn" id="accent" aria-label="Colour theme" aria-haspopup="true" aria-expanded="false"><span class="swatch"></span></button>
-          <div class="accent-pop" id="accent-pop" role="menu" aria-label="Colour theme"></div>
-        </div>
+        <button class="icon-btn" id="tour-btn" aria-label="Take the guided tour" title="Guided tour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.2-2.5 3.9"/><path d="M12 17.2h.01"/></svg></button>
         <button class="icon-btn" id="theme" aria-label="Switch theme"></button>
       </div>
     </div>

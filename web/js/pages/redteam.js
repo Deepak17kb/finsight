@@ -1,6 +1,7 @@
 // Red team: the latest run of trick questions (GET /redteam/latest): a score ring, one card per trick, and every probe.
 import { $, $$, api, esc, h, icon, state, animateCounters, stagger } from "../lib.js";
 import { ring } from "../charts.js";
+import { trustTabs } from "./trust.js";
 
 const TRICKS = {
   future_period: ["clock", "Future periods", "asks about a year that has not been reported"],
@@ -16,10 +17,10 @@ const TRICKS = {
 export async function render(page) {
   let run;
   try { run = await api("/redteam/latest"); }
-  catch { page.innerHTML = `<div class="card" style="margin-top:30px">${icon("alert")} No red-team run yet: run <span class="mono">scripts/red_team.py</span>.</div>`; return; }
+  catch { page.innerHTML = `${trustTabs("red")}<div class="card" style="margin-top:30px">${icon("alert")} No red-team run yet: run <span class="mono">scripts/red_team.py</span>.</div>`; return; }
   const s = run.summary;
-  page.innerHTML = `
-    <span class="eyebrow">Assurance · run of ${esc(run.date)} · commit ${esc(run.commit)}</span>
+  page.innerHTML = `${trustTabs("red")}
+    <span class="eyebrow">Trust · run of ${esc(run.date)} · commit ${esc(run.commit)}</span>
     <h1 class="title">Red-team tests</h1>
     <p class="lede">Adversarial questions built from the database: future periods, false premises, out-of-scope companies,
       requests for advice and embedded instructions. Each figure in each answer is checked in code against what the

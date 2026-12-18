@@ -59,3 +59,21 @@ def test_ui_makes_no_outside_requests_and_runs_no_strings_as_code():
         outside = [u for u in urls if not u.startswith(("http://www.w3.org/", "http://localhost"))]
         assert not outside, f"{f.name} references {outside}"
         assert not re.search(r"\beval\(|new Function\(|document\.write\(", src), f.name
+
+
+def test_tour_targets_exist_and_the_ui_has_one_style():
+    html = (WEB / "index.html").read_text(encoding="utf-8")
+    main = (WEB / "js" / "main.js").read_text(encoding="utf-8")
+    tour = (WEB / "js" / "tour.js").read_text(encoding="utf-8")
+    sels = re.findall(r"""sel: (?:"([^"]+)"|'([^']+)')""", tour)
+    assert len(sels) >= 6
+    for a, b in sels:
+        sel = a or b
+        if m := re.fullmatch(r'#nav \[data-id="(\w+)"\]', sel):        # a menu item: a visible route
+            line = next(ln for ln in main.splitlines() if f'id: "{m[1]}"' in ln)
+            assert "hidden: true" not in line, sel
+        elif sel.startswith("#"):
+            assert f'id="{sel[1:]}"' in html, sel
+        else:
+            assert f'class="{sel[1:]}' in html, sel
+    assert 'data-accent="ledger"' in html and "accent-pop" not in html     # one style; no colour-theme picker

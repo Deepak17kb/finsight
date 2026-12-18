@@ -1053,15 +1053,20 @@ HTML, CSS and JavaScript modules: no build step, no new Python or npm package, a
   The Companies page shows *the coverage universe*: the 26 companies as points on a turning globe, grouped by segment.
   The five with documents wear a ring. A wave field rolls behind the Overview headline and rises under the pointer.
   The scenes pause off screen and stand still under reduced motion.
-- **Ledger, the default style** (`web/css/ledger.css`): a financial broadsheet crossed with a trading-floor board,
-  instead of the usual dark glass. Newsprint paper with grain, a masthead with a dateline ("Prices to 18 Dec 2026"),
-  square ruled cards that lift with a hard offset shadow, an inverted ticker band and highlighter-yellow marks. Key
+- **One style, Ledger** (`web/css/ledger.css`): a financial broadsheet crossed with a trading-floor board,
+  instead of the usual dark glass. Newsprint paper with grain, a slim masthead with six menu items (Home, Ask,
+  Companies, Compare, Trust, How it works), square ruled cards that lift with a hard offset shadow, an inverted ticker band and highlighter-yellow marks. Key
   numbers land on a split-flap board, digit by digit (the real value stays readable to screen readers). The Overview
   opens with a front-page headline written from the day's data, e.g. "NIFTY IT rises 1.35%; BSE Ltd leads, C.E. Info
   Systems (MapmyIndia) lags", and page changes wipe across like a printing press. The dark theme is a night edition:
   near-black paper with yellow flap digits.
-- **Colour themes and motion.** Four more styles (Iris, Lime, Orchid, Platinum), each in dark and light, chosen from the
-  top bar or the command palette. Segment and status colours stay fixed in every theme. A short intro plays once per
+- **Guided tour** (`web/js/tour.js`): a spotlight walks through the menu, the As of date and search, one card
+  per step (arrow keys, Escape). First-time visitors are offered it once on Home; it is also behind the `?` button
+  and in the command palette.
+- **How it works** (the guide page): one question followed step by step while a pipeline lights up as you scroll;
+  what is inside (live counts); what FinSight will and will not answer; the architecture; the rules enforced in code;
+  the measured results from this README; limits; and a filterable glossary. A table of contents tracks your place.
+- **Motion.** A short intro plays once per
   session. A light beam runs around cards on hover, and verified answers get a stamp animation.
 - **Ask.** Each question streams through a diagram of the agents (`GET /ask/stream`): the planner's route lights
   up, each tool call shows its time, a rejected draft loops back to the writer, and the verdict ends the run. Every
@@ -1081,8 +1086,9 @@ HTML, CSS and JavaScript modules: no build step, no new Python or npm package, a
   re-sort with animation (by move, revenue, growth or margin).
 - **Screener.** Ranks the universe on one measure for one period (bars re-order when the measure or period
   changes), with a growth-vs-margin map and a sortable table below.
-- **Assurance pages.** *Data quality* (XBRL vs PDF reconciliation, filing errors with the filed value struck
-  through next to the audited value, technical notes folded away), *Red-team tests* and *Methodology*.
+- **Trust.** Two tabs: *Data quality* (XBRL vs PDF reconciliation, filing errors with the filed value struck
+  through next to the audited value, technical notes folded away) and *Red-team tests*. Home adds a "What you can do
+  here" strip that points to Ask, Companies, Compare and Trust.
 - **Throughout.** An "As of" date in the top bar (pages answer as known on that date), a status line with the
   latest price date and filing date (`GET /health`), a footer naming the data sources and stating that nothing
   here is investment advice, page titles in the browser tab, a command palette (Ctrl+K or `/`), dark and light

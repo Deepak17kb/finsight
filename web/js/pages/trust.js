@@ -31,6 +31,13 @@ function caughtCard(i, n) {
     ${detail(i.note)}</div>`;
 }
 
+// Trust = data quality + red-team tests, as two tabs (two routes, so each keeps its own link).
+export function trustTabs(active) {
+  const tab = (id, href, label, ic) => `<a role="tab" class="tt${active === id ? " on" : ""}" href="${href}"
+    aria-selected="${active === id}">${icon(ic, 15)}<span>${label}</span></a>`;
+  return `<nav class="trust-tabs" role="tablist" aria-label="Trust">${tab("quality", "#/trust", "Data quality", "trust")}${tab("red", "#/redteam", "Red-team tests", "redteam")}</nav>`;
+}
+
 export async function render(page) {
   page.innerHTML = '<div class="skeleton" style="height:420px;margin-top:20px"></div>';
   const t = await api("/trust");
@@ -38,8 +45,8 @@ export async function render(page) {
   const caught = issues.filter((i) => i.kind === "filing_error"), ours = issues.filter((i) => i.kind === "our_extraction");
   const rest = issues.filter((i) => !["filing_error", "our_extraction"].includes(i.kind));
 
-  page.innerHTML = `
-    <span class="eyebrow">Assurance</span>
+  page.innerHTML = `${trustTabs("quality")}
+    <span class="eyebrow">Trust</span>
     <h1 class="title">Data quality</h1>
     <p class="lede">Where possible, each figure is loaded from two sources: the exchange's XBRL filing and the annual report
       or results PDF. The two are reconciled, quarters must sum to the year, and an anomaly model flags unusual movements.
